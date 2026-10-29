@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "regex": "^@/features/[^/]+/|^(?:\\.\\./)+(?:features/[^/]+/|(?:activity|auth|board|dashboard|invitations|landing|list-view|members|my-tasks|profile|projects)/(?:api|components|hooks|store|types|utils|styles)/)", "message": "Import other features through their public index." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/components/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "regex": "^(?:@/|(?:\\.\\./)+)features/", "message": "Shared components cannot depend on features." }]
+        }]
+      }
+    }
+  ]
+}
