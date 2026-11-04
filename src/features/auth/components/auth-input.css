@@ -1,0 +1,14 @@
+.auth-form [data-slot="input"] {
+  color: var(--foreground);
+  caret-color: var(--foreground);
+  -webkit-text-fill-color: var(--foreground);
+}
+
+.auth-form [data-slot="input"]::placeholder {
+  color: var(--muted-foreground);
+  -webkit-text-fill-color: var(--muted-foreground);
+}
+
+.auth-form [data-slot="input"]:-webkit-autofill {
+  box-shadow: inset 0 0 0 1000px var(--background);
+}

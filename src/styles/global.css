@@ -1,0 +1,347 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: light;
+  color: var(--foreground);
+  background: var(--background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --brand: #2563EB;
+  --brand-text: #0969DA;
+  --activity-grid-stripe: linear-gradient(
+    90deg,
+    var(--brand-text) 0 17%,
+    var(--success) 17% 34%,
+    var(--brand-text) 34% 50%,
+    var(--purple) 50% 67%,
+    var(--destructive) 67% 84%,
+    var(--success) 84% 100%
+  );
+  --brand-glow: color-mix(in srgb, var(--brand) 10%, transparent);
+  --muted: #F6F8FA;
+  --primary: var(--brand);
+  --primary-foreground: #FFFFFF;
+  --card: #FFFFFF;
+  --background: #FFFFFF;
+  --foreground: #1F2328;
+  --card-foreground: #1F2328;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2328;
+  --secondary: #F6F8FA;
+  --secondary-foreground: #1F2328;
+  --muted-foreground: #59636E;
+  --accent: color-mix(in srgb, var(--brand) 8%, white);
+  --accent-foreground: var(--brand-text);
+  --destructive: #CF222E;
+  --success: #1A7F37;
+  --warning: #9A6700;
+  --purple: #8250DF;
+  --border: #D1D9E0;
+  --input: #D1D9E0;
+  --ring: var(--brand);
+  --chart-1: #2563EB;
+  --chart-2: #1A7F37;
+  --chart-3: #9A6700;
+  --chart-4: #8250DF;
+  --chart-5: #64748B;
+  --radius: 0.375rem;
+  --sidebar: #F6F8FA;
+  --sidebar-foreground: #1F2328;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: #D1D9E0;
+  --sidebar-ring: var(--brand);
+  --status-backlog: #6E7781;
+  --status-backlog-foreground: #424A53;
+  --status-backlog-muted: #F6F8FA;
+  --status-todo: #64748B;
+  --status-todo-foreground: #334155;
+  --status-todo-muted: #F1F5F9;
+  --status-progress: #2563EB;
+  --status-progress-foreground: #1D4ED8;
+  --status-progress-muted: #EFF6FF;
+  --status-review: #8250DF;
+  --status-review-foreground: #6639BA;
+  --status-review-muted: #FBEFFF;
+  --status-done: #1A7F37;
+  --status-done-foreground: #116329;
+  --status-done-muted: #DAFBE1;
+  --status-warning: #9A6700;
+  --status-warning-foreground: #7D4E00;
+  --status-warning-muted: #FFF8C5;
+  --status-overdue: #CF222E;
+  --status-overdue-foreground: #A40E26;
+  --status-overdue-muted: #FFEBE9;
+}
+
+.activity-grid-surface {
+  background-color: var(--muted);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+:where(
+  button,
+  [role="button"],
+  [data-slot="button"],
+  input:is([type="button"], [type="submit"], [type="reset"]),
+  a[class*="button"],
+  a[class*="rounded-"]
+) {
+  border-radius: 0 !important;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:where(input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-glow: var(--brand-glow);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-status-todo: var(--status-todo);
+  --color-status-backlog: var(--status-backlog);
+  --color-status-backlog-foreground: var(--status-backlog-foreground);
+  --color-status-backlog-muted: var(--status-backlog-muted);
+  --color-status-todo-foreground: var(--status-todo-foreground);
+  --color-status-todo-muted: var(--status-todo-muted);
+  --color-status-progress: var(--status-progress);
+  --color-status-progress-foreground: var(--status-progress-foreground);
+  --color-status-progress-muted: var(--status-progress-muted);
+  --color-status-review: var(--status-review);
+  --color-status-review-foreground: var(--status-review-foreground);
+  --color-status-review-muted: var(--status-review-muted);
+  --color-status-done: var(--status-done);
+  --color-status-done-foreground: var(--status-done-foreground);
+  --color-status-done-muted: var(--status-done-muted);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-foreground: var(--status-warning-foreground);
+  --color-status-warning-muted: var(--status-warning-muted);
+  --color-status-overdue: var(--status-overdue);
+  --color-status-overdue-foreground: var(--status-overdue-foreground);
+  --color-status-overdue-muted: var(--status-overdue-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-purple: var(--purple);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: 0.25rem;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0D1117;
+  --foreground: #E6EDF3;
+  --card: #161B22;
+  --card-foreground: #E6EDF3;
+  --popover: #161B22;
+  --popover-foreground: #E6EDF3;
+  --primary: var(--brand);
+  --primary-foreground: #FFFFFF;
+  --secondary: #21262D;
+  --secondary-foreground: #E6EDF3;
+  --muted: #21262D;
+  --muted-foreground: #8B949E;
+  --brand-text: #58A6FF;
+  --brand-glow: color-mix(in srgb, var(--brand) 16%, transparent);
+  --accent: color-mix(in srgb, var(--brand) 18%, var(--background));
+  --accent-foreground: #79C0FF;
+  --destructive: #F85149;
+  --success: #3FB950;
+  --warning: #D29922;
+  --purple: #BC8CFF;
+  --border: #30363D;
+  --input: #30363D;
+  --ring: #58A6FF;
+  --chart-1: #58A6FF;
+  --chart-2: #3FB950;
+  --chart-3: #D29922;
+  --chart-4: #BC8CFF;
+  --chart-5: #94A3B8;
+  --sidebar: #161B22;
+  --sidebar-foreground: #E6EDF3;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: #30363D;
+  --sidebar-ring: #58A6FF;
+  --status-todo: #8B949E;
+  --status-todo-foreground: #B1BAC4;
+  --status-todo-muted: color-mix(in srgb, var(--status-todo) 18%, var(--background));
+  --status-backlog: #8B949E;
+  --status-backlog-foreground: #B1BAC4;
+  --status-backlog-muted: color-mix(in srgb, var(--status-backlog) 18%, var(--background));
+  --status-progress: #58A6FF;
+  --status-progress-foreground: #79C0FF;
+  --status-progress-muted: color-mix(in srgb, var(--status-progress) 18%, var(--background));
+  --status-review: #BC8CFF;
+  --status-review-foreground: #D2A8FF;
+  --status-review-muted: color-mix(in srgb, var(--status-review) 18%, var(--background));
+  --status-done: #3FB950;
+  --status-done-foreground: #56D364;
+  --status-done-muted: color-mix(in srgb, var(--status-done) 16%, var(--background));
+  --status-warning: #D29922;
+  --status-warning-foreground: #E3B341;
+  --status-warning-muted: color-mix(in srgb, var(--status-warning) 16%, var(--background));
+  --status-overdue: #F85149;
+  --status-overdue-foreground: #FF7B72;
+  --status-overdue-muted: color-mix(in srgb, var(--status-overdue) 16%, var(--background));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+  }
+  :where(input, select, textarea) {
+    color: inherit;
+    caret-color: currentColor;
+  }
+  :where(input, textarea)::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  box-shadow: 0 0 0 1000px var(--background) inset;
+}
+
+input:autofill,
+textarea:autofill,
+select:autofill {
+  color: var(--foreground);
+  caret-color: var(--foreground);
+}
+
+@keyframes notification-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}

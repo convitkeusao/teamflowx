@@ -1,0 +1,110 @@
+.auth-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-page .auth-main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.auth-page .auth-activity-background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  min-height: 0;
+}
+
+.auth-page .auth-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-page .auth-panel {
+  border-color: var(--landing-border);
+  background: var(--landing-card);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--landing-foreground) 8%, transparent);
+}
+
+.auth-page .auth-panel,
+.auth-page .auth-panel :where(*) {
+  border-radius: 0;
+}
+
+.auth-page .auth-panel > header {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.auth-page .auth-panel > header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.auth-page .auth-panel > header p {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-page .auth-field {
+  border-color: var(--landing-border);
+  background: var(--landing-background);
+}
+
+.auth-page .auth-field:focus-visible {
+  border-color: var(--landing-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--landing-blue) 18%, transparent);
+}
+
+.auth-page .auth-submit-button {
+  min-height: 40px;
+  background: var(--landing-blue);
+  color: var(--landing-background);
+}
+
+.auth-page .auth-submit-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--landing-blue) 90%, var(--landing-foreground));
+}
+
+.auth-page .auth-github-button {
+  min-height: 40px;
+  border-color: var(--landing-border);
+  background: var(--landing-surface);
+  color: var(--landing-foreground);
+}
+
+.auth-page .auth-github-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--landing-surface) 75%, var(--landing-border));
+  color: var(--landing-foreground);
+}
+
+.auth-page .auth-note {
+  margin-top: 16px;
+  color: var(--landing-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-page .landing-footer {
+  border-color: var(--landing-border);
+  background: var(--landing-surface);
+}
+
+@media (max-width: 640px) {
+  .auth-page .auth-main {
+    align-items: flex-start;
+    padding-top: 36px;
+    padding-bottom: 40px;
+  }
+}
