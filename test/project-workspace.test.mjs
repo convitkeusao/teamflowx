@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { test } from "./spec-runner.mjs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router-dom";
+import { loadSource, makeBoard, member } from "./kanban-fixture.mjs";
+
+test("workspace renders tasks from two projects", async (t) => {
+  const load = await loadSource(t);
+  const { store } = await load("app/store.ts");
+  const { baseApi } = await load("lib/base-api.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { default: MyTasksPage } = await load("features/my-tasks/components/MyTasksPage.tsx");
+  t.after(() => { store.dispatch(baseApi.util.resetApiState()); });
+  const render = (Component, props) => renderToStaticMarkup(createElement(
+    Provider, { store },
+    createElement(MemoryRouter, {}, createElement(Component, props)),
+  ));
+
+  const board = makeBoard();
+  const projectA = { id: "project-a", name: "Dự án Alpha" };
+  const projectB = { id: "project-b", name: "Dự án Beta" };
+  await store.dispatch(kanbanQuery.util.upsertQueryData("getMyTasks", 1, {
+    items: [
+      { ...board.items[0].tasks[0], project: projectA, boardName: "Kanban Alpha" },
+      { ...board.items[1].tasks[0], project: projectB, boardName: "Kanban Beta" },
+    ],
+    meta: { page: 1, limit: 25, total: 2, totalPages: 1 },
+  }));
+  const myTasks = render(MyTasksPage, { groups: [], portalContainer: null });
+  assert.match(myTasks, /Dự án Alpha/);
+  assert.match(myTasks, /Dự án Beta/);
+  assert.match(myTasks, /Viết tài liệu/);
+  assert.match(myTasks, /Duyệt bản nháp/);
+
+});
+
+test("project dashboard uses shared Kanban counts and overdue rules across all project boards", async (t) => {
+  const load = await loadSource(t);
+  const { store } = await load("app/store.ts");
+  const { baseApi } = await load("lib/base-api.ts");
+  const { boardsQuery } = await load("features/board/api/boards-query.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { normalizeBoard, selectFilteredColumns, selectProjectedBoard, emptyFilters } = await load("features/board/store/kanban-entities.ts");
+  const { summarizeProject } = await load("features/dashboard/utils/project-metrics.ts");
+  const { default: ProjectOverview } = await load("features/dashboard/components/ProjectOverview.tsx");
+  t.after(() => { store.dispatch(baseApi.util.resetApiState()); });
+
+  const projectId = "project-a";
+  const otherMember = { id: "member-b", fullName: "Bình Trần", avatarUrl: null };
+  const members = [member, otherMember].map((user) => ({ userId: user.id, user }));
+  const boards = [{ id: "board-a", name: "Kanban Alpha" }, { id: "board-b", name: "Kanban Beta" }];
+  const source = makeBoard();
+  const now = Date.parse("2026-11-25T00:00:00Z");
+  const [firstTask, , secondTask] = source.items[0].tasks;
+  secondTask.isCompleted = true;
+  const extraColumn = { ...source.items[0], id: "extra", name: "Cột Beta", boardId: "board-b" };
+  const extraTask = { ...firstTask, id: "extra-task", columnId: extraColumn.id, column: extraColumn, dueDate: "2026-11-25T00:00:00Z" };
+  const secondBoard = normalizeBoard({ ...source, items: [{ ...extraColumn, tasks: [extraTask] }] });
+  const initial = normalizeBoard(source);
+  const projected = selectProjectedBoard(initial, [
+    { kind: "task", taskId: firstTask.id, destinationColumnId: "done", position: 0 },
+  ]);
+  const currentBoards = [{ ...boards[0], data: projected }, { ...boards[1], data: secondBoard }];
+  const metrics = summarizeProject(currentBoards, members, now);
+  assert.equal(metrics.total, 5);
+  assert.equal(metrics.completed, 1);
+  assert.deepEqual(metrics.columnsByBoard.map(({ columns }) => columns.map(({ count }) => count)), [[2, 2], [1]]);
+  const filtered = currentBoards.flatMap(({ data }) =>
+    selectFilteredColumns(data, { ...emptyFilters, deadline: "overdue" }, now)
+      .flatMap(({ tasks }) => tasks.map(({ id }) => id)),
+  );
+  assert.deepEqual(metrics.overdue.map(({ task }) => task.id), filtered);
+  assert.deepEqual(filtered, [firstTask.id]);
+  assert.equal(metrics.overdue[0].columnName, "Đã xong");
+
+  firstTask.assigneeId = otherMember.id;
+  firstTask.assignee = otherMember;
+  firstTask.isCompleted = true;
+  const updated = summarizeProject([{ ...boards[0], data: normalizeBoard(source) }, currentBoards[1]], members, now);
+  assert.equal(updated.overdue.length, 0);
+  assert.deepEqual([updated.workload.find(({ id }) => id === otherMember.id).completed, updated.completed], [1, 2]);
+  assert.equal(updated.workload.find(({ id }) => id === member.id).open, 1);
+
+  await store.dispatch(boardsQuery.util.upsertQueryData("getBoards", projectId, boards));
+  for (const { id, data } of currentBoards) {
+    await store.dispatch(kanbanQuery.util.upsertQueryData("getKanbanTasks", id, data));
+  }
+  const markup = renderToStaticMarkup(createElement(Provider, { store },
+    createElement(ProjectOverview, { projectId, members }),
+  ));
+  assert.match(markup, /Số thẻ theo cột/);
+  assert.match(markup, /Khối lượng theo thành viên/);
+  assert.match(markup, /Kanban Alpha/);
+  assert.match(markup, /Kanban Beta/);
+  assert.match(markup, /Bình Trần/);
+});
