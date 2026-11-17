@@ -4,7 +4,7 @@ import { useCallback, useId, useRef, useState, type FormEvent } from "react";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { useNotification } from "@/app/providers/useNotification";
 import ActivityGridBackground from "@/components/ui/activity-grid-background";
-import { Archive, Check, Columns3, LoaderCircle, Lock, LockOpen, MoreHorizontal, Plus, Redo2, Undo2, X } from "lucide-react";
+import { Archive, Check, Columns3, List, LoaderCircle, Lock, LockOpen, MoreHorizontal, Plus, Redo2, Undo2, X } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import KanbanColumn from "./KanbanColumn";
 import KanbanTaskCard from "./KanbanTaskCard";
 import TaskDetailsDialog from "./TaskDetailsDialog";
 import KanbanFilters from "./KanbanFilters";
+import { KanbanList } from "@/features/list-view";
 import ArchivedTasks from "./ArchivedTasks";
 import ArchiveLane from "./ArchiveLane";
 
@@ -135,6 +136,7 @@ export default function KanbanBoard({
           {view !== "archive" && <span role="status" className="sr-only whitespace-nowrap text-xs tabular-nums text-muted-foreground lg:not-sr-only">{total} công việc</span>}
           <div role="group" aria-label="Chế độ xem" className="flex items-center gap-0.5 border border-border bg-muted/50 p-0.5">
             <Button type="button" size="xs" variant="ghost" className={view === "board" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "board"} disabled={isDragging} onClick={() => { setShowArchive(false); setView("board"); }}><Columns3 aria-hidden="true" /> Kanban</Button>
+            <Button type="button" size="xs" variant="ghost" className={view === "list" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "list"} disabled={isDragging} onClick={() => { setShowArchive(false); setView("list"); }}><List aria-hidden="true" /> Danh sách</Button>
             <Button type="button" size="xs" variant="ghost" className={view === "archive" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "archive"} disabled={isDragging} onClick={openArchive}><Archive aria-hidden="true" /> Lưu trữ</Button>
           </div>
           {canEdit && view !== "archive" && columnName === null && (
@@ -192,7 +194,9 @@ export default function KanbanBoard({
       {!error && total === 0 && filters.search.trim() && view === "board" && (
         <p role="status" className="px-3 py-2 text-sm text-muted-foreground">Không tìm thấy công việc phù hợp.</p>
       )}
-      {view === "archive" ? <ArchivedTasks boardId={boardId} onOpen={openTask} /> : (
+      {view === "archive" ? <ArchivedTasks boardId={boardId} onOpen={openTask} /> : view === "list" ? (
+        <KanbanList columns={boardColumns} now={now} onOpenTask={openTask} />
+      ) : (
       <DndContext
         accessibility={dragAccessibility}
         sensors={canEdit ? sensors : []}
