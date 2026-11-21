@@ -96,6 +96,23 @@ test("the overdue filter excludes completed tasks and treats the exact deadline 
   assert.deepEqual(selectListRows(result).map(({ task }) => task.id), [past.id]);
 });
 
+test("list renders only an initial window of a 500-task board", async (t) => {
+  const load = await loadSource(t);
+  const { default: KanbanList } = await load("features/list-view/components/KanbanList.tsx");
+  const page = makeBoard();
+  const [template] = page.items[0].tasks;
+  page.items[0].tasks = Array.from({ length: 500 }, (_, position) => ({
+    ...template, id: `task-${position}`, title: `Task ${position}`, position,
+  }));
+  page.items[1].tasks = [];
+  const columns = selectFilteredColumns(normalizeBoard(page), emptyFilters, 0);
+  const html = renderToStaticMarkup(createElement(KanbanList, { columns, onOpenTask() {} }));
+  assert.match(html, /aria-rowcount="501"/);
+  assert.match(html, /Task 0/);
+  assert.doesNotMatch(html, /Task 499/);
+  assert.ok([...html.matchAll(/role="row"/g)].length < 20);
+});
+
 test("board pages load in bounded batches and keep the first copy of overlapping tasks", async (caseTest) => {
   const load = await loadSource(caseTest);
   const { store } = await load("app/store.ts");
