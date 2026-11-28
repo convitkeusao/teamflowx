@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException, ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes } from 'node:crypto';
-import { SecretCipher } from '../common/crypto/secret-cipher.service.js';
+import { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
 import type { GitHubRepositoryPermission } from './dto/invite-project-member.dto.js';
 
 type Setup = { userId: string; expiresAt: number; kind: 'state' | 'ticket'; value: string };

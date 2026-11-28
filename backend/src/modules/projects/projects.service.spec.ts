@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { BoardsService } from '../boards/boards.service.js';
-import { GroupRole, Prisma } from '../generated/prisma/client.js';
-import type { SecretCipher } from '../common/crypto/secret-cipher.service.js';
-import { PrismaService } from '../common/prisma/prisma.service.js';
+import { GroupRole, Prisma } from '../../generated/prisma/client.js';
+import type { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { ProjectsService } from './projects.service.js';
 
 const groupId = 'c492431d-8a3c-4c26-b826-67eacfed43e8';

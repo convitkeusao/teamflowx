@@ -12,13 +12,14 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { BoardsService } from '../boards/boards.service.js';
 import { createHash, randomBytes } from 'crypto';
-import { GroupRole, Prisma } from '../generated/prisma/client.js';
-import { resolveFrontendUrl } from '../common/frontend-url.js';
-import { SecretCipher } from '../common/crypto/secret-cipher.service.js';
-import { PrismaService } from '../common/prisma/prisma.service.js';
+import { GroupRole, Prisma } from '../../generated/prisma/client.js';
+import { resolveFrontendUrl } from '../../config/frontend-url.js';
+import { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateProjectDto } from './dto/create-project.dto.js';
 import type { CreateProjectTagDto } from './dto/create-project-tag.dto.js';
 import type { UpdateProjectDto } from './dto/update-project.dto.js';
+import { ProjectMembersService } from './project-members.service.js';
 import { ProjectGitHubService } from './project-github.service.js';
 import type { GitHubRepositoryPermission } from './dto/invite-project-member.dto.js';
 
@@ -35,6 +36,7 @@ export class ProjectsService {
     private readonly configService: ConfigService,
     private readonly boards: BoardsService,
     @Optional() private readonly github?: ProjectGitHubService,
+    @Optional() private readonly projectMembers: ProjectMembersService = new ProjectMembersService(prisma),
   ) {}
 
   async createProject(userId: string, dto: CreateProjectDto) {
@@ -105,47 +107,16 @@ export class ProjectsService {
   }
 
   async getProject(userId: string, groupId: string) {
-    const { group, membership } = await this.getProjectAccess(userId, groupId);
+    const { group, membership } = await this.projectMembers.getProjectAccess(userId, groupId);
     return { ...group, role: membership.role };
   }
 
-  async listMembers(userId: string, groupId: string) {
-    await this.getProjectAccess(userId, groupId);
-
-    const memberships = await this.prisma.membership.findMany({
-      where: { groupId },
-      orderBy: { joinedAt: 'asc' },
-      select: {
-        userId: true,
-        role: true,
-        joinedAt: true,
-        tags: {
-          orderBy: { tag: { name: 'asc' } },
-          select: {
-            tag: {
-              select: { id: true, name: true, color: true },
-            },
-          },
-        },
-        user: {
-          select: {
-            id: true,
-            email: true,
-            fullName: true,
-            avatarUrl: true,
-          },
-        },
-      },
-    });
-
-    return memberships.map(({ tags, ...membership }) => ({
-      ...membership,
-      tags: tags.map(({ tag }) => tag),
-    }));
+  listMembers(userId: string, groupId: string) {
+    return this.projectMembers.listMembers(userId, groupId);
   }
 
   async listTags(userId: string, groupId: string) {
-    await this.getProjectAccess(userId, groupId);
+    await this.projectMembers.getProjectAccess(userId, groupId);
 
     const storedTags = await this.prisma.groupTag.findMany({
       where: { groupId },
@@ -164,7 +135,7 @@ export class ProjectsService {
   }
 
   async createTag(actorId: string, groupId: string, { name, color }: CreateProjectTagDto) {
-    await this.requireRole(actorId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(actorId, groupId, [GroupRole.OWNER]);
     const normalizedName = name.toLocaleLowerCase('vi');
     if (normalizedName.length > 40) throw new BadRequestException('Tên nhãn quá dài.');
 
@@ -345,7 +316,7 @@ export class ProjectsService {
   }
 
   async updateProject(userId: string, groupId: string, { name, description, requireTaskReview }: UpdateProjectDto) {
-    await this.requireRole(userId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(userId, groupId, [GroupRole.OWNER]);
     if (name === undefined && description === undefined && requireTaskReview === undefined) {
       throw new BadRequestException('Cần cung cấp thông tin cần cập nhật.');
     }
@@ -365,7 +336,7 @@ export class ProjectsService {
   }
 
   async listInvitations(userId: string, groupId: string) {
-    await this.requireRole(userId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(userId, groupId, [GroupRole.OWNER]);
 
     return this.prisma.groupInvitation.findMany({
       where: {
@@ -395,7 +366,7 @@ export class ProjectsService {
   }
 
   async createInvitation(userId: string, groupId: string, email: string, githubUsername?: string, githubPermission?: GitHubRepositoryPermission) {
-    await this.requireRole(userId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(userId, groupId, [GroupRole.OWNER]);
     if (githubUsername) {
       const project = await this.prisma.group.findUnique({ where: { id: groupId }, select: { githubRepositoryId: true } });
       if (!project?.githubRepositoryId) throw new BadRequestException('Dự án chưa liên kết kho mã GitHub.');
@@ -521,7 +492,7 @@ export class ProjectsService {
   }
 
   async sendGitHubInvitation(userId: string, groupId: string, invitationId: string, ticket: string) {
-    await this.requireRole(userId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(userId, groupId, [GroupRole.OWNER]);
     if (!this.github) throw new ServiceUnavailableException('Chưa cấu hình GitHub App.');
     const where = {
       id: invitationId,
@@ -569,7 +540,7 @@ export class ProjectsService {
     groupId: string,
     invitationId: string,
   ) {
-    await this.requireRole(userId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(userId, groupId, [GroupRole.OWNER]);
     const now = new Date();
     const revoked = await this.prisma.groupInvitation.updateMany({
       where: {
@@ -691,147 +662,33 @@ export class ProjectsService {
     }
   }
 
-  async changeMemberRole(
+  changeMemberRole(
     actorId: string,
     groupId: string,
     targetUserId: string,
     role: Exclude<GroupRole, "OWNER">,
   ) {
-    await this.requireRole(actorId, groupId, [GroupRole.OWNER]);
-    const target = await this.prisma.membership.findUnique({
-      where: {
-        groupId_userId: { groupId, userId: targetUserId },
-      },
-      select: { role: true },
-    });
-    if (!target) {
-      throw new NotFoundException('Không tìm thấy thành viên.');
-    }
-    if (target.role === GroupRole.OWNER) {
-      throw new BadRequestException(
-        'Không thể đổi role của owner. Hãy chuyển quyền sở hữu trước.',
-      );
-    }
-
-    const updated = await this.prisma.membership.updateMany({
-      where: {
-        groupId,
-        userId: targetUserId,
-        role: target.role,
-      },
-      data: { role },
-    });
-    if (updated.count !== 1) {
-      throw new ConflictException(
-        'Role thành viên đã thay đổi. Vui lòng tải lại danh sách.',
-      );
-    }
-
-    return { userId: targetUserId, role };
+    return this.projectMembers.changeMemberRole(actorId, groupId, targetUserId, role);
   }
 
-  async removeMember(actorId: string, groupId: string, targetUserId: string) {
-    await this.requireRole(actorId, groupId, [GroupRole.OWNER]);
-    const target = await this.prisma.membership.findUnique({
-      where: {
-        groupId_userId: { groupId, userId: targetUserId },
-      },
-      select: { role: true },
-    });
-    if (!target) {
-      throw new NotFoundException('Không tìm thấy thành viên.');
-    }
-    if (target.role === GroupRole.OWNER) {
-      throw new ForbiddenException(
-        'Không thể xóa owner. Hãy chuyển quyền sở hữu trước.',
-      );
-    }
-
-    const removed = await this.prisma.membership.deleteMany({
-      where: {
-        groupId,
-        userId: targetUserId,
-        role: target.role,
-      },
-    });
-    if (removed.count !== 1) {
-      throw new ConflictException(
-        'Thành viên đã thay đổi. Vui lòng tải lại danh sách.',
-      );
-    }
-
-    return { message: 'Đã xóa thành viên khỏi project.' };
+  removeMember(actorId: string, groupId: string, targetUserId: string) {
+    return this.projectMembers.removeMember(actorId, groupId, targetUserId);
   }
 
-  async leaveProject(userId: string, groupId: string) {
-    const { membership } = await this.getProjectAccess(userId, groupId);
-    if (membership.role === GroupRole.OWNER) {
-      throw new ForbiddenException(
-        'Owner cần chuyển quyền sở hữu trước khi rời project.',
-      );
-    }
-
-    const removed = await this.prisma.membership.deleteMany({
-      where: {
-        groupId,
-        userId,
-        role: membership.role,
-      },
-    });
-    if (removed.count !== 1) {
-      throw new ConflictException(
-        'Membership đã thay đổi. Vui lòng tải lại project.',
-      );
-    }
-
-    return { message: 'Bạn đã rời project.' };
+  leaveProject(userId: string, groupId: string) {
+    return this.projectMembers.leaveProject(userId, groupId);
   }
 
-  async transferOwnership(
+  transferOwnership(
     actorId: string,
     groupId: string,
     newOwnerId: string,
   ) {
-    if (actorId === newOwnerId) {
-      throw new BadRequestException('Bạn hiện đã là owner của project.');
-    }
-    await this.requireRole(actorId, groupId, [GroupRole.OWNER]);
-
-    await this.prisma.$transaction(async (tx) => {
-      const oldOwner = await tx.membership.updateMany({
-        where: {
-          groupId,
-          userId: actorId,
-          role: GroupRole.OWNER,
-        },
-        data: { role: GroupRole.MEMBER },
-      });
-      if (oldOwner.count !== 1) {
-        throw new ForbiddenException(
-          'Chỉ owner hiện tại mới có thể chuyển quyền.',
-        );
-      }
-
-      const newOwner = await tx.membership.updateMany({
-        where: {
-          groupId,
-          userId: newOwnerId,
-          role: GroupRole.MEMBER,
-        },
-        data: { role: GroupRole.OWNER },
-      });
-      if (newOwner.count !== 1) {
-        throw new BadRequestException(
-          'Người nhận quyền phải là thành viên hiện tại của project.',
-        );
-      }
-    });
-
-    return { message: 'Đã chuyển quyền sở hữu project.' };
+    return this.projectMembers.transferOwnership(actorId, groupId, newOwnerId);
   }
 
   async deleteProject(userId: string, groupId: string) {
-    await this.requireRole(userId, groupId, [GroupRole.OWNER]);
+    await this.projectMembers.requireRole(userId, groupId, [GroupRole.OWNER]);
     const deleted = await this.prisma.group.deleteMany({
       where: {
         id: groupId,
@@ -908,49 +765,6 @@ export class ProjectsService {
     }
 
     return { target };
-  }
-
-  private async getProjectAccess(userId: string, groupId: string) {
-    const group = await this.prisma.group.findUnique({
-      where: { id: groupId },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        requireTaskReview: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-    if (!group) {
-      throw new NotFoundException('Không tìm thấy project.');
-    }
-
-    const membership = await this.prisma.membership.findUnique({
-      where: {
-        groupId_userId: { groupId, userId },
-      },
-      select: { role: true, joinedAt: true },
-    });
-    if (!membership) {
-      throw new ForbiddenException('Bạn không phải thành viên của project này.');
-    }
-
-    return { group, membership };
-  }
-
-  private async requireRole(
-    userId: string,
-    groupId: string,
-    allowedRoles: GroupRole[],
-  ) {
-    const access = await this.getProjectAccess(userId, groupId);
-    if (!allowedRoles.includes(access.membership.role)) {
-      throw new ForbiddenException(
-        'Bạn không có quyền thực hiện thao tác này.',
-      );
-    }
-    return access;
   }
 
   private hashInvitationToken(token: string): string {

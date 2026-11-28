@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SecretCipher } from '../common/crypto/secret-cipher.service.js';
+import { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
 import { ProjectGitHubService } from './project-github.service.js';
 
 test('project setup verifies repos granted to both the app and the authorizing user', async (t) => {

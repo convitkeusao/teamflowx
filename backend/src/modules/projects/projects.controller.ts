@@ -1,5 +1,5 @@
-import { RequireProjectWrite } from './project-write.guard.js';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { RequireProjectWrite } from '../../common/guards/project-roles.guard.js';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import {
   Body,
   Controller,
