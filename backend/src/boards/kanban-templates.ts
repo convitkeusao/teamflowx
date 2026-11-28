@@ -1,4 +1,4 @@
-import type { KanbanTemplate } from '../../../shared/contracts.js';
+import type { KanbanTemplate } from '@shared/contracts';
 import type { ColumnStatus } from '../generated/prisma/client.js';
 
 export const kanbanTemplates = {

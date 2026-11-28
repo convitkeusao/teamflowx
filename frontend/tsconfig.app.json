@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "paths": {
-      "@contracts": ["../shared/contracts.d.ts"],
+      "@shared/*": ["../shared/*"],
       "@/*": [
         "./src/*"
       ]

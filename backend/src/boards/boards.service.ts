@@ -7,7 +7,7 @@ import {
 import { GroupRole, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../common/prisma/prisma.service.js';
 import { UpdateBoardDto } from './dto/update-board.dto.js';
-import type { KanbanTemplate } from '../../../shared/contracts.js';
+import type { KanbanTemplate } from '@shared/contracts';
 import { kanbanTemplates } from './kanban-templates.js';
 
 const boardSelect = {

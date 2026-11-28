@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/api";
-import type { KanbanTemplate } from "@contracts";
+import type { KanbanTemplate } from "@shared/contracts";
 import type { GitHubInviteOptions, Group, GroupTag, Invitation, Member } from "../types";
 
 type CreatedInvitation = Pick<Invitation, "id" | "email" | "expiresAt">;

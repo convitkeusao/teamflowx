@@ -1,4 +1,4 @@
-import type { ProjectRole } from "@contracts";
+import type { ProjectRole } from "@shared/contracts";
 
 export type Group = {
   id: string;

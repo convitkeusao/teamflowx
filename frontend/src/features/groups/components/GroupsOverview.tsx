@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { GitFork, LoaderCircle, Plus, Search } from "lucide-react";
-import type { KanbanTemplate } from "@contracts";
+import type { KanbanTemplate } from "@shared/contracts";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";

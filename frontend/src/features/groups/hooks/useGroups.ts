@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import type { KanbanTemplate } from "@contracts";
+import type { KanbanTemplate } from "@shared/contracts";
 import { useMatch, useNavigate } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useAppDispatch } from "@/app/store";

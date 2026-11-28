@@ -1,5 +1,5 @@
 import { IsBoolean, IsIn, IsOptional, IsString, Length, Matches, ValidateIf } from 'class-validator';
-import type { KanbanTemplate } from '../../../../shared/contracts.js';
+import type { KanbanTemplate } from '@shared/contracts';
 import { kanbanTemplates } from '../../boards/kanban-templates.js';
 import { ProjectNameDto } from './project-name.dto.js';
 

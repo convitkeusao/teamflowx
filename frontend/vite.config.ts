@@ -23,6 +23,7 @@ export default defineConfig({
     dedupe: ['react', 'react-dom', 'react-redux'],
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
     },
   },
 })

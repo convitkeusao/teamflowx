@@ -1,4 +1,4 @@
-import type { HttpErrorResponse } from "@contracts"
+import type { HttpErrorResponse } from "@shared/contracts"
 
 export const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
 

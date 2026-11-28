@@ -1,7 +1,7 @@
 import { Catch, HttpException, HttpStatus, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { STATUS_CODES } from 'node:http';
-import type { HttpErrorResponse } from '../../../../shared/contracts.js';
+import type { HttpErrorResponse } from '@shared/contracts';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {

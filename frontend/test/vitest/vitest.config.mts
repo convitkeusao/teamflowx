@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("../../src/", import.meta.url)),
+      "@shared": fileURLToPath(new URL("../../../shared/", import.meta.url)),
       "@vitest/coverage-v8": fileURLToPath(import.meta.resolve("@vitest/coverage-v8")),
     },
     dedupe: ["react", "react-dom", "react-redux"],
