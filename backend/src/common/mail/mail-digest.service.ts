@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Locks } from '@nestjs/locks';
 import { Cron } from '@nestjs/schedule';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 
 const zone = 'Asia/Ho_Chi_Minh';
 const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone: zone });

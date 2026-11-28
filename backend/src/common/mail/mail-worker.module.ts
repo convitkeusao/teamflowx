@@ -3,7 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { LocksModule } from '@nestjs/locks';
 import { ScheduleModule } from '@nestjs/schedule';
 import { CryptoModule } from '../crypto/crypto.module.js';
-import { PrismaModule } from '../prisma/prisma.module.js';
+import { PrismaModule } from '../../prisma/prisma.module.js';
 import { MailDeliveryService } from './mail-delivery.service.js';
 import { MailDigestService } from './mail-digest.service.js';
 import { MailLockStore } from './mail-lock.store.js';

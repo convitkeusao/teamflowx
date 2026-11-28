@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { MailError, type MailDeliveryOptions } from '@nestjs/mail';
 import { UnrecoverableError, type Job } from 'bullmq';
-import { MAX_DELIVERY_ATTEMPTS } from '../../auth/email-otp/email-otp.constants.js';
+import { MAX_DELIVERY_ATTEMPTS } from '../../modules/auth/email-otp/email-otp.constants.js';
 import type { MailOutbox, Prisma } from '../../generated/prisma/client.js';
 import { SecretCipher } from '../crypto/secret-cipher.service.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { digestActivityCount } from './mail-digest.service.js';
 import { MailService } from './mail.service.js';
 

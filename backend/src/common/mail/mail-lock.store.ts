@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { LocksStorage, type LockStore } from '@nestjs/locks';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 
 @Injectable()
 export class MailLockStore implements LockStore {

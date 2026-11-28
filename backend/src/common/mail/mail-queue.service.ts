@@ -8,8 +8,8 @@ import { ConfigService } from '@nestjs/config';
 import { Cron, Interval } from '@nestjs/schedule';
 import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
-import { MAX_DELIVERY_ATTEMPTS } from '../../auth/email-otp/email-otp.constants.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { MAX_DELIVERY_ATTEMPTS } from '../../modules/auth/email-otp/email-otp.constants.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { MailDeliveryService, type EmailJob } from './mail-delivery.service.js';
 
 const queueName = 'mail';

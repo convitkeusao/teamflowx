@@ -3,7 +3,7 @@ import { html, type Mailable } from '@nestjs/mail';
 import {
   DELETION_OTP_TTL_MS,
   EMAIL_OTP_TTL_MS,
-} from '../../auth/email-otp/email-otp.constants.js';
+} from '../../modules/auth/email-otp/email-otp.constants.js';
 
 @Injectable()
 export class WelcomeMail implements Mailable<string> {

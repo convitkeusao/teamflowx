@@ -15,12 +15,12 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "start:worker": "node dist/mail-worker.js",
-    "test:boards": "tsx --test src/boards/boards.service.spec.ts",
-    "test:columns": "tsx --test src/columns/columns.service.spec.ts",
-    "test:projects": "tsx --test src/projects/projects.service.spec.ts",
-    "test:project-access": "tsc -p tsconfig.json && node --test dist/src/projects/project-write.guard.spec.js",
+    "test:boards": "tsx --test src/modules/boards/boards.service.spec.ts",
+    "test:columns": "tsx --test src/modules/columns/columns.service.spec.ts",
+    "test:projects": "tsx --test src/modules/projects/projects.service.spec.ts",
+    "test:project-access": "tsc -p tsconfig.json && node --test dist/src/common/guards/project-roles.guard.spec.js",
     "test:groups": "npm run test:projects",
-    "test:tasks": "tsx --test src/tasks/tasks.service.spec.ts",
+    "test:tasks": "tsx --test src/modules/cards/tasks.service.spec.ts",
     "lint": "oxlint --type-aware src/"
   },
   "dependencies": {
