@@ -1,0 +1,9 @@
+{
+  "name": "teamflowx-frontend-vitest",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.0",
+    "vitest": "4.1.0"
+  }
+}

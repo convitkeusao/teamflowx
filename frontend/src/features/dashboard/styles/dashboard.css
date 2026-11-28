@@ -1,0 +1,17 @@
+.dashboard-page [class*="rounded-"]:not([class*="size-"]):not([data-kanban-cover-card]):not(img) {
+  border-radius: 0 !important;
+}
+
+.dashboard-page .account-grid-accent {
+  position: relative;
+}
+
+.dashboard-page .account-grid-accent::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--activity-grid-stripe);
+  content: "";
+  pointer-events: none;
+}
