@@ -3,7 +3,7 @@ import { SessionService } from '../sessions/session.service.js';
 import { MfaPendingService, type MfaChallenge } from './mfa-pending.service.js';
 import { TotpAttemptsService } from '../totp/totp-attempts.service.js';
 import { TotpService } from '../totp/totp.service.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../../generated/prisma/client.js';
 
 type PublicUser = {
   id: string;

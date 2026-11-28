@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EmailOtpService } from './email-otp.service.js';
-import { PrismaModule } from '../../common/prisma/prisma.module.js';
-import { CryptoModule } from '../../common/crypto/crypto.module.js';
+import { PrismaModule } from '../../../prisma/prisma.module.js';
+import { CryptoModule } from '../../../common/crypto/crypto.module.js';
 
 import { EmailOtpIssuerService } from './email-otp-issuer.service.js';
 

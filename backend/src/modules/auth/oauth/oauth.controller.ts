@@ -1,4 +1,4 @@
-import { CurrentUser } from '../decorators/current-user.decorator.js';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator.js';
 import { Public } from '../decorators/public.decorator.js';
 import { RequireTrustedOrigin } from '../http/decorators/require-trusted-origin.decorator.js';
 import {

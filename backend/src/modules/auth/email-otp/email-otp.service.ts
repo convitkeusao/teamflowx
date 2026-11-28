@@ -1,9 +1,9 @@
 import { INVALID_OTP_MESSAGE } from './email-otp.constants.js';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../../generated/prisma/client.js';
-import { PrismaService } from '../../common/prisma/prisma.service.js';
-import { enqueueWelcomeEmail } from '../../common/mail/mail-outbox.js';
+import { Prisma } from '../../../generated/prisma/client.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
+import { enqueueWelcomeEmail } from '../../../common/mail/mail-outbox.js';
 
 import {
   equalOtpHashes,

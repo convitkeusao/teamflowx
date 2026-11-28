@@ -1,7 +1,7 @@
 import { MAX_FAILED_ATTEMPTS, LOCK_MS } from './totp.constants.js';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client.js';
-import { PrismaService } from '../../common/prisma/prisma.service.js';
+import { Prisma } from '../../../generated/prisma/client.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
 
 @Injectable()
 export class TotpAttemptsService {

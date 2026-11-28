@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../../common/prisma/prisma.module.js';
-import { CryptoModule } from '../../common/crypto/crypto.module.js';
+import { PrismaModule } from '../../../prisma/prisma.module.js';
+import { CryptoModule } from '../../../common/crypto/crypto.module.js';
 import { TotpController } from './totp.controller.js';
 import { TotpService } from './totp.service.js';
 import { TotpAttemptsService } from './totp-attempts.service.js';

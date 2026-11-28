@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { PrismaService } from '../../common/prisma/prisma.service.js';
+import type { PrismaService } from '../../../prisma/prisma.service.js';
 import { OAuthIdentityService } from './oauth-identity.service.js';
 import { OAuthLinkRequiredException } from './oauth-link-required.exception.js';
 import type { OAuthProfile } from './oauth.types.js';

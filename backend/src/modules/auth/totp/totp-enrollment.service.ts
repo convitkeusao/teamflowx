@@ -4,7 +4,7 @@ import {
   ConflictException,
   Injectable,
 } from '@nestjs/common';
-import { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
+import { SecretCipher } from '../../../common/crypto/secret-cipher.service.js';
 import { TotpAttemptsService } from './totp-attempts.service.js';
 import { TOTP_SETUP_TTL_MS } from './totp.constants.js';
 import {

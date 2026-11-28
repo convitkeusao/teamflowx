@@ -1,4 +1,4 @@
-import { CurrentUser } from '../decorators/current-user.decorator.js';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator.js';
 import { RequireTrustedOrigin } from '../http/decorators/require-trusted-origin.decorator.js';
 import { Body, Controller, Post } from '@nestjs/common';
 import type { AuthenticatedUser } from '../strategies/jwt.strategy.js';

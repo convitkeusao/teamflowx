@@ -5,7 +5,7 @@ import { JwtService } from '@nestjs/jwt';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { Request } from 'express';
-import { PrismaService } from '../../common/prisma/prisma.service.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
 
 interface AccessTokenPayload {
   sub: string;

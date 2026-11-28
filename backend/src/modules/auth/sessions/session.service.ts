@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../common/prisma/prisma.service.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
+import type { Prisma } from '../../../generated/prisma/client.js';
 import {
   SessionTokenService,
   hashRefreshToken,

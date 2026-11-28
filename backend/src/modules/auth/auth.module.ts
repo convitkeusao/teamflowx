@@ -12,7 +12,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
-import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import throttler from '@nestjs/throttler';
 import { EmailOtpModule } from './email-otp/email-otp.module.js';
 import { AuthHttpModule } from './http/auth-http.module.js';

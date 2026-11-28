@@ -4,9 +4,9 @@ import {
   ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { PrismaService } from '../../common/prisma/prisma.service.js';
-import { enqueueWelcomeEmail } from '../../common/mail/mail-outbox.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
+import { enqueueWelcomeEmail } from '../../../common/mail/mail-outbox.js';
+import type { Prisma } from '../../../generated/prisma/client.js';
 import { OAuthLinkRequiredException } from './oauth-link-required.exception.js';
 import type { OAuthProfile, OAuthLinkSession } from './oauth.types.js';
 

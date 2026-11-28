@@ -3,7 +3,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes, timingSafeEqual } from 'crypto';
 import type { Request, Response } from 'express';
-import { resolveFrontendUrl } from '../../common/frontend-url.js';
+import { resolveFrontendUrl } from '../../../config/frontend-url.js';
 import {
   ACCESS_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,

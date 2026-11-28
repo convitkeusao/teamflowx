@@ -3,8 +3,8 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Prisma } from '../../generated/prisma/client.js';
-import { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
+import type { Prisma } from '../../../generated/prisma/client.js';
+import { SecretCipher } from '../../../common/crypto/secret-cipher.service.js';
 import { TotpAttemptsService } from './totp-attempts.service.js';
 import { matchTotpStep, hashRecoveryCode } from './totp-code.js';
 

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { PrismaModule } from '../../common/prisma/prisma.module.js';
+import { PrismaModule } from '../../../prisma/prisma.module.js';
 import { SessionModule } from '../sessions/session.module.js';
 import { TotpModule } from '../totp/totp.module.js';
 import { MfaController } from './mfa.controller.js';

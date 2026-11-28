@@ -2,8 +2,8 @@ import { OTP_REQUEST_RESPONSE } from './email-otp.constants.js';
 import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../../common/prisma/prisma.service.js';
-import { SecretCipher } from '../../common/crypto/secret-cipher.service.js';
+import { PrismaService } from '../../../prisma/prisma.service.js';
+import { SecretCipher } from '../../../common/crypto/secret-cipher.service.js';
 
 import { hashEmailOtp, normalizeEmail } from './email-otp-code.js';
 import {
