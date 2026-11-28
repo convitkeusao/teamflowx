@@ -11,7 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { TaskPriority } from '../../generated/prisma/client.js';
+import { TaskPriority } from '../../../generated/prisma/client.js';
 export class ListBoardTasksDto {
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -53,6 +53,6 @@ export class ListBoardTasksDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
+  @Max(250)
   limit = 20;
 }

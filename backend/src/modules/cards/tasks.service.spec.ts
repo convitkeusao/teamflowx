@@ -7,10 +7,10 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { ActivityAction, Prisma, TaskPriority } from '../generated/prisma/client.js';
+import { ActivityAction, Prisma, TaskPriority } from '../../generated/prisma/client.js';
 import { defer, firstValueFrom } from 'rxjs';
-import { ActivityInterceptor } from '../activities/activity.interceptor.js';
-import { PrismaService } from '../common/prisma/prisma.service.js';
+import { ActivityInterceptor } from '../../common/interceptors/activity-log.interceptor.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { BoardsService } from '../boards/boards.service.js';
 import { TasksService } from './tasks.service.js';
 import { parseGitHubPullRequest, readGitHubPullRequest } from './github-pull-request.js';
@@ -259,7 +259,7 @@ function createFixture(options: FixtureOptions = {}) {
         tasks
           .filter((task) => task.columnId === where.columnId && (where.archivedAt === undefined || task.archivedAt === null))
           .sort((left, right) => left.position - right.position)
-          .map(({ id }) => ({ id })),
+          .map(({ id, position }) => ({ id, position })),
       findUnique: taskFindUnique,
       updateMany: taskUpdateMany,
     },
@@ -812,6 +812,22 @@ test('move between columns reindexes both source and destination columns', async
   );
   assert.equal(result.columnId, otherColumnId);
   assert.equal(result.position, 1);
+});
+
+test('moving the last card skips writes to unchanged source positions', async () => {
+  const sourceCards = ['a', 'b', 'c'].map((id, position) => makeTask(id, position));
+  const { service, updateWhere } = createFixture({
+    tasks: [...sourceCards, makeTask(taskId, sourceCards.length)],
+  });
+
+  const result = await service.move(userId, taskId, { destinationColumnId: otherColumnId, position: 0 });
+
+  assert.equal(result.position, 0);
+  assert.equal(result.columnId, otherColumnId);
+  assert.deepEqual(updateWhere, [
+    { id: taskId, columnId, archivedAt: null },
+    { id: taskId, columnId: otherColumnId },
+  ]);
 });
 
 test('a newly created task keeps its checklist when moved and read again', async () => {

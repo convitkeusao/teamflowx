@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
   Optional,
@@ -10,10 +9,16 @@ import {
   ActivityAction,
   Prisma,
   TaskPriority,
-} from '../generated/prisma/client.js';
-import { PrismaService } from '../common/prisma/prisma.service.js';
+} from '../../generated/prisma/client.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { BoardsService } from '../boards/boards.service.js';
-import { withActivityTransaction } from '../activities/activity-transaction.js';
+import { withActivityTransaction } from '../activity/activity-transaction.js';
+import { TaskCommentsService } from '../comments/task-comments.service.js';
+import { TaskChecklistsService } from '../checklists/task-checklists.service.js';
+import { TaskDashboardService } from '../dashboard/task-dashboard.service.js';
+import { taskSelect, toTaskResponse, type TaskWithLabels } from './task-record.js';
+import { getTaskContext } from './task-access.js';
+import { insertCardAtPosition } from './card-position.util.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { MoveTaskDto } from './dto/move-task.dto.js';
 import { CreateChecklistItemDto } from './dto/create-checklist-item.dto.js';
@@ -31,86 +36,15 @@ import { RealtimeService } from '../realtime/realtime.service.js';
 import { REALTIME_EVENTS } from '../realtime/realtime.constants.js';
 import { parseGitHubPullRequest, readGitHubPullRequest } from './github-pull-request.js';
 
-const checklistItemSelect = {
-  id: true,
-  taskId: true,
-  content: true,
-  isCompleted: true,
-  position: true,
-  createdAt: true,
-  updatedAt: true,
-} satisfies Prisma.TaskChecklistItemSelect;
-
-const taskCommentSelect = {
-  id: true,
-  taskId: true,
-  content: true,
-  createdAt: true,
-  updatedAt: true,
-  author: {
-    select: {
-      id: true,
-      fullName: true,
-      avatarUrl: true,
-    },
-  },
-} satisfies Prisma.TaskCommentSelect;
-
-const taskSelect = {
-  isCompleted: true,
-  reviewPending: true,
-  isBlocked: true,
-  archivedAt: true,
-  id: true,
-  taskNumber: true,
-  columnId: true,
-  title: true,
-  description: true,
-  coverThumbnail: true,
-  githubPullRequestUrl: true,
-  priority: true,
-  assigneeId: true,
-  createdBy: true,
-  position: true,
-  dueDate: true,
-  createdAt: true,
-  updatedAt: true,
-  assignee: {
-    select: {
-      id: true,
-      fullName: true,
-      avatarUrl: true,
-    },
-  },
-  column: {
-    select: {
-      id: true,
-      boardId: true,
-      name: true,
-      position: true,
-    },
-  },
-  labels: {
-    select: {
-      label: {
-        select: {
-          id: true,
-          name: true,
-          color: true,
-        },
-      },
-    },
-  },
-} satisfies Prisma.TaskSelect;
-
-type TaskWithLabels = Prisma.TaskGetPayload<{ select: typeof taskSelect }>;
-
 @Injectable()
 export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly boardsService: BoardsService,
     @Optional() private readonly realtime?: RealtimeService,
+    @Optional() private readonly comments: TaskCommentsService = new TaskCommentsService(prisma, boardsService, realtime),
+    @Optional() private readonly checklists: TaskChecklistsService = new TaskChecklistsService(prisma, boardsService, realtime),
+    @Optional() private readonly dashboard: TaskDashboardService = new TaskDashboardService(prisma),
   ) {}
 
   async create(userId: string, boardId: string, dto: CreateTaskDto) {
@@ -162,7 +96,7 @@ export class TasksService {
           priority: task.priority,
         },
       });
-      return this.toTaskResponse(task);
+      return toTaskResponse(task);
     });
     void this.realtime?.emitWithActor(
       boardId,
@@ -307,7 +241,7 @@ export class TasksService {
       items: columns.map((column) => ({
         ...column,
         tasks: (tasksByColumn.get(column.id) ?? []).map((task) =>
-          this.toTaskResponse(task),
+          toTaskResponse(task),
         ),
       })),
       meta: {
@@ -339,64 +273,19 @@ export class TasksService {
         skip: (page - 1) * limit, take: limit, select: taskSelect,
       }),
     ]);
-    return { items: tasks.map((task) => this.toTaskResponse(task)), meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { items: tasks.map((task) => toTaskResponse(task)), meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   }
 
-  async countDueSoon(userId: string) {
-    const now = new Date();
-    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const count = await this.prisma.task.count({
-      where: {
-        assigneeId: userId,
-        archivedAt: null,
-        isCompleted: false,
-        dueDate: { gte: now, lte: tomorrow },
-        column: { board: { group: { memberships: { some: { userId } } } } },
-      },
-    });
-    return { count };
+  countDueSoon(userId: string) {
+    return this.dashboard.countDueSoon(userId);
   }
 
-  async findAssignedToUser(userId: string, { page, limit }: ListMyTasksDto) {
-    const where: Prisma.TaskWhereInput = {
-      assigneeId: userId,
-      archivedAt: null,
-      column: { board: { group: { memberships: { some: { userId } } } } },
-    };
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.task.findMany({
-        where,
-        orderBy: [
-          { isCompleted: 'asc' },
-          { dueDate: { sort: 'asc', nulls: 'last' } },
-          { id: 'asc' },
-        ],
-        skip: (page - 1) * limit,
-        take: limit,
-        select: {
-          ...taskSelect,
-          column: {
-            select: {
-              ...taskSelect.column.select,
-              board: { select: { name: true, group: { select: { id: true, name: true } } } },
-            },
-          },
-        },
-      }),
-      this.prisma.task.count({ where }),
-    ]);
-    return {
-      items: items.map(({ column: { board, ...column }, ...task }) => ({
-        ...this.toTaskResponse({ ...task, column }),
-        project: board.group,
-        boardName: board.name,
-      })),
-      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
-    };
+  findAssignedToUser(userId: string, query: ListMyTasksDto) {
+    return this.dashboard.findAssignedToUser(userId, query);
   }
 
   async findGitHubPullRequest(userId: string, taskId: string) {
-    const task = await this.getTaskContext(taskId);
+    const task = await getTaskContext(this.prisma, taskId);
     await this.boardsService.findOne(userId, task.column.boardId);
     return task.githubPullRequestUrl ? readGitHubPullRequest(task.githubPullRequestUrl) : null;
   }
@@ -413,14 +302,14 @@ export class TasksService {
     await this.boardsService.findOne(userId, task.column.boardId);
     const { cover, ...detail } = task;
     return {
-      ...this.toTaskResponse(detail),
+      ...toTaskResponse(detail),
       cover: cover ?? null,
-      checklistProgress: await this.getChecklistProgress(taskId),
+      checklistProgress: await this.checklists.getChecklistProgress(taskId),
     };
   }
 
   async setCover(userId: string, taskId: string, cover: string | null, thumbnail?: string) {
-    const task = await this.getTaskContext(taskId, true);
+    const task = await getTaskContext(this.prisma, taskId, true);
     const { boardId } = task.column;
     await this.boardsService.findOne(userId, boardId, 'write');
 
@@ -435,142 +324,32 @@ export class TasksService {
     return { cover };
   }
 
-  async createComment(
+  createComment(
     userId: string,
     taskId: string,
     dto: CreateTaskCommentDto,
   ) {
-    const task = await this.getTaskContext(taskId, true);
-    await this.boardsService.findOne(userId, task.column.boardId, 'write');
-
-    const comment = await withActivityTransaction(this.prisma, async (tx, record) => {
-      const comment = await tx.taskComment.create({
-        data: {
-          taskId,
-          authorId: userId,
-          content: dto.content.trim(),
-        },
-        select: taskCommentSelect,
-      });
-      record({
-        boardId: task.column.boardId,
-        taskId,
-        action: ActivityAction.COMMENT_CREATED,
-        metadata: { taskTitle: task.title, commentId: comment.id },
-      });
-      return comment;
-    });
-    void this.realtime?.emitWithActor(
-      task.column.boardId,
-      REALTIME_EVENTS.COMMENT_CREATED,
-      { taskId, comment },
-      userId,
-    );
-    return comment;
+    return this.comments.createComment(userId, taskId, dto);
   }
 
-  async findComments(
+  findComments(
     userId: string,
     taskId: string,
     pagination: ListTaskCommentsDto,
   ) {
-    const task = await this.getTaskContext(taskId);
-    await this.boardsService.findOne(userId, task.column.boardId);
-
-    const page = pagination.page ?? 1;
-    const limit = pagination.limit ?? 20;
-    const where = { taskId };
-    const [items, total] = await Promise.all([
-      this.prisma.taskComment.findMany({
-        where,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-        select: taskCommentSelect,
-      }),
-      this.prisma.taskComment.count({ where }),
-    ]);
-
-    return {
-      items,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-      },
-    };
+    return this.comments.findComments(userId, taskId, pagination);
   }
 
-  async updateComment(
+  updateComment(
     userId: string,
     commentId: string,
     dto: UpdateTaskCommentDto,
   ) {
-    const comment = await this.getCommentContext(commentId);
-    await this.boardsService.findOne(userId, comment.task.column.boardId, 'write');
-    if (comment.task.archivedAt) this.rejectArchivedWrite();
-    if (comment.authorId !== userId) {
-      throw new ForbiddenException(
-        'Bạn chỉ có thể chỉnh sửa bình luận của mình.',
-      );
-    }
-
-    const updated = await this.prisma.taskComment.updateMany({
-      where: { id: commentId, taskId: comment.taskId, authorId: userId },
-      data: { content: dto.content.trim() },
-    });
-    if (updated.count !== 1) {
-      throw new NotFoundException('Không tìm thấy bình luận.');
-    }
-
-    const updatedComment = await this.prisma.taskComment.findUnique({
-      where: { id: commentId },
-      select: taskCommentSelect,
-    });
-    if (!updatedComment) {
-      throw new NotFoundException('Không tìm thấy bình luận.');
-    }
-    void this.realtime?.emitWithActor(
-      comment.task.column.boardId,
-      REALTIME_EVENTS.COMMENT_UPDATED,
-      { taskId: comment.taskId, comment: updatedComment },
-      userId,
-    );
-    return updatedComment;
+    return this.comments.updateComment(userId, commentId, dto);
   }
 
-  async removeComment(userId: string, commentId: string) {
-    const comment = await this.getCommentContext(commentId);
-    await this.boardsService.findOne(userId, comment.task.column.boardId, 'write');
-    if (comment.task.archivedAt) this.rejectArchivedWrite();
-    if (comment.authorId !== userId) {
-      throw new ForbiddenException('Bạn chỉ có thể xóa bình luận của mình.');
-    }
-
-    const result = await withActivityTransaction(this.prisma, async (tx, record) => {
-      const deleted = await tx.taskComment.deleteMany({
-        where: { id: commentId, taskId: comment.taskId, authorId: userId },
-      });
-      if (deleted.count !== 1) {
-        throw new NotFoundException('Không tìm thấy bình luận.');
-      }
-
-      record({
-        boardId: comment.task.column.boardId,
-        taskId: comment.taskId,
-        action: ActivityAction.COMMENT_DELETED,
-        metadata: { taskTitle: comment.task.title, commentId },
-      });
-      return { message: 'Đã xóa bình luận.' };
-    });
-    void this.realtime?.emitWithActor(
-      comment.task.column.boardId,
-      REALTIME_EVENTS.COMMENT_DELETED,
-      { taskId: comment.taskId, commentId },
-      userId,
-    );
-    return result;
+  removeComment(userId: string, commentId: string) {
+    return this.comments.removeComment(userId, commentId);
   }
 
   async update(userId: string, taskId: string, dto: UpdateTaskDto) {
@@ -578,7 +357,7 @@ export class TasksService {
       throw new BadRequestException('Cần cung cấp thông tin cần cập nhật.');
     }
 
-    const task = await this.getTaskContext(taskId, true);
+    const task = await getTaskContext(this.prisma, taskId, true);
     const board = await this.boardsService.findOne(userId, task.column.boardId, 'write');
     if (dto.reviewAction) {
       await this.boardsService.findOne(userId, task.column.boardId, 'manage');
@@ -740,7 +519,7 @@ export class TasksService {
       if (!updatedTask) {
         throw new NotFoundException('Không tìm thấy task.');
       }
-      return this.toTaskResponse(updatedTask);
+      return toTaskResponse(updatedTask);
     });
     if (Object.keys(changes).length > 0) {
       void this.realtime?.emitWithActor(
@@ -763,7 +542,7 @@ export class TasksService {
   }
 
   async move(userId: string, taskId: string, dto: MoveTaskDto) {
-    const taskContext = await this.getTaskContext(taskId, true);
+    const taskContext = await getTaskContext(this.prisma, taskId, true);
     await this.boardsService.findOne(userId, taskContext.column.boardId, 'write');
 
     const movedTask = await withActivityTransaction(this.prisma, async (tx, record) => {
@@ -806,15 +585,14 @@ export class TasksService {
 
       let targetPosition: number;
       if (task.columnId === destinationColumn.id) {
-        const reordered = sourceTasks
-          .filter(({ id }) => id !== taskId)
-          .map(({ id }) => id);
-        targetPosition = Math.min(dto.position, reordered.length);
-        reordered.splice(targetPosition, 0, taskId);
+        const { order: reordered, position } = insertCardAtPosition(
+          sourceTasks.filter(({ id }) => id !== taskId), taskId, dto.position,
+        );
+        targetPosition = position;
 
+        const previousPositions = new Map(sourceTasks.map(({ id, position }) => [id, position]));
         for (const [position, id] of reordered.entries()) {
-          const current = sourceTasks.find((item) => item.id === id);
-          if (current?.position !== position) {
+          if (previousPositions.get(id) !== position) {
             await tx.task.updateMany({
               where: { id, columnId: task.columnId },
               data: { position },
@@ -828,9 +606,10 @@ export class TasksService {
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
           select: { id: true, position: true },
         });
-        const reorderedDestination = destinationTasks.map(({ id }) => id);
-        targetPosition = Math.min(dto.position, reorderedDestination.length);
-        reorderedDestination.splice(targetPosition, 0, taskId);
+        const { order: reorderedDestination, position } = insertCardAtPosition(
+          destinationTasks, taskId, dto.position,
+        );
+        targetPosition = position;
 
         const moved = await tx.task.updateMany({
           where: { id: taskId, columnId: task.columnId, archivedAt: null },
@@ -843,14 +622,15 @@ export class TasksService {
         }
 
         for (const [position, item] of remainingSource.entries()) {
+          if (item.position === position) continue;
           await tx.task.updateMany({
             where: { id: item.id, columnId: task.columnId },
             data: { position },
           });
         }
+        const previousPositions = new Map(destinationTasks.map(({ id, position }) => [id, position]));
         for (const [position, id] of reorderedDestination.entries()) {
-          const current = destinationTasks.find((item) => item.id === id);
-          if (current?.position !== position) {
+          if (previousPositions.get(id) !== position) {
             await tx.task.updateMany({
               where: { id, columnId: destinationColumn.id },
               data: { position },
@@ -893,7 +673,7 @@ export class TasksService {
       if (!updatedTask) {
         throw new NotFoundException('Không tìm thấy task sau khi di chuyển.');
       }
-      return this.toTaskResponse(updatedTask);
+      return toTaskResponse(updatedTask);
     });
     if (
       movedTask.columnId !== taskContext.columnId ||
@@ -932,7 +712,7 @@ export class TasksService {
       );
     }
 
-    const task = await this.getTaskContext(taskId, true);
+    const task = await getTaskContext(this.prisma, taskId, true);
     await this.boardsService.findOne(userId, task.column.boardId, 'write');
     let addedLabels: Array<{ id: string; name: string }> = [];
     let removedLabels: Array<{ labelId: string; label: { name: string } }> = [];
@@ -1026,7 +806,7 @@ export class TasksService {
       if (!updatedTask) {
         throw new NotFoundException('Không tìm thấy task.');
       }
-      return this.toTaskResponse(updatedTask);
+      return toTaskResponse(updatedTask);
     });
     for (const label of removedLabels) {
       void this.realtime?.emitWithActor(
@@ -1052,7 +832,7 @@ export class TasksService {
   }
 
   async removeLabel(userId: string, taskId: string, labelId: string) {
-    const task = await this.getTaskContext(taskId, true);
+    const task = await getTaskContext(this.prisma, taskId, true);
     await this.boardsService.findOne(userId, task.column.boardId, 'write');
 
     const label = await this.prisma.boardLabel.findUnique({
@@ -1099,312 +879,40 @@ export class TasksService {
     return result;
   }
 
-  async createChecklistItem(
+  createChecklistItem(
     userId: string,
     taskId: string,
     dto: CreateChecklistItemDto,
   ) {
-    const task = await this.getTaskContext(taskId, true);
-    await this.boardsService.findOne(userId, task.column.boardId, 'write');
-
-    const item = await withActivityTransaction(this.prisma, async (tx, record) => {
-      const currentTask = await tx.task.findUnique({
-        where: { id: taskId },
-        select: { column: { select: { boardId: true } } },
-      });
-      if (!currentTask || currentTask.column.boardId !== task.column.boardId) {
-        throw new NotFoundException('Không tìm thấy task.');
-      }
-
-      const currentPosition = await tx.taskChecklistItem.aggregate({
-        where: { taskId },
-        _max: { position: true },
-      });
-
-      const item = await tx.taskChecklistItem.create({
-        data: {
-          taskId,
-          content: dto.content.trim(),
-          position:
-            currentPosition._max.position === null
-              ? 0
-              : currentPosition._max.position + 1,
-        },
-        select: checklistItemSelect,
-      });
-      record({
-        boardId: task.column.boardId,
-        taskId,
-        action: ActivityAction.CHECKLIST_ITEM_CREATED,
-        metadata: {
-          taskTitle: task.title,
-          itemId: item.id,
-          content: item.content,
-        },
-      });
-      return item;
-    });
-    void this.realtime?.emitWithActor(
-      task.column.boardId,
-      REALTIME_EVENTS.CHECKLIST_CREATED,
-      { taskId, itemId: item.id, item },
-      userId,
-    );
-    return item;
+    return this.checklists.createChecklistItem(userId, taskId, dto);
   }
 
-  async findChecklistItems(userId: string, taskId: string) {
-    const task = await this.getTaskContext(taskId);
-    await this.boardsService.findOne(userId, task.column.boardId);
-
-    const items = await this.prisma.taskChecklistItem.findMany({
-      where: { taskId },
-      orderBy: [{ position: 'asc' }, { id: 'asc' }],
-      select: checklistItemSelect,
-    });
-
-    return this.toChecklistResponse(items);
+  findChecklistItems(userId: string, taskId: string) {
+    return this.checklists.findChecklistItems(userId, taskId);
   }
 
-  async updateChecklistItem(
+  updateChecklistItem(
     userId: string,
     itemId: string,
     dto: UpdateChecklistItemDto,
   ) {
-    if (Object.keys(dto).length === 0) {
-      throw new BadRequestException(
-        'Cần cung cấp nội dung hoặc trạng thái checklist.',
-      );
-    }
-
-    const item = await this.getChecklistItemContext(itemId);
-    await this.boardsService.findOne(userId, item.task.column.boardId, 'write');
-    if (item.task.archivedAt) this.rejectArchivedWrite();
-
-    const data: Prisma.TaskChecklistItemUpdateManyMutationInput = {};
-    const contentChanged =
-      dto.content !== undefined && dto.content.trim() !== item.content;
-    const completionChanged =
-      dto.isCompleted !== undefined && dto.isCompleted !== item.isCompleted;
-    if (contentChanged && dto.content !== undefined) {
-      data.content = dto.content.trim();
-    }
-    if (completionChanged && dto.isCompleted !== undefined) {
-      data.isCompleted = dto.isCompleted;
-    }
-
-    const updatedItem = await withActivityTransaction(this.prisma, async (tx, record) => {
-      if (contentChanged || completionChanged) {
-        const updated = await tx.taskChecklistItem.updateMany({
-          where: { id: itemId, taskId: item.taskId },
-          data,
-        });
-        if (updated.count !== 1) {
-          throw new NotFoundException('Không tìm thấy checklist item.');
-        }
-
-        if (contentChanged && dto.content !== undefined) {
-          record({
-            boardId: item.task.column.boardId,
-            taskId: item.taskId,
-            action: ActivityAction.CHECKLIST_ITEM_UPDATED,
-            metadata: {
-              taskTitle: item.task.title,
-              itemId,
-              changes: {
-                content: {
-                  oldValue: item.content,
-                  newValue: dto.content.trim(),
-                },
-              },
-            },
-          });
-        }
-        if (completionChanged && dto.isCompleted !== undefined) {
-          record({
-            boardId: item.task.column.boardId,
-            taskId: item.taskId,
-            action: ActivityAction.CHECKLIST_ITEM_COMPLETED,
-            metadata: {
-              taskTitle: item.task.title,
-              itemId,
-              oldValue: item.isCompleted,
-              newValue: dto.isCompleted,
-            },
-          });
-        }
-      }
-
-      const updatedItem = await tx.taskChecklistItem.findUnique({
-        where: { id: itemId },
-        select: checklistItemSelect,
-      });
-      if (!updatedItem) {
-        throw new NotFoundException('Không tìm thấy checklist item.');
-      }
-      return updatedItem;
-    });
-    if (contentChanged || completionChanged) {
-      void this.realtime?.emitWithActor(
-        item.task.column.boardId,
-        completionChanged
-          ? REALTIME_EVENTS.CHECKLIST_COMPLETED
-          : REALTIME_EVENTS.CHECKLIST_UPDATED,
-        { taskId: item.taskId, itemId, item: updatedItem },
-        userId,
-      );
-    }
-    return updatedItem;
+    return this.checklists.updateChecklistItem(userId, itemId, dto);
   }
 
-  async removeChecklistItem(userId: string, itemId: string) {
-    const item = await this.getChecklistItemContext(itemId);
-    await this.boardsService.findOne(userId, item.task.column.boardId, 'write');
-    if (item.task.archivedAt) this.rejectArchivedWrite();
-
-    const result = await withActivityTransaction(this.prisma, async (tx, record) => {
-      const deleted = await tx.taskChecklistItem.deleteMany({
-        where: { id: itemId, taskId: item.taskId },
-      });
-      if (deleted.count !== 1) {
-        throw new NotFoundException('Không tìm thấy checklist item.');
-      }
-
-      record({
-        boardId: item.task.column.boardId,
-        taskId: item.taskId,
-        action: ActivityAction.CHECKLIST_ITEM_DELETED,
-        metadata: {
-          taskTitle: item.task.title,
-          itemId,
-          content: item.content,
-        },
-      });
-
-      const remaining = await tx.taskChecklistItem.findMany({
-        where: { taskId: item.taskId },
-        orderBy: [{ position: 'asc' }, { id: 'asc' }],
-        select: { id: true },
-      });
-      for (const [position, remainingItem] of remaining.entries()) {
-        const updated = await tx.taskChecklistItem.updateMany({
-          where: { id: remainingItem.id, taskId: item.taskId },
-          data: { position },
-        });
-        if (updated.count !== 1) {
-          throw new NotFoundException('Không tìm thấy checklist item.');
-        }
-      }
-
-      return { message: 'Đã xóa checklist item.' };
-    });
-    void this.realtime?.emitWithActor(
-      item.task.column.boardId,
-      REALTIME_EVENTS.CHECKLIST_DELETED,
-      { taskId: item.taskId, itemId },
-      userId,
-    );
-    return result;
+  removeChecklistItem(userId: string, itemId: string) {
+    return this.checklists.removeChecklistItem(userId, itemId);
   }
 
-  async reorderChecklistItems(
+  reorderChecklistItems(
     userId: string,
     taskId: string,
     dto: ReorderChecklistItemsDto,
   ) {
-    if (new Set(dto.itemIds).size !== dto.itemIds.length) {
-      throw new BadRequestException(
-        'Danh sách checklist không được chứa ID trùng lặp.',
-      );
-    }
-
-    const task = await this.getTaskContext(taskId, true);
-    await this.boardsService.findOne(userId, task.column.boardId, 'write');
-
-    const reordered = await withActivityTransaction(this.prisma, async (tx, record) => {
-      const currentTask = await tx.task.findUnique({
-        where: { id: taskId },
-        select: { column: { select: { boardId: true } } },
-      });
-      if (!currentTask || currentTask.column.boardId !== task.column.boardId) {
-        throw new NotFoundException('Không tìm thấy task.');
-      }
-
-      const currentItems = await tx.taskChecklistItem.findMany({
-        where: { taskId },
-        orderBy: [{ position: 'asc' }, { id: 'asc' }],
-        select: { id: true, position: true },
-      });
-      const currentIds = new Set(currentItems.map(({ id }) => id));
-      if (
-        dto.itemIds.length !== currentIds.size ||
-        dto.itemIds.some((id) => !currentIds.has(id))
-      ) {
-        throw new BadRequestException(
-          'Danh sách phải chứa đầy đủ checklist item thuộc task này.',
-        );
-      }
-
-      const orderChanged = currentItems.some(
-        ({ id }, position) => dto.itemIds[position] !== id,
-      );
-      if (orderChanged) {
-        for (const [position, id] of dto.itemIds.entries()) {
-          const current = currentItems.find((item) => item.id === id);
-          if (current?.position !== position) {
-            const updated = await tx.taskChecklistItem.updateMany({
-              where: { id, taskId },
-              data: { position },
-            });
-            if (updated.count !== 1) {
-              throw new NotFoundException('Không tìm thấy checklist item.');
-            }
-          }
-        }
-      }
-
-      if (orderChanged) {
-        record({
-          boardId: task.column.boardId,
-          taskId,
-          action: ActivityAction.CHECKLIST_REORDERED,
-          metadata: {
-            taskTitle: task.title,
-            oldItemIds: currentItems.map(({ id }) => id),
-            newItemIds: dto.itemIds,
-          },
-        });
-      }
-
-      const items = await tx.taskChecklistItem.findMany({
-        where: { taskId },
-        orderBy: [{ position: 'asc' }, { id: 'asc' }],
-        select: checklistItemSelect,
-      });
-      return {
-        response: this.toChecklistResponse(items),
-        orderChanged,
-      };
-    });
-    if (reordered.orderChanged) {
-      void this.realtime?.emitWithActor(
-        task.column.boardId,
-        REALTIME_EVENTS.CHECKLIST_REORDERED,
-        {
-          taskId,
-          items: reordered.response.items.map((item) => ({
-            id: item.id,
-            position: item.position,
-          })),
-        },
-        userId,
-      );
-    }
-    return reordered.response;
+    return this.checklists.reorderChecklistItems(userId, taskId, dto);
   }
 
   async setArchived(userId: string, taskId: string, archive: boolean) {
-    const task = await this.getTaskContext(taskId);
+    const task = await getTaskContext(this.prisma, taskId);
     await this.boardsService.findOne(userId, task.column.boardId, 'write');
     if (Boolean(task.archivedAt) === archive) return { archivedAt: task.archivedAt };
 
@@ -1436,7 +944,7 @@ export class TasksService {
   }
 
   async remove(userId: string, taskId: string) {
-    const task = await this.getTaskContext(taskId);
+    const task = await getTaskContext(this.prisma, taskId);
     await this.boardsService.findOne(userId, task.column.boardId, 'manage');
     if (!task.archivedAt) throw new ConflictException('Hãy lưu trữ task trước khi xóa vĩnh viễn.');
 
@@ -1475,115 +983,6 @@ export class TasksService {
     return result;
   }
 
-  private async getTaskContext(taskId: string, writable = false) {
-    const task = await this.prisma.task.findUnique({
-      where: { id: taskId },
-      select: {
-        isCompleted: true,
-        reviewPending: true,
-        isBlocked: true,
-        archivedAt: true,
-        id: true,
-        columnId: true,
-        title: true,
-        description: true,
-        githubPullRequestUrl: true,
-        priority: true,
-        assigneeId: true,
-        position: true,
-        dueDate: true,
-        assignee: { select: { id: true, fullName: true } },
-        column: {
-          select: { boardId: true, name: true, position: true },
-        },
-      },
-    });
-    if (!task) {
-      throw new NotFoundException('Không tìm thấy task.');
-    }
-    if (writable && task.archivedAt) this.rejectArchivedWrite();
-    return task;
-  }
-
-  private rejectArchivedWrite(): never {
-    throw new ConflictException('Hãy khôi phục task trước khi chỉnh sửa.');
-  }
-
-  private async getChecklistItemContext(itemId: string) {
-    const item = await this.prisma.taskChecklistItem.findUnique({
-      where: { id: itemId },
-      select: {
-        id: true,
-        taskId: true,
-        content: true,
-        isCompleted: true,
-        task: {
-          select: {
-            archivedAt: true,
-            title: true,
-            column: { select: { boardId: true } },
-          },
-        },
-      },
-    });
-    if (!item) {
-      throw new NotFoundException('Không tìm thấy checklist item.');
-    }
-    return item;
-  }
-
-  private async getCommentContext(commentId: string) {
-    const comment = await this.prisma.taskComment.findUnique({
-      where: { id: commentId },
-      select: {
-        id: true,
-        taskId: true,
-        authorId: true,
-        task: {
-          select: {
-            archivedAt: true,
-            title: true,
-            column: { select: { boardId: true } },
-          },
-        },
-      },
-    });
-    if (!comment) {
-      throw new NotFoundException('Không tìm thấy bình luận.');
-    }
-    return comment;
-  }
-
-  private async getChecklistProgress(taskId: string) {
-    const [totalItems, completedItems] = await Promise.all([
-      this.prisma.taskChecklistItem.count({ where: { taskId } }),
-      this.prisma.taskChecklistItem.count({
-        where: { taskId, isCompleted: true },
-      }),
-    ]);
-
-    return {
-      totalItems,
-      completedItems,
-      progress:
-        totalItems === 0 ? 0 : Math.round((completedItems / totalItems) * 100),
-    };
-  }
-
-  private toChecklistResponse<T extends { isCompleted: boolean }>(items: T[]) {
-    const totalItems = items.length;
-    const completedItems = items.filter(
-      ({ isCompleted }) => isCompleted,
-    ).length;
-    return {
-      items,
-      totalItems,
-      completedItems,
-      progress:
-        totalItems === 0 ? 0 : Math.round((completedItems / totalItems) * 100),
-    };
-  }
-
   private async requireGroupMember(groupId: string, userId: string) {
     const membership = await this.prisma.membership.findUnique({
       where: { groupId_userId: { groupId, userId } },
@@ -1604,8 +1003,4 @@ export class TasksService {
     return date;
   }
 
-  private toTaskResponse(task: TaskWithLabels) {
-    const { labels, ...taskData } = task;
-    return { ...taskData, labels: labels.map(({ label }) => label) };
-  }
 }

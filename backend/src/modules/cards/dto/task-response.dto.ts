@@ -1,4 +1,4 @@
-import { TaskPriority } from '../../generated/prisma/client.js';
+import { TaskPriority } from '../../../generated/prisma/client.js';
 export class TaskLabelResponseDto {
   id: string;
 
