@@ -11,8 +11,8 @@ import {
   useDeleteArchivedTaskMutation,
   useSetTaskArchivedMutation,
   useUpdateTaskDetailsMutation,
-  type TaskUpdate,
 } from "../api/kanban-query";
+import type { TaskUpdate } from "../types/kanban-api.types";
 import type { Task } from "../types/index";
 import TaskComments from "./TaskComments";
 import TaskChecklist from "./TaskChecklist";

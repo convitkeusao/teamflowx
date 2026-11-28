@@ -4,41 +4,14 @@ import type {
   ChecklistItem,
   ColumnDivider,
   CommentItem,
-  Column,
   Task,
 } from "../types/index";
 
+import type { ActivityItem, TaskChecklist, TaskPage } from "../types/kanban-api.types";
+
 export const boardPath = (boardId: string) => `/boards/${encodeURIComponent(boardId)}`;
 
-export type BoardColumn = Column & {
-  boardId: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type TaskPage = {
-  items: (BoardColumn & { tasks: Task[] })[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
-};
-
-export type TaskChecklist = {
-  items: ChecklistItem[];
-  totalItems: number;
-  completedItems: number;
-  progress: number;
-};
-
-export type ActivityItem = {
-  id: string;
-  boardId: string;
-  board: { id: string; name: string };
-  taskId: string | null;
-  action: string;
-  metadata: unknown;
-  createdAt: string;
-  actor: { id: string; fullName: string; avatarUrl: string | null } | null;
-  task: { id: string; title: string } | null;
-};
+export const taskPath = (id: string) => `/tasks/${encodeURIComponent(id)}`;
 
 export const taskApi = {
   list: (boardId: string, query = "") =>

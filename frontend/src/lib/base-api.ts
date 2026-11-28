@@ -32,6 +32,8 @@ export const baseApi = createApi({
   endpoints: () => ({}),
 });
 
+export type ApiEndpointBuilder = Parameters<Parameters<typeof baseApi.injectEndpoints>[0]["endpoints"]>[0];
+
 export function queryErrorMessage(
   error: unknown,
   fallback = "Đã xảy ra lỗi. Vui lòng thử lại.",

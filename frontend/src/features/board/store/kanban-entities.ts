@@ -1,5 +1,5 @@
 import { createAction, createEntityAdapter, createReducer, createSelector } from "@reduxjs/toolkit";
-import type { BoardColumn, TaskPage } from "../api/kanban-api";
+import type { BoardColumn, TaskPage } from "../types/kanban-api.types";
 import type { ColumnDivider, Task } from "../types/index";
 
 export type BoardTask = Omit<Task, "column">;

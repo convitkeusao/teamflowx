@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { PageControls } from "@/components/ui/page-controls";
 import { queryErrorMessage } from "@/lib/base-api";
 import type { Group } from "@/features/projects/types/index";
-import { useGetMyTasksQuery, type AssignedTask } from "../../board/api/kanban-query";
+import type { AssignedTask } from "../../board/types/kanban-api.types";
+import { useGetMyTasksQuery } from "../../board/api/kanban-query";
 import TaskDetailsDialog from "../../board/components/TaskDetailsDialog";
 
 const dateFormat = new Intl.DateTimeFormat("vi", { dateStyle: "medium", timeStyle: "short" });

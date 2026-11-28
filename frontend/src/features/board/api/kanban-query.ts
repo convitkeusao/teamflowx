@@ -1,130 +1,17 @@
 import { baseApi } from "@/lib/base-api";
-import type { BoardLabel, ChecklistItem, Column, CommentItem, Task } from "../types/index";
-import { boardPath, type ActivityItem, type TaskChecklist, type TaskPage } from "./kanban-api";
+import type { BoardLabel, Column, ColumnDivider, Task } from "../types/index";
+import type { TaskMove, TaskPage } from "../types/kanban-api.types";
 import { normalizeBoard, type BoardEntities } from "../store/kanban-entities";
-import type { ColumnDivider } from "../types/index";
-
-type TaskMove = {
-  taskId: string;
-  destinationColumnId: string;
-  position: number;
-};
-
-export type TaskUpdate = Partial<Pick<Task, "title" | "description" | "priority" | "assigneeId" | "dueDate" | "isCompleted" | "isBlocked" | "githubPullRequestUrl">> & {
-  reviewAction?: "approve" | "request_changes";
-};
-type GitHubPullRequest = {
-  number: number;
-  title: string;
-  status: "draft" | "open" | "merged" | "closed";
-  updatedAt: string | null;
-};
-type TaskCommentsPage = { items: CommentItem[]; meta: TaskPage["meta"] };
-export type AssignedTask = Task & { project: { id: string; name: string }; boardName: string };
-const taskPath = (id: string) => `/tasks/${encodeURIComponent(id)}`;
-const checklistItemPath = (id: string) => `/checklist/${encodeURIComponent(id)}`;
-const checklistTag = (taskId: string) => ({ type: "TaskChecklist" as const, id: taskId });
+import { boardPath } from "./kanban-api";
+import { workspaceEndpoints } from "./workspace-endpoints.query";
+import { taskDiscussionEndpoints } from "./task-discussion.query";
+import { taskDetailsEndpoints } from "./task-details.query";
 
 export const kanbanQuery = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getMyDueSoon: build.query<{ count: number }, void>({
-      query: () => "/tasks/mine/due-soon",
-      providesTags: ["MyTasks"],
-    }),
-    getTaskGitHubPullRequest: build.query<GitHubPullRequest | null, { taskId: string; url: string }>({
-      query: ({ taskId }) => `${taskPath(taskId)}/github`,
-    }),
-    getMyTasks: build.query<{ items: AssignedTask[]; meta: TaskPage["meta"] }, number>({
-      query: (page) => `/tasks/mine?page=${page}`,
-      providesTags: ["MyTasks"],
-    }),
-    getProjectActivities: build.query<{ items: ActivityItem[]; meta: TaskPage["meta"] }, { projectId: string; page: number }>({
-      query: ({ projectId, page }) => `/projects/${encodeURIComponent(projectId)}/activities?page=${page}`,
-      providesTags: ["ProjectActivity"],
-    }),
-    getTaskChecklist: build.query<TaskChecklist, string>({
-      query: (taskId) => `${taskPath(taskId)}/checklist`,
-      providesTags: (_data, _error, taskId) => [checklistTag(taskId)],
-    }),
-    addChecklistItem: build.mutation<ChecklistItem, { taskId: string; content: string }>({
-      query: ({ taskId, content }) => ({
-        url: `${taskPath(taskId)}/checklist`,
-        method: "POST",
-        body: { content },
-      }),
-      invalidatesTags: (_data, error, { taskId }) => error ? [] : [checklistTag(taskId), "ProjectActivity"],
-    }),
-    updateChecklistItem: build.mutation<ChecklistItem, {
-      taskId: string;
-      itemId: string;
-      changes: Partial<Pick<ChecklistItem, "content" | "isCompleted">>;
-    }>({
-      query: ({ itemId, changes }) => ({
-        url: checklistItemPath(itemId),
-        method: "PATCH",
-        body: changes,
-      }),
-      invalidatesTags: (_data, error, { taskId }) => error ? [] : [checklistTag(taskId), "ProjectActivity"],
-    }),
-    deleteChecklistItem: build.mutation<{ message: string }, { taskId: string; itemId: string }>({
-      query: ({ itemId }) => ({ url: checklistItemPath(itemId), method: "DELETE" }),
-      invalidatesTags: (_data, error, { taskId }) => error ? [] : [checklistTag(taskId), "ProjectActivity"],
-    }),
-    getTaskComments: build.query<TaskCommentsPage, { taskId: string; page: number }>({
-      query: ({ taskId, page }) => `${taskPath(taskId)}/comments?page=${page}`,
-      providesTags: (_data, _error, { taskId }) => [{ type: "TaskComments", id: taskId }],
-    }),
-    addTaskComment: build.mutation<CommentItem, { taskId: string; content: string }>({
-      query: ({ taskId, content }) => ({
-        url: `${taskPath(taskId)}/comments`,
-        method: "POST",
-        body: { content },
-      }),
-      invalidatesTags: (_data, error, { taskId }) =>
-        error ? [] : [{ type: "TaskComments", id: taskId }, "ProjectActivity"],
-    }),
-    getTaskDetails: build.query<Task, string>({
-      query: taskPath,
-      providesTags: (_data, _error, id) => [{ type: "TaskDetails", id }],
-    }),
-    getArchivedTasks: build.query<{ items: Task[]; meta: TaskPage["meta"] }, { boardId: string; page: number; search: string }>({
-      query: ({ boardId, page, search }) => `${boardPath(boardId)}/tasks/archived?${new URLSearchParams({ page: String(page), search })}`,
-      providesTags: (_data, _error, { boardId }) => [{ type: "KanbanTasks", id: boardId }],
-    }),
-    setTaskArchived: build.mutation<{ archivedAt: string | null }, { taskId: string; boardId: string; archive: boolean }>({
-      query: ({ taskId, archive }) => ({ url: `${taskPath(taskId)}/${archive ? "archive" : "restore"}`, method: "PATCH" }),
-      invalidatesTags: (_data, error, { taskId, boardId }) =>
-        error ? [] : [{ type: "TaskDetails", id: taskId }, { type: "KanbanTasks", id: boardId }, "MyTasks", "ProjectActivity"],
-    }),
-    deleteArchivedTask: build.mutation<{ message: string }, { taskId: string; boardId: string }>({
-      query: ({ taskId }) => ({ url: taskPath(taskId), method: "DELETE" }),
-      invalidatesTags: (_data, error, { boardId }) =>
-        error ? [] : [{ type: "KanbanTasks", id: boardId }, "ProjectActivity"],
-    }),
-    setTaskCover: build.mutation<{ cover: string | null }, { taskId: string; boardId: string; cover: string | null; thumbnail?: string }>({
-      query: ({ taskId, cover, thumbnail }) => ({ url: `${taskPath(taskId)}/cover`, method: "PATCH", body: { cover, thumbnail } }),
-      invalidatesTags: (data, _error, { taskId, boardId }) => data
-        ? [{ type: "TaskDetails", id: taskId }, { type: "KanbanTasks", id: boardId }, "ProjectActivity"]
-        : [],
-    }),
-    updateTaskDetails: build.mutation<Task, { taskId: string; boardId: string; changes: TaskUpdate }>({
-      query: ({ taskId, changes }) => ({
-        url: taskPath(taskId),
-        method: "PATCH",
-        body: changes,
-      }),
-      invalidatesTags: (_data, error, { taskId, boardId }) =>
-        error ? [] : [{ type: "TaskDetails", id: taskId }, { type: "KanbanTasks", id: boardId }, "MyTasks", "ProjectActivity"],
-    }),
-    setTaskDetailLabels: build.mutation<Task, { taskId: string; boardId: string; labelIds: string[] }>({
-      query: ({ taskId, labelIds }) => ({
-        url: `${taskPath(taskId)}/labels`,
-        method: "PUT",
-        body: { labelIds },
-      }),
-      invalidatesTags: (_data, error, { taskId, boardId }) =>
-        error ? [] : [{ type: "TaskDetails", id: taskId }, { type: "KanbanTasks", id: boardId }, "MyTasks", "ProjectActivity"],
-    }),
+    ...workspaceEndpoints(build),
+    ...taskDiscussionEndpoints(build),
+    ...taskDetailsEndpoints(build),
     getKanbanTasks: build.query<BoardEntities, string>({
       async queryFn(id, _api, _options, request) {
         const path = `${boardPath(id)}/tasks?limit=100`;

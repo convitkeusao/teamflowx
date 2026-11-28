@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { PageControls } from "@/components/ui/page-controls";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useGetProjectActivitiesQuery } from "@/features/board/api/kanban-query";
-import type { ActivityItem } from "@/features/board/api/kanban-api";
+import type { ActivityItem } from "@/features/board/types/kanban-api.types";
 
 const actionLabels: Record<string, string> = {
   TASK_CREATED: "Tạo thẻ",
