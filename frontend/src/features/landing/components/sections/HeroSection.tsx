@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { getOAuthUrl } from "@/shared/api/api";
-import googleMark from "@/shared/assets/google.svg";
-import ActivityGridBackground from "@/shared/components/ui/activity-grid-background";
+import { getOAuthUrl } from "@/lib/http";
+import googleMark from "@/assets/google.svg";
+import ActivityGridBackground from "@/components/ui/activity-grid-background";
 
 type HeroSectionProps = {
   destination: string;

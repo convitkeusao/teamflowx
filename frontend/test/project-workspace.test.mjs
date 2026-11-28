@@ -9,10 +9,10 @@ import { loadSource, makeBoard, member } from "./kanban-fixture.mjs";
 test("workspace renders tasks from two projects and the project audit feed", async (t) => {
   const load = await loadSource(t);
   const { store } = await load("app/store.ts");
-  const { baseApi } = await load("shared/api/base-api.ts");
-  const { kanbanQuery } = await load("features/kanban/api/kanban-query.ts");
-  const { default: MyTasksPage } = await load("features/kanban/components/MyTasksPage.tsx");
-  const { default: ProjectActivity } = await load("features/groups/components/ProjectActivity.tsx");
+  const { baseApi } = await load("lib/base-api.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { default: MyTasksPage } = await load("features/my-tasks/components/MyTasksPage.tsx");
+  const { default: ProjectActivity } = await load("features/activity/components/ProjectActivity.tsx");
   t.after(() => { store.dispatch(baseApi.util.resetApiState()); });
   const render = (Component, props) => renderToStaticMarkup(createElement(
     Provider, { store },
@@ -55,12 +55,12 @@ test("workspace renders tasks from two projects and the project audit feed", asy
 test("project dashboard uses shared Kanban counts and overdue rules across all project boards", async (t) => {
   const load = await loadSource(t);
   const { store } = await load("app/store.ts");
-  const { baseApi } = await load("shared/api/base-api.ts");
-  const { boardsQuery } = await load("features/boards/api/boards-query.ts");
-  const { kanbanQuery } = await load("features/kanban/api/kanban-query.ts");
-  const { normalizeBoard, selectFilteredColumns, selectProjectedBoard, emptyFilters } = await load("features/kanban/state/kanban-entities.ts");
-  const { summarizeProject } = await load("features/groups/project-metrics.ts");
-  const { default: ProjectOverview } = await load("features/groups/components/ProjectOverview.tsx");
+  const { baseApi } = await load("lib/base-api.ts");
+  const { boardsQuery } = await load("features/board/api/boards-query.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { normalizeBoard, selectFilteredColumns, selectProjectedBoard, emptyFilters } = await load("features/board/store/kanban-entities.ts");
+  const { summarizeProject } = await load("features/dashboard/utils/project-metrics.ts");
+  const { default: ProjectOverview } = await load("features/dashboard/components/ProjectOverview.tsx");
   t.after(() => { store.dispatch(baseApi.util.resetApiState()); });
 
   const projectId = "project-a";

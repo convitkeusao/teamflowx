@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Brand from "@/shared/components/brand/Brand";
+import Brand from "@/components/layout/Brand";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 type HeaderProps = {

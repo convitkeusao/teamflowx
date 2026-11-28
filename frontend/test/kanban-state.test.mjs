@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { loadSource, makeBoard, member, label } from "./kanban-fixture.mjs";
 
 const { applyBoardMove, boardOrderReducer, emptyFilters, normalizeBoard, selectColumnOptions, selectFilteredColumns,
-  selectListRows, selectProjectedBoard, taskDropInsertion } = await import("../src/features/kanban/state/kanban-entities.ts");
+  selectListRows, selectProjectedBoard, taskDropInsertion } = await import("../src/features/board/store/kanban-entities.ts");
 
 test("reducer moves tasks between columns while preserving unaffected entities", () => {
   const initial = normalizeBoard(makeBoard());
@@ -98,7 +98,7 @@ test("the overdue filter excludes completed tasks and treats the exact deadline 
 
 test("list renders only an initial window of a 500-task board", async (t) => {
   const load = await loadSource(t);
-  const { default: KanbanList } = await load("features/kanban/components/KanbanList.tsx");
+  const { default: KanbanList } = await load("features/list-view/components/KanbanList.tsx");
   const page = makeBoard();
   const [template] = page.items[0].tasks;
   page.items[0].tasks = Array.from({ length: 500 }, (_, position) => ({
@@ -116,8 +116,8 @@ test("list renders only an initial window of a 500-task board", async (t) => {
 test("board pages load in bounded batches and keep the first copy of overlapping tasks", async (caseTest) => {
   const load = await loadSource(caseTest);
   const { store } = await load("app/store.ts");
-  const { kanbanQuery } = await load("features/kanban/api/kanban-query.ts");
-  const { baseApi } = await load("shared/api/base-api.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { baseApi } = await load("lib/base-api.ts");
   const board = makeBoard();
   const [a, hidden, b] = board.items[0].tasks;
   const [c] = board.items[1].tasks;
@@ -147,9 +147,9 @@ test("board pages load in bounded batches and keep the first copy of overlapping
 test("failed API move rolls back immediately and exposes the API error", async (caseTest) => {
   const load = await loadSource(caseTest);
   const { store } = await load("app/store.ts");
-  const { kanbanQuery } = await load("features/kanban/api/kanban-query.ts");
-  const { queueTaskMove, selectKanbanMoves } = await load("features/kanban/state/kanban-moves.ts");
-  const { baseApi } = await load("shared/api/base-api.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { queueTaskMove, selectKanbanMoves } = await load("features/board/store/kanban-moves.ts");
+  const { baseApi } = await load("lib/base-api.ts");
   const boardId = "board-a";
   const selectBoard = kanbanQuery.endpoints.getKanbanTasks.select(boardId);
   const readBoard = () => {
@@ -186,9 +186,9 @@ test("failed API move rolls back immediately and exposes the API error", async (
 test("successful API move commits the server position to the normalized cache", async (caseTest) => {
   const load = await loadSource(caseTest);
   const { store } = await load("app/store.ts");
-  const { kanbanQuery } = await load("features/kanban/api/kanban-query.ts");
-  const { queueTaskMove } = await load("features/kanban/state/kanban-moves.ts");
-  const { baseApi } = await load("shared/api/base-api.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { queueTaskMove } = await load("features/board/store/kanban-moves.ts");
+  const { baseApi } = await load("lib/base-api.ts");
   const boardId = "board-a";
   const page = makeBoard();
   let saved = false;
@@ -219,9 +219,9 @@ test("successful API move commits the server position to the normalized cache", 
 test("undo and redo replay a saved move through the API", async (t) => {
   const load = await loadSource(t);
   const { store } = await load("app/store.ts");
-  const { kanbanQuery } = await load("features/kanban/api/kanban-query.ts");
-  const { queueTaskMove, replayTaskMove, selectKanbanMoves } = await load("features/kanban/state/kanban-moves.ts");
-  const { baseApi } = await load("shared/api/base-api.ts");
+  const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
+  const { queueTaskMove, replayTaskMove, selectKanbanMoves } = await load("features/board/store/kanban-moves.ts");
+  const { baseApi } = await load("lib/base-api.ts");
   const boardId = "undo-board";
   const page = makeBoard();
   const requests = [];

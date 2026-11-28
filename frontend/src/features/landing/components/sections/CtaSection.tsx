@@ -1,4 +1,4 @@
-import ActivityGridBackground from "@/shared/components/ui/activity-grid-background";
+import ActivityGridBackground from "@/components/ui/activity-grid-background";
 
 export default function CtaSection() {
   return (

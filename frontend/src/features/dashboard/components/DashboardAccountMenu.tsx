@@ -1,7 +1,7 @@
 import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { Link } from "react-router-dom";
-import { MemberAvatar } from "@/features/groups/components/GroupIdentity";
+import { MemberAvatar } from "@/features/projects/components/GroupIdentity";
 import type { DashboardState } from "../hooks/useDashboard";
 
 type Props = Pick<

@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import {
   useGetAccountQuery,
 } from "@/features/profile/api/account-query";
-import { queryErrorMessage } from "@/shared/api/base-api";
-import { api } from "@/shared/api/api";
+import { queryErrorMessage } from "@/lib/base-api";
+import { api } from "@/lib/http";
 
 export function useDashboard() {
   const { pathname } = useLocation();

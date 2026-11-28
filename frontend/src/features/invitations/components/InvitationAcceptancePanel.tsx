@@ -1,5 +1,5 @@
 import { ArrowRight, LoaderCircle, LogOut, Users } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   user: { fullName: string | null; email: string | null };

@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
-import { initials } from "@/features/groups/group-display";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { initials } from "@/features/projects/utils/group-display";
 import type { User } from "../types";
 
 export function ProfileSection({ user }: { user: User }) {

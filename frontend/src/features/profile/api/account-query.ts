@@ -1,4 +1,4 @@
-import { baseApi } from "@/shared/api/base-api";
+import { baseApi } from "@/lib/base-api";
 import type { AccountSession, User } from "../types";
 
 export const accountQuery = baseApi.injectEndpoints({

@@ -1,6 +1,6 @@
-import { Button } from "@/shared/components/ui/button";
-import type { OAuthProvider } from "@/shared/api/api";
-import googleMark from "@/shared/assets/google.svg";
+import { Button } from "@/components/ui/button";
+import type { OAuthProvider } from "@/lib/http";
+import googleMark from "@/assets/google.svg";
 
 function GitHubMark() {
   return (

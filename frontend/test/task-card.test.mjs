@@ -27,7 +27,7 @@ test("task card displays metadata and opens details only from the pencil button"
   cleanup = rtl.cleanup;
   const { default: userEvent } = await import("@testing-library/user-event");
   const load = await loadSource(t);
-  const { default: KanbanTaskCard } = await load("features/kanban/components/KanbanTaskCard.tsx");
+  const { default: KanbanTaskCard } = await load("features/board/components/KanbanTaskCard.tsx");
   const task = { ...makeBoard().items[0].tasks[0], taskNumber: 2, isCompleted: true, isBlocked: true };
   const opened = [];
   const user = userEvent.setup({ document: dom.window.document });

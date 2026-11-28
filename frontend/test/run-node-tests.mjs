@@ -10,7 +10,7 @@ if (coverage) {
   args.unshift(
     "--import=./test/logic-coverage-loader.mjs",
     "--experimental-test-coverage",
-    "--test-coverage-include=src/features/kanban/state/*.ts",
+    "--test-coverage-include=src/features/board/store/*.ts",
     "--test-coverage-lines=50",
     "--test-coverage-functions=50",
     "--test-coverage-branches=50",

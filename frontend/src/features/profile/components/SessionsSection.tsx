@@ -1,8 +1,8 @@
 import { Globe, LoaderCircle } from "lucide-react";
 import { useState } from "react";
-import { queryErrorMessage } from "@/shared/api/base-api";
-import { Button } from "@/shared/components/ui/button";
-import { useConfirmation } from "@/shared/components/ui/confirmation-dialog";
+import { queryErrorMessage } from "@/lib/base-api";
+import { Button } from "@/components/ui/button";
+import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { accountApi } from "../api/account-api";
 import { useGetAccountSessionsQuery } from "../api/account-query";
 import type { AccountSession } from "../types";

@@ -1,5 +1,5 @@
 import { ChartColumn, History, LayoutDashboard, ListTodo, Settings, Tag, Users } from "lucide-react";
-import type { GroupsState } from "@/features/groups/hooks/useGroups";
+import type { GroupsState } from "@/features/projects/hooks/useGroups";
 import DashboardMenuTooltip from "./DashboardMenuTooltip";
 
 const row = "flex min-h-9 w-full items-center gap-3 rounded-md border-l-2 border-transparent px-2.5 text-left text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground [@media(max-height:480px)]:min-h-8 [@media(max-height:480px)]:py-1";

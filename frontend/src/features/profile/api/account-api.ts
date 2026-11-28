@@ -1,4 +1,4 @@
-import { api } from "@/shared/api/api";
+import { api } from "@/lib/http";
 import type { AccountSession, User } from "../types";
 
 export const accountApi = {

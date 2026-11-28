@@ -1,5 +1,5 @@
-import Brand from "@/shared/components/brand/Brand";
-import SiteFooterBottom from "@/shared/components/brand/SiteFooterBottom";
+import Brand from "@/components/layout/Brand";
+import SiteFooterBottom from "@/components/layout/SiteFooterBottom";
 import { useLocation } from "react-router-dom";
 
 const footerLinks = [

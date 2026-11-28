@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 const source = new URL("../src/", import.meta.url);
-const api = new URL("shared/api/api.ts", source);
+const api = new URL("lib/http.ts", source);
 
 registerHooks({
   resolve(specifier, context, next) {
