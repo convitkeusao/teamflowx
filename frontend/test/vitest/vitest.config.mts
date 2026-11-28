@@ -21,7 +21,10 @@ export default defineConfig({
     fileParallelism: false,
     coverage: {
       provider: "v8",
-      include: ["src/features/board/store/kanban-entities.ts", "src/features/board/store/kanban-moves.ts"],
+      include: [
+        "src/features/board/store/{board-entities,board-order.slice,board-moves.slice}.ts",
+        "src/features/board/store/{board.selectors,board.thunks,columns.slice,cards.slice}.ts",
+      ],
       reporter: ["text", "html", "json-summary"],
       thresholds: { lines: 50, functions: 50, branches: 50, statements: 50 },
     },

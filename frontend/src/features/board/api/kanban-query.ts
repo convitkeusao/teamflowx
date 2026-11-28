@@ -1,7 +1,7 @@
 import { baseApi } from "@/lib/base-api";
 import type { BoardLabel, Column, ColumnDivider, Task } from "../types/index";
 import type { TaskMove, TaskPage } from "../types/kanban-api.types";
-import { normalizeBoard, type BoardEntities } from "../store/kanban-entities";
+import { normalizeBoard, type BoardEntities } from "../store/board-entities";
 import { boardPath } from "./kanban-api";
 import { workspaceEndpoints } from "./workspace-endpoints.query";
 import { taskDiscussionEndpoints } from "./task-discussion.query";

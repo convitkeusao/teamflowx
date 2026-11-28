@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { useDispatch } from "react-redux";
 import { baseApi } from "@/lib/base-api";
-import { kanbanMovesReducer } from "@/features/board/store/kanban-moves";
+import { kanbanMovesReducer } from "@/features/board/store/board-moves.slice";
 
 export const store = configureStore({
   reducer: {
