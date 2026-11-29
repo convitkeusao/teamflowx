@@ -1,4 +1,4 @@
-import { ChartColumn, LayoutDashboard, ListTodo, Settings, Tag, Users } from "lucide-react";
+import { ChartColumn, History, LayoutDashboard, ListTodo, Settings, Tag, Users } from "lucide-react";
 import type { GroupsState } from "@/features/projects";
 import DashboardMenuTooltip from "./DashboardMenuTooltip";
 
@@ -9,6 +9,7 @@ const groupItems = [
   { tab: "overview", label: "Tổng quan", icon: ChartColumn },
   { tab: "members", label: "Thành viên", icon: Users },
   { tab: "tags", label: "Nhãn thành viên", icon: Tag },
+  { tab: "activity", label: "Nhật ký hoạt động", icon: History },
   { tab: "settings", label: "Cài đặt dự án", icon: Settings },
 ] as const;
 
