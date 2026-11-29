@@ -10,6 +10,7 @@ import { GroupMembers } from "@/features/members";
 import GroupMembershipSettings from "./GroupMembershipSettings";
 import { GroupTags } from "@/features/members";
 import ProjectDescriptionField from "./ProjectDescriptionField";
+import { ProjectActivity } from "@/features/activity";
 import { ProjectOverview } from "@/features/dashboard";
 
 export default function GroupDetails({
@@ -37,7 +38,7 @@ export default function GroupDetails({
   const hasChanges = name !== selectedGroup.name || description !== currentDescription;
 
   return (
-    <div className={tab === "boards" ? "flex min-w-0 flex-1 flex-col" : `mx-auto w-full max-w-6xl text-foreground`}>
+    <div className={tab === "boards" ? "flex min-w-0 flex-1 flex-col" : `mx-auto w-full max-w-6xl text-foreground ${tab === "activity" ? "flex h-full min-h-0 flex-col" : ""}`}>
       {tab === "settings" && (
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Cài đặt dự án</h1>
@@ -154,6 +155,8 @@ export default function GroupDetails({
 
       {tab === "boards" ? null : tab === "overview" ? (
         <ProjectOverview key={selectedGroup.id} projectId={selectedGroup.id} members={groupState.members} />
+      ) : tab === "activity" ? (
+        <ProjectActivity key={selectedGroup.id} projectId={selectedGroup.id} />
       ) : tab === "settings" ? (
         <GroupMembershipSettings
           selectedGroup={selectedGroup}

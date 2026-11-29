@@ -6,12 +6,13 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { loadSource, makeBoard, member } from "./kanban-fixture.mjs";
 
-test("workspace renders tasks from two projects", async (t) => {
+test("workspace renders tasks from two projects and the project audit feed", async (t) => {
   const load = await loadSource(t);
   const { store } = await load("app/store.ts");
   const { baseApi } = await load("lib/base-api.ts");
   const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
   const { default: MyTasksPage } = await load("features/my-tasks/components/MyTasksPage.tsx");
+  const { default: ProjectActivity } = await load("features/activity/components/ProjectActivity.tsx");
   t.after(() => { store.dispatch(baseApi.util.resetApiState()); });
   const render = (Component, props) => renderToStaticMarkup(createElement(
     Provider, { store },
@@ -34,6 +35,21 @@ test("workspace renders tasks from two projects", async (t) => {
   assert.match(myTasks, /Viết tài liệu/);
   assert.match(myTasks, /Duyệt bản nháp/);
 
+  const createdAt = "2026-11-24T12:00:00.000Z";
+  await store.dispatch(kanbanQuery.util.upsertQueryData("getProjectActivities", { projectId: projectA.id, page: 1 }, {
+    items: [{
+      id: "activity-a", action: "TASK_MOVED",
+      actor: { id: "actor-id", fullName: "An Nguyễn" },
+      board: { id: "board-a", name: "Kanban Alpha" },
+      metadata: { taskTitle: "Viết tài liệu", fromColumn: "Cần làm", toColumn: "Đã xong" },
+      createdAt,
+    }],
+    meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+  }));
+  const activity = render(ProjectActivity, { projectId: projectA.id });
+  assert.match(activity, /An Nguyễn/);
+  assert.match(activity, /Chuyển cột · Viết tài liệu \(Cần làm → Đã xong\)/);
+  assert.match(activity, new RegExp(createdAt));
 });
 
 test("project dashboard uses shared Kanban counts and overdue rules across all project boards", async (t) => {
