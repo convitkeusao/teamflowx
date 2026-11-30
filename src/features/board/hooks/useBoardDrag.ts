@@ -19,7 +19,7 @@ import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useMemo, useState, type RefObject } from "react";
 import type { useNotification } from "@/app/providers/useNotification";
 import type { useSetBoardColumnsLockedMutation } from "../api/boards-query";
-import type { useCreateKanbanColumnMutation, useMoveColumnDividerMutation, useReorderKanbanColumnsMutation, useSetTaskArchivedMutation } from "../api/kanban-query";
+import type { useCreateKanbanColumnMutation, useReorderKanbanColumnsMutation, useSetTaskArchivedMutation } from "../api/kanban-query";
 import type { BoardTask } from "../store/kanban-entities";
 import type { useKanban } from "./useKanban";
 
@@ -30,14 +30,11 @@ export const detectCollisions: CollisionDetection = (args) => {
       ? pointerWithin({ ...args, droppableContainers: columns })
       : closestCenter({ ...args, droppableContainers: columns });
   }
-  const candidates = args.active.data.current?.kind === "task"
-    ? args.droppableContainers
-    : args.droppableContainers.filter(({ data }) => data.current?.kind !== "archive");
   const collisions = args.pointerCoordinates
-    ? pointerWithin({ ...args, droppableContainers: candidates })
+    ? pointerWithin(args)
     : rectIntersection({
         ...args,
-        droppableContainers: candidates.filter(
+        droppableContainers: args.droppableContainers.filter(
           ({ id }) => id !== args.active.id,
         ),
       });
@@ -48,32 +45,7 @@ export const detectCollisions: CollisionDetection = (args) => {
 };
 
 const kanbanKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
-  const { active, collisionRect, droppableContainers, droppableRects, over } = args.context;
-  if (active?.data.current?.kind === "divider") {
-    if (!collisionRect || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) return;
-    event.preventDefault();
-    const columnId = over?.data.current?.columnId ?? active.data.current.columnId;
-    const horizontal = event.code === "ArrowLeft" || event.code === "ArrowRight";
-    const candidates = droppableContainers.getEnabled().filter(({ id, data }) => {
-      const rect = droppableRects.get(id);
-      if (!rect) return false;
-      if (horizontal) {
-        return data.current?.kind === "column" && data.current.columnId !== columnId
-          && (event.code === "ArrowLeft" ? rect.left < collisionRect.left : rect.left > collisionRect.left);
-      }
-      const center = rect.top + rect.height / 2;
-      const currentCenter = collisionRect.top + collisionRect.height / 2;
-      return id !== over?.id && data.current?.kind === "task" && data.current.columnId === columnId
-        && (event.code === "ArrowUp" ? center < currentCenter : center > currentCenter);
-    });
-    const [next] = closestCenter({ active, collisionRect, droppableRects, droppableContainers: candidates, pointerCoordinates: null });
-    const rect = next ? droppableRects.get(next.id) : undefined;
-    if (!rect) return;
-    return {
-      x: rect.left + (rect.width - collisionRect.width) / 2,
-      y: horizontal ? rect.bottom - collisionRect.height : rect.top + (rect.height - collisionRect.height) / 2,
-    };
-  }
+  const { active, collisionRect, droppableRects, over } = args.context;
   if (active?.data.current?.kind !== "column") return sortableKeyboardCoordinates(event, args);
   if (!collisionRect || (event.code !== "ArrowLeft" && event.code !== "ArrowRight")) return;
 
@@ -144,8 +116,6 @@ type BoardDragOptions = Pick<ReturnType<typeof useKanban>, "boardColumns" | "col
   columnOrder: ReturnType<typeof useReorderKanbanColumnsMutation>[1];
   columnLock: ReturnType<typeof useSetBoardColumnsLockedMutation>[1];
   columnCreation: ReturnType<typeof useCreateKanbanColumnMutation>[1];
-  moveDivider: ReturnType<typeof useMoveColumnDividerMutation>[0];
-  dividerMove: ReturnType<typeof useMoveColumnDividerMutation>[1];
   notify: ReturnType<typeof useNotification>;
   sectionRef: RefObject<HTMLElement | null>;
 };
@@ -153,12 +123,11 @@ type BoardDragOptions = Pick<ReturnType<typeof useKanban>, "boardColumns" | "col
 export function useBoardDrag({
   boardId, groupId, boardColumns, columnOptions, canEdit, columnsLocked, busy,
   savingTaskMoves, archiveTask, archiveRequest, reorderColumns, columnOrder, columnLock, columnCreation,
-  moveDivider, dividerMove, moveTask, notify, sectionRef
+  moveTask, notify, sectionRef
 }: BoardDragOptions) {
   const [dragging, setDragging] = useState<BoardTask | null>(null);
   const [draggingColumn, setDraggingColumn] = useState(false);
-  const [draggingDivider, setDraggingDivider] = useState(false);
-  const isDragging = dragging !== null || draggingColumn || draggingDivider;
+  const isDragging = dragging !== null || draggingColumn;
   const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const columnIds = useMemo(() => columnOptions.map(({ id }) => id), [columnOptions]);
   const showReorderHandle = canEdit && !columnsLocked && columnIds.length > 1;
@@ -174,10 +143,9 @@ export function useBoardDrag({
   );
 
   function finishDrag(event: DragEndEvent) {
-    const { active, over, delta } = event;
+    const { active, over } = event;
     setDragging(null);
     setDraggingColumn(false);
-    setDraggingDivider(false);
     if (!canEdit || !over || active.id === over.id || busy) return;
     if (over.data.current?.kind === "archive") {
       if (active.data.current?.kind !== "task" || archiveRequest.isLoading || savingTaskMoves) return;
@@ -198,22 +166,6 @@ export function useBoardDrag({
     const dropY = pointerDropY(event);
     const targetTaskId = over.data.current?.kind === "task" ? String(over.id) : undefined;
     const targetMidpoint = over.rect.top + over.rect.height / 2;
-    if (active.data.current?.kind === "divider") {
-      if (dividerMove.isLoading || (!delta.x && !delta.y)) return;
-      const destination = boardColumns.find(({ id }) => id === destinationId);
-      if (!destination) return;
-      const { columnId, afterTaskId: originalAnchor } = active.data.current;
-      const nextTaskId = targetTaskId ?? nextVisibleTask(sectionRef.current, destinationId, dropY ?? targetMidpoint);
-      const nextTaskIndex = destination.tasks.findIndex(({ id }) => id === nextTaskId);
-      const beforeTarget = targetTaskId === undefined || (dropY === undefined ? delta.y < 0 : dropY < targetMidpoint);
-      const anchorIndex = nextTaskIndex < 0
-        ? destination.tasks.length - 1
-        : nextTaskIndex - Number(beforeTarget);
-      const afterTaskId = destination.tasks[anchorIndex]?.id ?? null;
-      if (columnId === destinationId && originalAnchor === afterTaskId) return;
-      void moveDivider({ boardId, columnId, dividerId: String(active.id), destinationColumnId: destinationId, afterTaskId });
-      return;
-    }
     const taskId = String(active.id);
     if (dropY === undefined) {
       void moveTask(taskId, destinationId, targetTaskId);
@@ -225,10 +177,6 @@ export function useBoardDrag({
   }
 
   function startDrag({ active }: DragStartEvent) {
-    if (active.data.current?.kind === "divider") {
-      setDraggingDivider(true);
-      return;
-    }
     if (active.data.current?.kind === "column") {
       setDraggingColumn(true);
       return;
@@ -243,8 +191,7 @@ export function useBoardDrag({
   function cancelDrag() {
     setDragging(null);
     setDraggingColumn(false);
-    setDraggingDivider(false);
   }
 
-  return { dragging, draggingDivider, isDragging, reduceMotion, columnIds, showReorderHandle, canReorder, sensors, startDrag, cancelDrag, finishDrag };
+  return { dragging, isDragging, reduceMotion, columnIds, showReorderHandle, canReorder, sensors, startDrag, cancelDrag, finishDrag };
 }

@@ -2,7 +2,6 @@ import { api } from "@/lib/http";
 import type {
   BoardLabel,
   ChecklistItem,
-  ColumnDivider,
   CommentItem,
   Task,
 } from "../types/index";
@@ -100,19 +99,6 @@ export const labelApi = {
     api<{ message: string }>(`/labels/${encodeURIComponent(labelId)}`, {
       method: "DELETE",
     }),
-};
-
-export const columnDividerApi = {
-  create: (boardId: string, columnId: string, afterTaskId: string | null) =>
-    api<ColumnDivider>(
-      `${boardPath(boardId)}/columns/${encodeURIComponent(columnId)}/dividers`,
-      { method: "POST", body: { afterTaskId } },
-    ),
-  remove: (boardId: string, columnId: string, dividerId: string) =>
-    api<{ message: string }>(
-      `${boardPath(boardId)}/columns/${encodeURIComponent(columnId)}/dividers/${encodeURIComponent(dividerId)}`,
-      { method: "DELETE" },
-    ),
 };
 
 export const activityApi = {
