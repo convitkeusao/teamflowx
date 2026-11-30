@@ -3,7 +3,9 @@ import { useAppDispatch } from "@/app/hooks";
 import { API_ORIGIN, api } from "@/lib/http";
 import { baseApi } from "@/lib/base-api";
 import { useGetAccountQuery } from "@/features/profile";
-import { kanbanQuery } from "../api/kanban-query";
+import { cacheCreatedTask, kanbanQuery } from "../api/kanban-query";
+import type { Task } from "../types/index";
+import { taskDraftActions } from "../store/task-drafts.slice";
 import { applyRealtimeTaskMove } from "../store/board-order.slice";
 import { selectKanbanMoves } from "../store/board.selectors";
 
@@ -183,6 +185,21 @@ export function useBoardRealtime(boardId: string, groupId: string) {
         }
         invalidate("ProjectActivity", groupId);
       } else if (event.startsWith("board:task:")) {
+        if (event === "board:task:created") {
+          const task = payload.task as Task | undefined;
+          if (task && task.id === taskId && task.column?.boardId === boardId && Array.isArray(task.labels)) {
+            void dispatch(cacheCreatedTask(boardId, task)).then((cached) => {
+              if (cached) dispatch(taskDraftActions.removed({ boardId, id: task.id }));
+              else if (!disposed) invalidate("KanbanTasks", boardId);
+            });
+            if (task.assigneeId) invalidate("MyTasks");
+          } else {
+            invalidate("KanbanTasks", boardId);
+            invalidate("MyTasks");
+          }
+          invalidate("ProjectActivity", groupId);
+          return;
+        }
         const isMove = event === "board:task:moved" || event === "board:task:reordered";
         const patched = isMove && dispatch((send, getState) => {
           const state = getState();

@@ -6,6 +6,7 @@ import NotFoundPage from "../pages/NotFoundPage";
 import { projectRoute } from "./project-path";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
+import { ThemeProvider } from "./providers/ThemeProvider";
 
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
@@ -70,6 +71,7 @@ function TitledPage({ title, children }: { title: string; children: ReactNode })
 export default function AppRouter() {
   return (
     <BrowserRouter>
+      <ThemeProvider>
       <Suspense fallback={<RouteLoading />}>
         <Routes>
           <Route path="/" element={<LandingRoute />} />
@@ -103,6 +105,7 @@ export default function AppRouter() {
           <Route path="*" element={<TitledPage title="Không tìm thấy trang"><NotFoundPage /></TitledPage>} />
         </Routes>
       </Suspense>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

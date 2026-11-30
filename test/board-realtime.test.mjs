@@ -118,6 +118,13 @@ test("comments refresh only their queries, moves patch the board, and board swit
   await waitFor(() => assert.deepEqual([...requests].sort(), ["/projects/project-a/activities", "/tasks/mine"]));
 
   requests.length = 0;
+  const newTask = { ...makeBoard().items[0].tasks[0], id: "new-task", position: 2, assigneeId: null };
+  receive("board:task:created", { taskId: newTask.id, task: newTask });
+  receive("board:task:created", { taskId: newTask.id, task: newTask });
+  await waitFor(() => assert.deepEqual(getKanbanTasks.select("board-a")(store.getState()).data.taskIdsByColumn.todo, ["a", "hidden", "new-task"]));
+  await waitFor(() => assert.deepEqual(requests, ["/projects/project-a/activities"]));
+
+  requests.length = 0;
   act(() => {
     socket.disconnect();
     socket.connect();
