@@ -80,7 +80,7 @@ export default function HeroSection({
             <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
               <button
                 type="button"
-                className="landing-secondary-button h-[3.75rem] gap-2 rounded-none px-5 text-sm font-semibold"
+                className="landing-secondary-button h-[3.75rem] gap-2 rounded-none px-3 text-sm font-semibold sm:px-5"
                 onClick={() => window.location.assign(getOAuthUrl("github"))}
               >
                 <GitHubMark />
@@ -89,7 +89,7 @@ export default function HeroSection({
               <span className="text-lg font-medium text-muted-foreground">or</span>
               <button
                 type="button"
-                className="landing-secondary-button h-[3.75rem] gap-2 rounded-none px-5 text-sm font-semibold"
+                className="landing-secondary-button h-[3.75rem] gap-2 rounded-none px-3 text-sm font-semibold sm:px-5"
                 onClick={() => window.location.assign(getOAuthUrl("google"))}
               >
                 <img src={googleMark} alt="" width={18} height={18} className="shrink-0" />
