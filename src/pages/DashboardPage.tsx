@@ -1,14 +1,12 @@
 import { ConfirmationProvider } from "@/components/ui/confirmation-dialog";
 import { NotificationBox } from "@/components/ui/notification-box";
-import { useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LoaderCircle, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
-import { useLocation } from "react-router-dom";
-import { GroupDetails } from "@/features/projects";
+import { useLocation, useMatch } from "react-router-dom";
 import { GroupsOverview } from "@/features/projects";
 import { roleName } from "@/features/projects";
 import { useGroups } from "@/features/projects";
-import AccountPage from "@/pages/AccountPage";
 import Brand from "@/components/layout/Brand";
 import SiteFooterBottom from "@/components/layout/SiteFooterBottom";
 import { Button } from "@/components/ui/button";
@@ -17,10 +15,24 @@ import { DashboardAccountMenu } from "@/features/dashboard";
 import { DashboardMenuTooltip } from "@/features/dashboard";
 import { DashboardSidebar } from "@/features/dashboard";
 import { useDashboard } from "@/features/dashboard";
-import { MyTasksPage } from "@/features/my-tasks";
 import "@/styles/dashboard.css";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useDueSoonNotification } from "@/features/my-tasks";
+import { projectRoute } from "@/app/project-path";
+
+const loadAccountPage = () => import("./AccountPage");
+const loadGroupDetails = () => import("@/features/projects/components/GroupDetails");
+const AccountPage = lazy(loadAccountPage);
+const GroupDetails = lazy(loadGroupDetails);
+const MyTasksPage = lazy(() => import("@/features/my-tasks/components/MyTasksPage"));
+
+function DashboardLoading() {
+  return (
+    <div role="status" aria-label="Đang tải" className="grid min-h-36 place-items-center">
+      <LoaderCircle className="size-6 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+    </div>
+  );
+}
 
 const projectTabTitle = {
   boards: "Bảng dự án",
@@ -34,6 +46,7 @@ const projectTabTitle = {
 export default function DashboardPage() {
   const groupState = useGroups();
   const { pathname } = useLocation();
+  const isProjectRoute = useMatch(projectRoute) !== null;
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia("(min-width: 64rem)").matches);
   const [projectSearch, setProjectSearch] = useState("");
   const [myTasksPath, setMyTasksPath] = useState<string | null>(null);
@@ -48,6 +61,11 @@ export default function DashboardPage() {
     error: dashboardError,
     signOut,
   } = useDashboard();
+  useEffect(() => {
+    // Start the route's download while its account and project requests are in flight.
+    if (accountOpen) void loadAccountPage().catch(() => {});
+    else if (isProjectRoute) void loadGroupDetails().catch(() => {});
+  }, [accountOpen, isProjectRoute]);
   useDueSoonNotification(user?.id);
   const {
     groups,
@@ -183,32 +201,34 @@ export default function DashboardPage() {
                 : "bg-background px-4 py-4 sm:px-6 sm:py-6"
               }`}
           >
-            {accountOpen ? (
-              user && <AccountPage user={user} />
-            ) : myTasksOpen ? (
-              <MyTasksPage groups={groups} portalContainer={dashboardRoot} />
-            ) : !selectedGroup ? (
-              <GroupsOverview
-                groups={groups}
-                search={projectSearch}
-                onSearchChange={setProjectSearch}
-                roleName={roleName}
-                busy={busy}
-                groupName={groupName}
-                showCreateGroup={showCreateGroup}
-                portalContainer={dashboardRoot}
-                error={groupError}
-                onGroupNameChange={setGroupName}
-                onShowCreateGroup={setShowCreateGroup}
-                onCreateGroup={createGroup}
-                onSelectGroup={selectGroup}
-              />
-            ) : (
-              <GroupDetails
-                groupState={groupState}
-                selectedGroup={selectedGroup}
-              />
-            )}
+            <Suspense fallback={<DashboardLoading />}>
+              {accountOpen ? (
+                user && <AccountPage user={user} />
+              ) : myTasksOpen ? (
+                <MyTasksPage groups={groups} portalContainer={dashboardRoot} />
+              ) : !selectedGroup ? (
+                <GroupsOverview
+                  groups={groups}
+                  search={projectSearch}
+                  onSearchChange={setProjectSearch}
+                  roleName={roleName}
+                  busy={busy}
+                  groupName={groupName}
+                  showCreateGroup={showCreateGroup}
+                  portalContainer={dashboardRoot}
+                  error={groupError}
+                  onGroupNameChange={setGroupName}
+                  onShowCreateGroup={setShowCreateGroup}
+                  onCreateGroup={createGroup}
+                  onSelectGroup={selectGroup}
+                />
+              ) : (
+                <GroupDetails
+                  groupState={groupState}
+                  selectedGroup={selectedGroup}
+                />
+              )}
+            </Suspense>
           </section>
         </div>
         {!showProjectMenu && (

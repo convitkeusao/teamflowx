@@ -22,8 +22,8 @@ export default function DashboardAccountMenu({
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          aria-label={user ? `Tài khoản · ${name}` : "Tài khoản"}
-          className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-transparent px-1.5 text-left transition-colors hover:border-border hover:bg-muted"
+          aria-label={user ? `${name} · Tài khoản` : "Tài khoản"}
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-transparent px-1.5 text-left transition-colors hover:border-border hover:bg-muted"
         >
           {user ? (
             <MemberAvatar
