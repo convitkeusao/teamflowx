@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { queryErrorMessage } from "@/lib/base-api";
 import {
   useAddChecklistItemMutation,
@@ -42,7 +43,7 @@ export default function TaskChecklist({ taskId, canEdit }: { taskId: string; can
       {data && data.totalItems > 0 && (
         <progress aria-label="Tiến độ checklist" className="h-2 w-full accent-neutral-800 dark:accent-neutral-200" value={data.progress} max={100} />
       )}
-      {checklist.isFetching && !data && <p role="status" className="text-sm text-muted-foreground">Đang tải checklist…</p>}
+      {checklist.isFetching && !data && <LoadingRows label="Đang tải danh sách kiểm tra…" rows={3} compact />}
       {checklist.isError && (
         <div className="flex flex-wrap items-center gap-2">
           <p role="alert" className="text-sm text-destructive">{queryErrorMessage(checklist.error)}</p>

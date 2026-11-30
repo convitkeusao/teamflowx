@@ -1,4 +1,5 @@
-import { Globe, LoaderCircle } from "lucide-react";
+import { Globe } from "lucide-react";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { useState } from "react";
 import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
@@ -85,19 +86,14 @@ export function SessionsSection() {
           {revokeError}
         </p>
       )}
-      {error ? (
+      {error && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-destructive">{queryErrorMessage(error)}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>Thử lại</Button>
         </div>
-      ) : sessions === null ? (
-        <p
-          role="status"
-          className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
-        >
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />{" "}
-          Đang tải phiên đăng nhập
-        </p>
+      )}
+      {sessions === null ? (
+        !error && <div className="mt-4"><LoadingRows label="Đang tải phiên đăng nhập…" rows={3} /></div>
       ) : sessions.length ? (
         <>
           <ul className="mt-4 divide-y divide-border overflow-hidden rounded-md border border-border">

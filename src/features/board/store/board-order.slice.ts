@@ -1,5 +1,5 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
-import { emptyBoard } from "./board-entities.ts";
+import { emptyBoard, type BoardEntities } from "./board-entities.ts";
 import { columnsAdapter } from "./columns.slice.ts";
 import { tasksAdapter } from "./cards.slice.ts";
 
@@ -40,3 +40,23 @@ export const boardOrderReducer = createReducer(emptyBoard, (builder) => {
     ));
   });
 });
+
+export function applyRealtimeTaskMove(board: BoardEntities, event: Record<string, unknown> & { taskId?: string }): BoardEntities | undefined {
+  const { taskId, oldPosition, newPosition } = event;
+  const from = event.fromColumnId ?? event.columnId;
+  const to = event.toColumnId ?? event.columnId;
+  if (!taskId || typeof from !== "string" || typeof to !== "string"
+    || typeof oldPosition !== "number" || !Number.isSafeInteger(oldPosition)
+    || typeof newPosition !== "number" || !Number.isSafeInteger(newPosition) || newPosition < 0) return;
+  const task = board.tasks.entities[taskId];
+  const source = board.taskIdsByColumn[from];
+  const destination = board.taskIdsByColumn[to];
+  if (!task || !source || !destination) return;
+  if (task.columnId === to && destination[newPosition] === taskId && task.position === newPosition) return board;
+  if (task.columnId !== from || task.position !== oldPosition || !source.includes(taskId)
+    || newPosition >= destination.length + (from === to ? 0 : 1)) return;
+  return boardOrderReducer(board, applyBoardMove({
+    move: { kind: "task", taskId, destinationColumnId: to, position: newPosition },
+    position: newPosition,
+  }));
+}

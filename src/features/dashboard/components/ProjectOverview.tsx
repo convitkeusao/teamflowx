@@ -2,13 +2,14 @@ import { useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { LoadingRows, LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
 import { useProjectMetrics } from "../hooks/useProjectMetrics";
 import type { Member } from "@/features/projects";
 import { projectPageHeader, projectPanel } from "@/features/projects";
 
 const dateFormat = new Intl.DateTimeFormat("vi", { dateStyle: "medium", timeStyle: "short" });
 
-export default function ProjectOverview({ projectId, members }: { projectId: string; members: Member[] }) {
+export default function ProjectOverview({ projectId, members, membersLoading }: { projectId: string; members: Member[]; membersLoading?: boolean }) {
   const { metrics, waiting, error, fetching, refresh } = useProjectMetrics(projectId, members);
   const { total, completed, columnsByBoard, overdue, workload } = metrics;
   const maximum = Math.max(1, ...workload.map((member) => member.open + member.completed));
@@ -22,7 +23,18 @@ export default function ProjectOverview({ projectId, members }: { projectId: str
       </header>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {waiting ? (
-        !error && <p role="status" className="text-sm text-muted-foreground">Đang tải số liệu dự án…</p>
+        fetching && <LoadingSkeleton label="Đang tải số liệu dự án…" className="grid gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[0, 1, 2, 3].map((item) => <div key={item} className={projectPanel}>
+              <Skeleton className="mb-2 h-3 w-20 max-w-full" />
+              <Skeleton className="h-7 w-12" />
+            </div>)}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+            <Skeleton className="h-36 w-full" />
+            <Skeleton className="h-36 w-full" />
+          </div>
+        </LoadingSkeleton>
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -64,7 +76,9 @@ export default function ProjectOverview({ projectId, members }: { projectId: str
 
             <section aria-labelledby="project-workload" className={projectPanel}>
               <h2 id="project-workload" className="text-base font-semibold">Khối lượng theo thành viên</h2>
-              {workload.length === 0 ? (
+              {membersLoading ? (
+                <div className="mt-3"><LoadingRows label="Đang tải khối lượng theo thành viên…" rows={3} compact /></div>
+              ) : workload.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">Chưa có thành viên hoặc công việc.</p>
               ) : (
                 <>
