@@ -1,4 +1,4 @@
-import type { ProjectRole } from "@shared/contracts";
+import type { ProjectRole } from "@/types/api-contracts";
 
 export type MemberTag = {
   id: string;

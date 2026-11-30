@@ -5,6 +5,14 @@ import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      treeshake: {
+        // Public entry points only re-export bindings. Follow the bindings that each route uses.
+        moduleSideEffects: (id) => /\/src\/features\/[^/]+\/index\.ts$/.test(id.replaceAll('\\', '/')) ? false : undefined,
+      },
+    },
+  },
   optimizeDeps: {
     include: [
       'react',
@@ -23,7 +31,6 @@ export default defineConfig({
     dedupe: ['react', 'react-dom', 'react-redux'],
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
     },
   },
 })

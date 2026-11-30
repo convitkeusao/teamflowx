@@ -6,7 +6,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
-import { initials } from "@/features/projects/utils/group-display";
+import { initials } from "@/features/projects";
 import { isTaskOverdue, type BoardTask } from "../store/kanban-entities";
 import TaskCoverImage from "./TaskCoverImage";
 

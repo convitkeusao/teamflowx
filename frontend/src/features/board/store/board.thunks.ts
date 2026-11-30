@@ -2,7 +2,8 @@ import type { AppDispatch, RootState } from "@/app/store";
 import { queryErrorMessage } from "@/lib/base-api";
 import { kanbanQuery } from "../api/kanban-query";
 import { emptyBoard, type BoardEntities } from "./board-entities.ts";
-import { applyBoardMove, boardOrderReducer, resolveTaskPosition, type Insertion, type TaskMove } from "./board-order.slice.ts";
+import { applyBoardMove, boardOrderReducer } from "./board-order.slice.ts";
+import { resolveTaskPosition, type Insertion, type TaskMove } from "../utils/position.ts";
 import { moveActions, type MoveHistoryEntry, type Playback } from "./board-moves.slice.ts";
 import { selectKanbanMoves } from "./board.selectors.ts";
 

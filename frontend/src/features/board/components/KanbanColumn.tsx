@@ -1,13 +1,13 @@
-import { useDndContext, useDraggable } from "@dnd-kit/core";
+import { useDndContext } from "@dnd-kit/core";
 import {
   SortableContext,
   rectSortingStrategy,
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, ChevronRight, Circle, CircleAlert, CircleCheck, CircleDashed, CircleDot, GitPullRequest, Minus, MoreVertical, Pencil, Trash2, X } from "lucide-react";
+import { Check, ChevronRight, Circle, CircleAlert, CircleCheck, CircleDashed, CircleDot, GitPullRequest, Minus, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { Fragment, memo, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { DropdownMenu } from "radix-ui";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -15,10 +15,11 @@ import { Input } from "@/components/ui/input";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useNotification } from "@/app/providers/useNotification";
 import { useCreateColumnDividerMutation, useDeleteColumnDividerMutation, useDeleteKanbanColumnMutation, useUpdateKanbanColumnMutation } from "../api/kanban-query";
-import type { BoardTask, KanbanLane } from "../store/kanban-entities";
+import type { KanbanLane } from "../store/kanban-entities";
 import { getColumnStatus, type ColumnStatus } from "../utils/column-status";
 import type { ColumnDivider } from "../types/index";
-import KanbanTaskCard from "./KanbanTaskCard";
+import DraggableDivider from "./DraggableDivider";
+import SortableTask from "./SortableTask";
 
 const columnStatusStyles = {
   backlog: { Icon: CircleDashed, icon: "text-status-backlog", title: "text-status-backlog-foreground", surface: "bg-status-backlog-muted" },
@@ -68,91 +69,7 @@ function ColumnHeading({ column, status }: { column: KanbanLane; status: ColumnS
   );
 }
 
-function DraggableDivider({ divider, disabled, onDelete }: {
-  divider: ColumnDivider;
-  disabled: boolean;
-  onDelete: () => void;
-}) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
-    id: divider.id,
-    data: { kind: "divider", columnId: divider.columnId, afterTaskId: divider.afterTaskId, name: "đường ngăn cách" },
-    disabled,
-  });
-
-  return (
-    <div ref={setNodeRef} className={`group/divider relative col-span-full flex min-h-6 min-w-0 items-center ${isDragging ? "opacity-30" : ""}`}>
-      <button
-        ref={setActivatorNodeRef}
-        type="button"
-        {...attributes}
-        {...listeners}
-        aria-label="Di chuyển đường ngăn cách"
-        disabled={disabled}
-        className="flex min-h-6 min-w-0 flex-1 cursor-grab touch-none items-center rounded-sm focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing disabled:cursor-default"
-      >
-        <span className="h-0.5 w-full bg-border group-hover/divider:bg-ring/60" />
-      </button>
-      <button
-        type="button"
-        aria-label="Xóa đường ngăn cách"
-        title="Xóa đường ngăn cách"
-        disabled={disabled || isDragging}
-        onClick={onDelete}
-        className="absolute right-0 grid size-5 place-items-center rounded-sm bg-card text-destructive opacity-0 group-hover/divider:opacity-100 group-focus-within/divider:opacity-100 [@media(hover:none)]:opacity-100"
-      >
-        <X className="size-3.5" aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
-const SortableTask = memo(function SortableTask({
-  task,
-  disabled,
-  now,
-  onOpenTask,
-}: {
-  task: BoardTask;
-  disabled: boolean;
-  now: number;
-  onOpenTask: (id: string) => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    isDragging,
-    isOver,
-    transform,
-    transition,
-  } = useSortable({
-    id: task.id,
-    data: { kind: "task", columnId: task.columnId, name: task.title },
-    disabled,
-  });
-
-  return (
-    <div
-      ref={setNodeRef}
-      data-kanban-task-drop={task.id}
-      style={{
-        transform: isDragging ? undefined : CSS.Transform.toString(transform),
-        transition,
-      }}
-      {...(disabled ? {} : {
-        ...attributes,
-        ...listeners,
-        role: "group",
-        "aria-label": `Di chuyển ${task.title}`,
-      })}
-      className={`min-w-0 touch-pan-y rounded-sm select-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring motion-reduce:transition-none! ${disabled ? "" : "cursor-grab active:cursor-grabbing active:ring-1 active:ring-ring/40"} ${isDragging ? "opacity-30" : isOver ? "ring-2 ring-primary/65" : ""}`}
-    >
-      <KanbanTaskCard task={task} now={now} onOpen={onOpenTask} />
-    </div>
-  );
-});
-
-export default function KanbanColumn({
+export default memo(function KanbanColumn({
   boardId,
   column,
   now,
@@ -423,4 +340,4 @@ export default function KanbanColumn({
       {dividerError && <p role="alert" className="text-xs text-destructive">{queryErrorMessage(dividerError)}</p>}
     </section>
   );
-}
+});

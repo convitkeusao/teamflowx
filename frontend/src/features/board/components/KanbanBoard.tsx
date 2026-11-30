@@ -1,156 +1,30 @@
-import {
-  DndContext,
-  DragOverlay,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  closestCenter,
-  defaultDropAnimationSideEffects,
-  pointerWithin,
-  rectIntersection,
-  useSensor,
-  useSensors,
-  type CollisionDetection,
-  type DragEndEvent,
-  type KeyboardCoordinateGetter,
-  type Announcements,
-  type DropAnimation,
-} from "@dnd-kit/core";
-import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useCallback, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable";
+import { useCallback, useId, useRef, useState, type FormEvent } from "react";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { useNotification } from "@/app/providers/useNotification";
 import ActivityGridBackground from "@/components/ui/activity-grid-background";
 import { Archive, Check, Columns3, List, LoaderCircle, Lock, LockOpen, MoreHorizontal, Plus, Redo2, Undo2, X } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BoardLoading } from "@/components/ui/loading-skeleton";
 import { useKanban } from "../hooks/useKanban";
-import type { BoardTask } from "../store/kanban-entities";
+import { detectCollisions, dragAccessibility, taskDropAnimation, useBoardDrag } from "../hooks/useBoardDrag";
 import { useKanbanView } from "../store/kanban-view";
-import { useGetGroupMembersQuery } from "@/features/projects/api/groups-query";
-import { useSetBoardColumnsLockedMutation } from "@/features/board/api/boards-query";
+import { useGetGroupMembersQuery } from "@/features/projects";
+import { useSetBoardColumnsLockedMutation } from "../api/boards-query";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useCreateKanbanColumnMutation, useMoveColumnDividerMutation, useReorderKanbanColumnsMutation, useSetTaskArchivedMutation } from "../api/kanban-query";
 import KanbanColumn from "./KanbanColumn";
 import KanbanTaskCard from "./KanbanTaskCard";
 import TaskDetailsDialog from "./TaskDetailsDialog";
 import KanbanFilters from "./KanbanFilters";
-import KanbanList from "../../list-view/components/KanbanList";
+import { KanbanList } from "@/features/list-view";
 import ArchivedTasks from "./ArchivedTasks";
 import ArchiveLane from "./ArchiveLane";
 
 const boardMenuItem = "flex cursor-default items-center gap-2 px-2 py-1.5 outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent";
-
-const detectCollisions: CollisionDetection = (args) => {
-  if (args.active.data.current?.kind === "column") {
-    const columns = args.droppableContainers.filter(({ data }) => data.current?.kind === "column");
-    return args.pointerCoordinates
-      ? pointerWithin({ ...args, droppableContainers: columns })
-      : closestCenter({ ...args, droppableContainers: columns });
-  }
-  const candidates = args.active.data.current?.kind === "task"
-    ? args.droppableContainers
-    : args.droppableContainers.filter(({ data }) => data.current?.kind !== "archive");
-  const collisions = args.pointerCoordinates
-    ? pointerWithin({ ...args, droppableContainers: candidates })
-    : rectIntersection({
-        ...args,
-        droppableContainers: candidates.filter(
-          ({ id }) => id !== args.active.id,
-        ),
-      });
-  const tasks = collisions.filter(
-    ({ data }) => data?.droppableContainer.data.current?.kind === "task",
-  );
-  return tasks.length ? tasks : collisions;
-};
-
-const kanbanKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
-  const { active, collisionRect, droppableContainers, droppableRects, over } = args.context;
-  if (active?.data.current?.kind === "divider") {
-    if (!collisionRect || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) return;
-    event.preventDefault();
-    const columnId = over?.data.current?.columnId ?? active.data.current.columnId;
-    const horizontal = event.code === "ArrowLeft" || event.code === "ArrowRight";
-    const candidates = droppableContainers.getEnabled().filter(({ id, data }) => {
-      const rect = droppableRects.get(id);
-      if (!rect) return false;
-      if (horizontal) {
-        return data.current?.kind === "column" && data.current.columnId !== columnId
-          && (event.code === "ArrowLeft" ? rect.left < collisionRect.left : rect.left > collisionRect.left);
-      }
-      const center = rect.top + rect.height / 2;
-      const currentCenter = collisionRect.top + collisionRect.height / 2;
-      return id !== over?.id && data.current?.kind === "task" && data.current.columnId === columnId
-        && (event.code === "ArrowUp" ? center < currentCenter : center > currentCenter);
-    });
-    const [next] = closestCenter({ active, collisionRect, droppableRects, droppableContainers: candidates, pointerCoordinates: null });
-    const rect = next ? droppableRects.get(next.id) : undefined;
-    if (!rect) return;
-    return {
-      x: rect.left + (rect.width - collisionRect.width) / 2,
-      y: horizontal ? rect.bottom - collisionRect.height : rect.top + (rect.height - collisionRect.height) / 2,
-    };
-  }
-  if (active?.data.current?.kind !== "column") return sortableKeyboardCoordinates(event, args);
-  if (!collisionRect || (event.code !== "ArrowLeft" && event.code !== "ArrowRight")) return;
-
-  event.preventDefault();
-  const items: string[] = active.data.current.sortable.items;
-  const index = items.indexOf(String(over?.id ?? active.id));
-  const target = droppableRects.get(items[index + (event.code === "ArrowRight" ? 1 : -1)]);
-  if (!target) return;
-  return {
-    x: target.left + (target.width - collisionRect.width) / 2,
-    y: target.top + (target.height - collisionRect.height) / 2,
-  };
-};
-
-const taskDropAnimation: DropAnimation = {
-  duration: 180,
-  easing: "ease-out",
-  sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } }),
-};
-
-const dragAnnouncements: Announcements = {
-  onDragStart: ({ active }) => `Đang kéo ${active.data.current?.name ?? "mục đã chọn"}.`,
-  onDragOver: ({ active, over }) => over && active.id !== over.id
-    ? `Vị trí thả cạnh ${over.data.current?.name ?? "mục đã chọn"}.`
-    : undefined,
-  onDragEnd: ({ active, over }) => over && active.id !== over.id
-    ? `Đã thả ${active.data.current?.name ?? "mục đã chọn"}.`
-    : "Giữ nguyên vị trí ban đầu.",
-  onDragCancel: () => "Đã hủy thao tác kéo. Giữ nguyên vị trí ban đầu.",
-};
-
-const dragAccessibility = {
-  announcements: dragAnnouncements,
-  screenReaderInstructions: {
-    draggable: "Nhấn phím cách để bắt đầu kéo. Dùng các phím mũi tên để chọn vị trí, nhấn phím cách để thả hoặc Escape để hủy.",
-  },
-};
-
-function pointerDropY({ active, activatorEvent }: DragEndEvent) {
-  const { initial, translated } = active.rect.current;
-  if (!initial || !translated || activatorEvent instanceof KeyboardEvent) return undefined;
-  const pointer = activatorEvent instanceof MouseEvent
-    ? activatorEvent.clientY
-    : activatorEvent instanceof TouchEvent ? activatorEvent.changedTouches[0]?.clientY : undefined;
-  return pointer === undefined
-    ? translated.top + translated.height / 2
-    : pointer + translated.top - initial.top;
-}
-
-function nextVisibleTask(board: HTMLElement | null, columnId: string, dropY: number, draggedId?: string) {
-  const column = board?.querySelector(`[data-kanban-column="${CSS.escape(columnId)}"]`);
-  if (!column) return undefined;
-  const cards = column.querySelectorAll<HTMLElement>("[data-kanban-task-drop]");
-  for (const card of cards) {
-    const id = card.dataset.kanbanTaskDrop;
-    if (id !== draggedId && dropY < card.getBoundingClientRect().top) return id;
-  }
-}
 
 export default function KanbanBoard({
   boardId,
@@ -187,10 +61,13 @@ export default function KanbanBoard({
     setTaskColumnId,
     setTaskTitle,
     loading,
+    labelsLoading,
+    unavailable,
+    retryTasks,
     busy,
     savingTaskMoves,
     error,
-  } = useKanban(boardId);
+  } = useKanban(boardId, groupId);
   const members = useGetGroupMembersQuery(groupId);
   const [createColumn, columnCreation] = useCreateKanbanColumnMutation();
   const [reorderColumns, columnOrder] = useReorderKanbanColumnsMutation();
@@ -223,74 +100,11 @@ export default function KanbanBoard({
     taskOpener.current = opener;
     setSelectedTask({ id, portalContainer: opener?.closest("main") ?? null });
   }, []);
-  const [dragging, setDragging] = useState<BoardTask | null>(null);
-  const [draggingColumn, setDraggingColumn] = useState(false);
-  const [draggingDivider, setDraggingDivider] = useState(false);
-  const isDragging = dragging !== null || draggingColumn || draggingDivider;
-  const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const columnIds = useMemo(() => columnOptions.map(({ id }) => id), [columnOptions]);
-  const showReorderHandle = canEdit && !columnsLocked && columnIds.length > 1;
-  const canReorder = showReorderHandle && !columnOrder.isLoading && !columnLock.isLoading && !columnCreation.isLoading && !busy;
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 8 },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: kanbanKeyboardCoordinates,
-    }),
-  );
-
-  function finishDrag(event: DragEndEvent) {
-    const { active, over, delta } = event;
-    setDragging(null);
-    setDraggingColumn(false);
-    setDraggingDivider(false);
-    if (!canEdit || !over || active.id === over.id || busy) return;
-    if (over.data.current?.kind === "archive") {
-      if (active.data.current?.kind !== "task" || archiveRequest.isLoading || savingTaskMoves) return;
-      void archiveTask({ boardId, taskId: String(active.id), archive: true }).then((result) => {
-        if (result.data) notify("Đã lưu trữ công việc.", "success");
-      });
-      return;
-    }
-    if (active.data.current?.kind === "column") {
-      if (!canReorder) return;
-      const from = columnIds.indexOf(String(active.id));
-      const to = columnIds.indexOf(String(over.id));
-      if (from >= 0 && to >= 0) void reorderColumns({ boardId, groupId, columnIds: arrayMove(columnIds, from, to) });
-      return;
-    }
-    const destinationId = over.data.current?.columnId;
-    if (typeof destinationId !== "string") return;
-    const dropY = pointerDropY(event);
-    const targetTaskId = over.data.current?.kind === "task" ? String(over.id) : undefined;
-    const targetMidpoint = over.rect.top + over.rect.height / 2;
-    if (active.data.current?.kind === "divider") {
-      if (dividerMove.isLoading || (!delta.x && !delta.y)) return;
-      const destination = boardColumns.find(({ id }) => id === destinationId);
-      if (!destination) return;
-      const { columnId, afterTaskId: originalAnchor } = active.data.current;
-      const nextTaskId = targetTaskId ?? nextVisibleTask(sectionRef.current, destinationId, dropY ?? targetMidpoint);
-      const nextTaskIndex = destination.tasks.findIndex(({ id }) => id === nextTaskId);
-      const beforeTarget = targetTaskId === undefined || (dropY === undefined ? delta.y < 0 : dropY < targetMidpoint);
-      const anchorIndex = nextTaskIndex < 0
-        ? destination.tasks.length - 1
-        : nextTaskIndex - Number(beforeTarget);
-      const afterTaskId = destination.tasks[anchorIndex]?.id ?? null;
-      if (columnId === destinationId && originalAnchor === afterTaskId) return;
-      void moveDivider({ boardId, columnId, dividerId: String(active.id), destinationColumnId: destinationId, afterTaskId });
-      return;
-    }
-    const taskId = String(active.id);
-    if (dropY === undefined) {
-      void moveTask(taskId, destinationId, targetTaskId);
-      return;
-    }
-    const nextTaskId = targetTaskId ?? nextVisibleTask(sectionRef.current, destinationId, dropY, taskId);
-    const edge = targetTaskId && dropY >= targetMidpoint ? "after" : "before";
-    void moveTask(taskId, destinationId, nextTaskId, edge);
-  }
+  const { dragging, draggingDivider, isDragging, reduceMotion, columnIds, showReorderHandle, canReorder, sensors, startDrag, cancelDrag, finishDrag } = useBoardDrag({
+    boardId, groupId, boardColumns, columnOptions, canEdit, columnsLocked, busy,
+    savingTaskMoves, archiveTask, archiveRequest, reorderColumns, columnOrder, columnLock, columnCreation,
+    moveDivider, dividerMove, moveTask, notify, sectionRef
+  });
 
   const total = boardColumns.reduce((count, column) => count + column.tasks.length, 0);
 
@@ -302,6 +116,14 @@ export default function KanbanBoard({
     if (result.data) setColumnName(null);
   }
 
+  if (loading && view !== "archive") {
+    return (
+      <section aria-label={name} className="min-w-0 flex-1">
+        <BoardLoading list={view === "list"} />
+      </section>
+    );
+  }
+
   return (
     <section ref={sectionRef} tabIndex={-1} aria-label={name} className="flex min-w-0 flex-1 flex-col">
       {error && (
@@ -310,16 +132,16 @@ export default function KanbanBoard({
         </div>
       )}
       <div className="grid min-w-0 gap-2 border-b border-border bg-card px-3 py-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
-        {view !== "archive" && <KanbanFilters filters={filters} onChange={changeFilters} labels={boardLabels} members={members.currentData ?? []} disabled={isDragging} />}
+        {view !== "archive" && !unavailable && <KanbanFilters filters={filters} onChange={changeFilters} labels={boardLabels} members={members.currentData ?? []} labelsLoading={labelsLoading} membersLoading={members.isFetching && members.currentData === undefined} disabled={isDragging} />}
         <div className="flex flex-wrap items-center gap-2">
-          {!loading && view !== "archive" && <span role="status" className="sr-only whitespace-nowrap text-xs tabular-nums text-muted-foreground lg:not-sr-only">{total} công việc</span>}
+          {view !== "archive" && !unavailable && <span role="status" className="sr-only whitespace-nowrap text-xs tabular-nums text-muted-foreground lg:not-sr-only">{total} công việc</span>}
           <div role="group" aria-label="Chế độ xem" className="flex items-center gap-0.5 border border-border bg-muted/50 p-0.5">
             <Button type="button" size="xs" variant="ghost" className={view === "board" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "board"} disabled={isDragging} onClick={() => { setShowArchive(false); setView("board"); }}><Columns3 aria-hidden="true" /> Kanban</Button>
             <Button type="button" size="xs" variant="ghost" className={view === "list" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "list"} disabled={isDragging} onClick={() => { setShowArchive(false); setView("list"); }}><List aria-hidden="true" /> Danh sách</Button>
             <Button type="button" size="xs" variant="ghost" className={view === "archive" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "archive"} disabled={isDragging} onClick={openArchive}><Archive aria-hidden="true" /> Lưu trữ</Button>
           </div>
           {canEdit && view !== "archive" && columnName === null && (
-              <Button type="button" size="sm" disabled={loading || isDragging || columnOrder.isLoading} onClick={() => setColumnName("")}>
+              <Button type="button" size="sm" disabled={isDragging || columnOrder.isLoading} onClick={() => setColumnName("")}>
                 <Plus aria-hidden="true" /> Thêm cột
               </Button>
           )}
@@ -370,33 +192,20 @@ export default function KanbanBoard({
       {dividerMove.error && <p role="alert" className="px-3 py-2 text-sm text-destructive">{queryErrorMessage(dividerMove.error)}</p>}
       {archiveRequest.error && <p role="alert" className="px-3 py-2 text-sm text-destructive">{queryErrorMessage(archiveRequest.error)}</p>}
       <span role="status" className="sr-only">{columnOrder.isLoading || savingTaskMoves ? "Đang lưu thứ tự trên bảng." : ""}</span>
-      {!loading && !error && total === 0 && filters.search.trim() && view === "board" && (
+      {!error && total === 0 && filters.search.trim() && view === "board" && (
         <p role="status" className="px-3 py-2 text-sm text-muted-foreground">Không tìm thấy công việc phù hợp.</p>
       )}
-      {view === "archive" ? <ArchivedTasks boardId={boardId} onOpen={openTask} /> : view === "list" ? (
-        loading ? <p role="status" className="px-3 py-6 text-sm text-muted-foreground">Đang tải công việc…</p>
-          : <KanbanList columns={boardColumns} now={now} onOpenTask={openTask} />
+      {view === "archive" ? <ArchivedTasks boardId={boardId} onOpen={openTask} /> : unavailable ? (
+        <div className="p-4"><Button type="button" variant="outline" onClick={retryTasks}>Thử lại</Button></div>
+      ) : view === "list" ? (
+        <KanbanList columns={boardColumns} now={now} onOpenTask={openTask} />
       ) : (
       <DndContext
         accessibility={dragAccessibility}
         sensors={canEdit ? sensors : []}
         collisionDetection={detectCollisions}
-        onDragStart={({ active }) => {
-          if (active.data.current?.kind === "divider") {
-            setDraggingDivider(true);
-            return;
-          }
-          if (active.data.current?.kind === "column") {
-            setDraggingColumn(true);
-            return;
-          }
-          const column = boardColumns.find(
-            ({ id }) => id === active.data.current?.columnId,
-          );
-          const task = column?.tasks.find(({ id }) => id === active.id);
-          if (task) setDragging(task);
-        }}
-        onDragCancel={() => { setDragging(null); setDraggingColumn(false); setDraggingDivider(false); }}
+        onDragStart={startDrag}
+        onDragCancel={cancelDrag}
         onDragEnd={finishDrag}
       >
         <div className={`relative isolate flex min-h-48 flex-1 ${isDragging ? "cursor-grabbing" : ""}`}>
@@ -488,22 +297,10 @@ export default function KanbanBoard({
             </SortableContext>
             <ArchiveLane
               canEdit={canEdit}
-              disabled={loading || busy || archiveRequest.isLoading || savingTaskMoves}
+              disabled={busy || archiveRequest.isLoading || savingTaskMoves}
               saving={archiveRequest.isLoading}
               onOpen={openArchive}
             />
-          {loading ? (
-            <p
-              role="status"
-              aria-label="Đang tải công việc"
-              className="flex w-full items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
-            >
-              <LoaderCircle
-                className="size-4 animate-spin"
-                aria-hidden="true"
-              />
-            </p>
-          ) : null}
           </div>
         </div>
         <DragOverlay dropAnimation={reduceMotion ? null : taskDropAnimation} style={{ pointerEvents: "none" }}>

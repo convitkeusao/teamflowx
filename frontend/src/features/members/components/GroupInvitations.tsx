@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Loader2, Send } from "lucide-react";
-import { projectPanel } from "../../projects/components/project-page-layout";
+import { projectPanel } from "@/features/projects";
 import { Input } from "@/components/ui/input";
-import { formatDate } from "../../projects/utils/group-display";
+import { formatDate } from "@/features/projects";
 import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
-import { groupsApi } from "../../projects/api/groups-api";
-import type { GroupsState } from "../../projects/hooks/useGroups";
-import type { Group } from "../../projects/types/index";
-import { authorizeGitHubInvitation } from "../../projects/hooks/useProjectGitHubSetup";
+import { groupsApi } from "@/features/projects";
+import type { GroupsState } from "@/features/projects";
+import type { Group } from "@/features/projects";
+import { authorizeGitHubInvitation } from "@/features/projects";
 import { queryErrorMessage } from "@/lib/base-api";
 
 const gitHubStatus = {

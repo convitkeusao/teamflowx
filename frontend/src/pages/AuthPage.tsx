@@ -1,11 +1,11 @@
 
 import { useSearchParams } from "react-router-dom";
-import AuthScreen from "../features/auth/components/AuthScreen";
-import type { AuthMode } from "../features/auth/types";
+import { AuthScreen } from "@/features/auth";
+import type { AuthMode } from "@/features/auth";
 import ActivityGridBackground from "@/components/ui/activity-grid-background";
 import SiteFooterBottom from "@/components/layout/SiteFooterBottom";
-import "@/features/landing/styles/landing.css";
-import "../features/auth/styles/auth.css";
+import "@/styles/landing.css";
+import "@/styles/auth.css";
 
 export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
   const [params] = useSearchParams();

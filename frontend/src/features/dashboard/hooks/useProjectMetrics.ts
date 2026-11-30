@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { createSelector } from "@reduxjs/toolkit";
 import { useSelector } from "react-redux";
-import { useAppDispatch, type RootState } from "@/app/store";
-import { useGetBoardsQuery } from "@/features/board/api/boards-query";
-import type { Board } from "@/features/board/types/board";
-import { kanbanQuery } from "@/features/board/api/kanban-query";
-import { selectProjectedBoard } from "@/features/board/store/kanban-entities";
-import { selectKanbanMoves } from "@/features/board/store/kanban-moves";
+import { useAppDispatch } from "@/app/hooks";
+import type { RootState } from "@/app/store";
+import { useGetBoardsQuery } from "@/features/board";
+import type { Board } from "@/features/board";
+import { kanbanQuery } from "@/features/board";
+import { selectProjectedBoard } from "@/features/board";
+import { selectKanbanMoves } from "@/features/board";
 import { queryErrorMessage } from "@/lib/base-api";
 import { summarizeProject } from "../utils/project-metrics";
-import type { Member } from "../../projects/types/index";
+import type { Member } from "@/features/projects";
 
 const noBoards: Board[] = [];
 
@@ -63,7 +64,7 @@ export function useProjectMetrics(projectId: string, members: Member[]) {
     metrics,
     waiting,
     error: error ? queryErrorMessage(error) : undefined,
-    fetching: boardQuery.isFetching || entries.some((entry) => entry.fetching),
+    fetching: boardQuery.isFetching || entries.some((entry) => entry.fetching || (!entry.data && !entry.error)),
     refresh,
   };
 }

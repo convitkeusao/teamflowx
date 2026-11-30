@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useEventCallback } from "@/hooks/use-event-callback";
 import { useSelector } from "react-redux";
-import { useAppDispatch, type RootState } from "@/app/store";
+import { useAppDispatch } from "@/app/hooks";
+import type { RootState } from "@/app/store";
 import {
   useCreateKanbanTaskMutation,
   useGetKanbanLabelsQuery,
@@ -25,8 +26,8 @@ import {
   type BoardFilters,
 } from "../store/kanban-entities";
 
-export function useKanban(boardId: string) {
-  useBoardRealtime(boardId);
+export function useKanban(boardId: string, groupId: string) {
+  useBoardRealtime(boardId, groupId);
   const tasks = useGetKanbanTasksQuery(boardId);
   const labels = useGetKanbanLabelsQuery(boardId);
   const [saveTask, taskMutation] = useCreateKanbanTaskMutation();
@@ -107,7 +108,10 @@ export function useKanban(boardId: string) {
     taskTitle,
     setTaskColumnId,
     setTaskTitle,
-    loading: tasks.isLoading || labels.isLoading,
+    loading: tasks.isFetching && tasks.currentData === undefined,
+    labelsLoading: labels.isFetching && labels.currentData === undefined,
+    unavailable: tasks.isError && tasks.currentData === undefined,
+    retryTasks: () => void tasks.refetch(),
     busy: taskMutation.isLoading,
     savingTaskMoves: moves.pending.length > 0,
     error:

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNotification } from "@/app/providers/useNotification";
-import { useGetMyDueSoonQuery } from "../../board/api/kanban-query";
+import { useGetMyDueSoonQuery } from "@/features/board";
 
 export function useDueSoonNotification(userId: string | undefined) {
   const { currentData } = useGetMyDueSoonQuery(undefined, { skip: !userId, pollingInterval: 60_000 });

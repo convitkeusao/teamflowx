@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { projectPath } from "@/app/project-path";
 import { Button } from "@/components/ui/button";
 import { PageControls } from "@/components/ui/page-controls";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { queryErrorMessage } from "@/lib/base-api";
-import type { Group } from "@/features/projects/types/index";
-import type { AssignedTask } from "../../board/types/kanban-api.types";
-import { useGetMyTasksQuery } from "../../board/api/kanban-query";
-import TaskDetailsDialog from "../../board/components/TaskDetailsDialog";
+import type { Group } from "@/features/projects";
+import type { AssignedTask } from "@/features/board";
+import { useGetMyTasksQuery } from "@/features/board";
+import { TaskDetailsDialog } from "@/features/board";
 
 const dateFormat = new Intl.DateTimeFormat("vi", { dateStyle: "medium", timeStyle: "short" });
 const priorities = { LOW: "Thấp", MEDIUM: "Trung bình", HIGH: "Cao" };
@@ -22,6 +23,7 @@ export default function MyTasksPage({ groups, portalContainer }: {
   const opener = useRef<HTMLButtonElement | null>(null);
   const tasks = useGetMyTasksQuery(page, { refetchOnMountOrArgChange: true });
   const data = tasks.currentData;
+  const pagination = data?.meta ?? (tasks.isFetching ? tasks.data?.meta : undefined);
   const project = groups.find(({ id }) => id === selectedTask?.project.id);
   const role = project?.role;
 
@@ -35,11 +37,13 @@ export default function MyTasksPage({ groups, portalContainer }: {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 id="my-tasks-heading" ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight">Việc của tôi</h1>
-          {data && <p className="mt-1 text-sm text-muted-foreground">{data.meta.total} công việc được giao</p>}
+          <div className="mt-1 min-h-5 text-sm text-muted-foreground">
+            {pagination && <p>{pagination.total} công việc được giao</p>}
+          </div>
         </div>
         <Button type="button" variant="outline" disabled={tasks.isFetching} onClick={() => void tasks.refetch()}>Tải lại</Button>
       </header>
-      {tasks.isFetching && !data && <p role="status" className="text-sm text-muted-foreground">Đang tải công việc…</p>}
+      {tasks.isFetching && !data && <LoadingRows label="Đang tải công việc…" />}
       {tasks.isError && <p role="alert" className="text-sm text-destructive">{queryErrorMessage(tasks.error)}</p>}
       {data?.items.length === 0 && <p className="text-sm text-muted-foreground">{page === 1 ? "Bạn chưa được giao công việc nào." : "Trang này không có công việc."}</p>}
       {data && data.items.length > 0 && (
@@ -68,7 +72,7 @@ export default function MyTasksPage({ groups, portalContainer }: {
           ))}
         </ul>
       )}
-      <PageControls page={page} totalPages={data?.meta.totalPages ?? 0} busy={tasks.isFetching} onChange={setPage} />
+      <PageControls page={page} totalPages={pagination?.totalPages ?? 0} busy={tasks.isFetching} onChange={setPage} />
       {selectedTask && (
         <TaskDetailsDialog
           key={selectedTask.id}

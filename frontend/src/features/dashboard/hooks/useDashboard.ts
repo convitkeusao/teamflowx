@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import {
-  useGetAccountQuery,
-} from "@/features/profile/api/account-query";
+import { useGetAccountQuery } from "@/features/profile";
 import { queryErrorMessage } from "@/lib/base-api";
 import { api } from "@/lib/http";
 
@@ -35,6 +33,7 @@ export function useDashboard() {
     setDashboardRoot,
     user,
     loading: account.isLoading,
+    retryAccount: () => void account.refetch(),
     error: error || (account.error ? queryErrorMessage(account.error) : ""),
     setError,
     signOut,

@@ -3,12 +3,6 @@ export type { BoardTask } from "./cards.slice.ts";
 export {
   applyBoardMove,
   boardOrderReducer,
-  resolveTaskPosition,
-  taskDropInsertion,
-  type BoardMove,
-  type ColumnMove,
-  type Insertion,
-  type TaskMove,
 } from "./board-order.slice.ts";
 export {
   emptyFilters,
@@ -20,3 +14,5 @@ export {
   type BoardFilters,
   type KanbanLane,
 } from "./board.selectors.ts";
+export { resolveTaskPosition, type BoardMove, type ColumnMove, type Insertion, type TaskMove } from "../utils/position.ts";
+export { taskDropInsertion } from "../utils/reorder.ts";

@@ -3,7 +3,8 @@ import type { RootState } from "@/app/store";
 import type { BoardEntities } from "./board-entities.ts";
 import type { Lane } from "./columns.slice.ts";
 import type { BoardTask } from "./cards.slice.ts";
-import { applyBoardMove, boardOrderReducer, type BoardMove } from "./board-order.slice.ts";
+import { applyBoardMove, boardOrderReducer } from "./board-order.slice.ts";
+import type { BoardMove } from "../utils/position.ts";
 import { emptyMoves } from "./board-moves.slice.ts";
 
 export type KanbanLane = Lane & { tasks: BoardTask[]; taskCount: number };

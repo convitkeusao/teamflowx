@@ -14,7 +14,7 @@ export const kanbanQuery = baseApi.injectEndpoints({
     ...taskDetailsEndpoints(build),
     getKanbanTasks: build.query<BoardEntities, string>({
       async queryFn(id, _api, _options, request) {
-        const path = `${boardPath(id)}/tasks?limit=100`;
+        const path = `${boardPath(id)}/tasks?limit=250`;
         const first = await request(path);
         if (first.error) return { error: first.error };
         const data = first.data as TaskPage;

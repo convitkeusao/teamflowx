@@ -3,11 +3,11 @@ import { useNotification } from "@/app/providers/useNotification";
 import { ArrowLeft, ShieldCheck, MonitorSmartphone, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ProfileSection } from "../features/profile/components/ProfileSection";
-import { TwoFactorSection } from "../features/profile/components/TwoFactorSection";
-import { SessionsSection } from "../features/profile/components/SessionsSection";
-import { DangerZoneSection } from "../features/profile/components/DangerZoneSection";
-import type { User } from "../features/profile/types";
+import { ProfileSection } from "@/features/profile";
+import { TwoFactorSection } from "@/features/profile";
+import { SessionsSection } from "@/features/profile";
+import { DangerZoneSection } from "@/features/profile";
+import type { User } from "@/features/profile";
 
 const sections = [
   { id: "profile", label: "Hồ sơ", icon: UserRound },

@@ -1,4 +1,4 @@
-import { Tooltip } from "radix-ui";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { ReactElement } from "react";
 
 export default function DashboardMenuTooltip({

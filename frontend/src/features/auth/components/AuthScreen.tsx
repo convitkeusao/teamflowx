@@ -1,5 +1,5 @@
 import { LoaderCircle } from "lucide-react";
-import InvitationAcceptancePanel from "@/features/invitations/components/InvitationAcceptancePanel";
+import { InvitationAcceptancePanel } from "@/features/invitations";
 import teamflowLogo2x from "@/assets/logo-72.png?no-inline";
 import { useAuth } from "../hooks/useAuth";
 import AuthHeader from "./AuthHeader";

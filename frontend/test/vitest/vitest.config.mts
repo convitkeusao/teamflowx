@@ -9,7 +9,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("../../src/", import.meta.url)),
-      "@shared": fileURLToPath(new URL("../../../shared/", import.meta.url)),
       "@vitest/coverage-v8": fileURLToPath(import.meta.resolve("@vitest/coverage-v8")),
     },
     dedupe: ["react", "react-dom", "react-redux"],
@@ -24,6 +23,7 @@ export default defineConfig({
       include: [
         "src/features/board/store/{board-entities,board-order.slice,board-moves.slice}.ts",
         "src/features/board/store/{board.selectors,board.thunks,columns.slice,cards.slice}.ts",
+        "src/features/board/utils/{position,reorder}.ts",
       ],
       reporter: ["text", "html", "json-summary"],
       thresholds: { lines: 50, functions: 50, branches: 50, statements: 50 },

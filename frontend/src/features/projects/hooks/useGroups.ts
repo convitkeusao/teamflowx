@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import type { KanbanTemplate } from "@shared/contracts";
+import type { KanbanTemplate } from "@/types/api-contracts";
 import { useMatch, useNavigate } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useAppDispatch } from "@/app/store";
+import { useAppDispatch } from "@/app/hooks";
 import { projectPath, projectRoute } from "@/app/project-path";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useNotification } from "@/app/providers/useNotification";
@@ -17,6 +17,7 @@ import { groupsApi } from "../api/groups-api";
 import type { GitHubInviteOptions, Group, Member } from "../types/index";
 
 type GroupTab = "boards" | "overview" | "members" | "tags" | "activity" | "settings";
+const noMembers: Member[] = [];
 
 export function useGroups() {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export function useGroups() {
   const dispatch = useAppDispatch();
   const list = useGetGroupsQuery();
   const groups = list.currentData ?? [];
-  const loading = list.isLoading;
+  const loading = list.currentData === undefined && list.isFetching;
   const setGroups = (update: Group[] | ((current: Group[]) => Group[])) => {
     dispatch(
       groupsQuery.util.updateQueryData("getGroups", undefined, (current) =>
@@ -51,15 +52,20 @@ export function useGroups() {
     selectedGroup?.role === "OWNER";
   const isOwner = selectedGroup?.role === "OWNER";
   const memberQuery = useGetGroupMembersQuery(selectedGroupId ?? skipToken);
-  const tagQuery = useGetGroupTagsQuery(selectedGroupId ?? skipToken);
-  const invitationQuery = useGetGroupInvitationsQuery(
-    isManager && selectedGroupId ? selectedGroupId : skipToken,
+  const tagQuery = useGetGroupTagsQuery(
+    selectedGroupId && (tab === "members" || tab === "tags") ? selectedGroupId : skipToken,
   );
-  const members = memberQuery.currentData ?? [];
+  const invitationQuery = useGetGroupInvitationsQuery(
+    isManager && selectedGroupId && tab === "members" ? selectedGroupId : skipToken,
+  );
+  const members = memberQuery.currentData ?? noMembers;
   const tags = tagQuery.currentData ?? [];
   const invitations = invitationQuery.currentData ?? [];
-  const loadingGroup =
-    memberQuery.isFetching || tagQuery.isFetching || invitationQuery.isFetching;
+  const loadingTags = tagQuery.isFetching && tagQuery.currentData === undefined;
+  const membersLoading = memberQuery.isFetching && memberQuery.currentData === undefined;
+  const loadingGroup = membersLoading
+    || loadingTags
+    || (invitationQuery.isFetching && invitationQuery.currentData === undefined);
   const requestError =
     list.error || memberQuery.error || tagQuery.error || invitationQuery.error;
 
@@ -197,7 +203,12 @@ export function useGroups() {
     performGroupAction,
     groups,
     loadingGroup,
-    loadingTags: tagQuery.isFetching && tagQuery.currentData === undefined,
+    loadingTags,
+    membersLoading,
+    membersError: memberQuery.currentData === undefined && memberQuery.error ? queryErrorMessage(memberQuery.error) : "",
+    tagsError: tagQuery.currentData === undefined && tagQuery.error ? queryErrorMessage(tagQuery.error) : "",
+    retryMembers: () => void memberQuery.refetch(),
+    retryTags: () => void tagQuery.refetch(),
     tab,
     setTab,
     setRenameValue,
@@ -206,6 +217,8 @@ export function useGroups() {
     members,
     selectedGroup,
     loading,
+    listError: list.currentData === undefined && list.error ? queryErrorMessage(list.error) : "",
+    retryGroups: () => void list.refetch(),
     error: error || (requestError ? queryErrorMessage(requestError) : ""),
     groupName,
     showCreateGroup,

@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { TaskMove } from "./board-order.slice.ts";
+import type { TaskMove } from "../utils/position.ts";
 
 export type MoveHistoryEntry = { forward: TaskMove; backward: TaskMove };
 export type Playback = { kind: "undo" | "redo"; entry: MoveHistoryEntry };

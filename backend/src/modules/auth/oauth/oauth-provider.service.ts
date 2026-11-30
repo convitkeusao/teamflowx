@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -30,6 +31,8 @@ interface GitHubEmail {
 
 @Injectable()
 export class OAuthProviderService {
+  private readonly logger = new Logger(OAuthProviderService.name);
+
   constructor(private readonly configService: ConfigService) { }
 
   getAuthorizationUrl(provider: OAuthProvider, state: string): string {
@@ -47,18 +50,19 @@ export class OAuthProviderService {
 
   private getProviderConfig(provider: OAuthProvider) {
     const name = provider === 'google' ? 'Google' : 'GitHub';
-    const prefix = provider === 'google' ? 'GOOGLE' : 'PROJECT_GITHUB_APP';
+    const prefix = provider.toUpperCase();
     const clientId = this.configService.get<string>(`${prefix}_CLIENT_ID`);
     const clientSecret = this.configService.get<string>(`${prefix}_CLIENT_SECRET`);
     const apiBaseUrl =
       this.configService.get<string>('API_BASE_URL') ??
       this.configService.get<string>('API_URL') ??
       'http://localhost:3000';
-    const redirectUri =
-      this.configService.get<string>(`${provider.toUpperCase()}_REDIRECT_URI`) ||
-      `${apiBaseUrl.replace(/\/$/, '')}/auth/oauth/${provider}/callback`;
+    const configuredRedirectUri = this.configService.get<string>(`${prefix}_REDIRECT_URI`)?.trim();
+    const redirectUri = configuredRedirectUri || (provider === 'google'
+      ? `${apiBaseUrl.replace(/\/$/, '')}/auth/oauth/google/callback`
+      : undefined);
 
-    if (!clientId || !clientSecret) {
+    if (!clientId || !clientSecret || !redirectUri) {
       throw new ServiceUnavailableException(`${name} sign-in is not configured.`);
     }
     return { clientId, clientSecret, redirectUri };
@@ -84,7 +88,10 @@ export class OAuthProviderService {
         }),
       },
     );
-    if (!tokenResponse.access_token) throw new UnauthorizedException();
+    if (!tokenResponse.access_token) {
+      this.logger.warn('GitHub token exchange did not return an access token.');
+      throw new UnauthorizedException();
+    }
 
     const headers = {
       authorization: `Bearer ${tokenResponse.access_token}`,
@@ -102,6 +109,9 @@ export class OAuthProviderService {
     ]);
     const email = emails.find((item) => item.primary && item.verified)?.email;
     if (!user.id || !email) {
+      this.logger.warn(!user.id
+        ? 'GitHub profile did not include an account ID.'
+        : 'GitHub account did not return a verified primary email.');
       throw new UnauthorizedException(
         'GitHub account needs a verified primary email.',
       );
@@ -154,6 +164,7 @@ export class OAuthProviderService {
   private async fetchJson<T>(url: string, init: RequestInit): Promise<T> {
     const response = await fetch(url, init);
     if (!response.ok) {
+      this.logger.warn(`OAuth provider response from ${new URL(url).hostname}: HTTP ${response.status}.`);
       throw new UnauthorizedException('OAuth provider rejected the request.');
     }
     return (await response.json()) as T;

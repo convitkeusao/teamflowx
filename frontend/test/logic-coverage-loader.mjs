@@ -3,6 +3,7 @@ import { registerHooks } from "node:module";
 
 const source = new URL("../src/", import.meta.url);
 const api = new URL("lib/http.ts", source);
+const store = new URL("app/store.ts", source);
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -16,8 +17,12 @@ registerHooks({
     return next(existsSync(withExtension) ? withExtension.href : target.href, context);
   },
   load(url, context, next) {
-    if (url !== api.href) return next(url, context);
-    const code = readFileSync(api, "utf8").replace("import.meta.env.VITE_API_URL", "process.env.VITE_API_URL");
+    if (url !== api.href && url !== store.href) return next(url, context);
+    const sourceFile = readFileSync(new URL(url), "utf8");
+    // Native Node coverage loads the reducer without linking the browser components exported by the feature.
+    const code = url === store.href
+      ? sourceFile.replace('"@/features/board"', '"@/features/board/store/board-moves.slice.ts"')
+      : sourceFile.replace("import.meta.env.VITE_API_URL", "process.env.VITE_API_URL");
     return { format: "module-typescript", source: code, shortCircuit: true };
   },
 });

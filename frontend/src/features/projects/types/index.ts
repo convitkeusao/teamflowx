@@ -1,4 +1,4 @@
-import type { ProjectRole } from "@shared/contracts";
+import type { ProjectRole } from "@/types/api-contracts";
 
 export type Group = {
   id: string;
@@ -10,4 +10,4 @@ export type Group = {
   joinedAt?: string;
 };
 
-export type { GitHubInviteOptions, GroupTag, Invitation, Member, MemberTag } from "../../members/types";
+export type { GitHubInviteOptions, GroupTag, Invitation, Member, MemberTag } from "@/features/members";

@@ -3,9 +3,9 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFilteredItems } from "@/hooks/use-filtered-items";
-import type { GroupTag } from "../../projects/types/index";
-import { TagChip } from "../../projects/components/GroupIdentity";
-import { projectPageHeader, projectPanel } from "../../projects/components/project-page-layout";
+import type { GroupTag } from "@/features/projects";
+import { TagChip } from "@/features/projects";
+import { projectPageHeader, projectPanel } from "@/features/projects";
 
 const defaultColor = "#2563eb";
 const tagName = (tag: GroupTag) => tag.name;
@@ -54,6 +54,9 @@ export default function GroupTags({ tags, busy, onCreate, onViewMembers }: {
           )}
         </div>
       </header>
+      {!onCreate && (
+        <p className="text-sm text-muted-foreground">Chỉ chủ dự án có quyền tạo và gán nhãn thành viên.</p>
+      )}
       {onCreate && creating && (
         <form onSubmit={createTag} className={`${projectPanel} flex flex-wrap items-end gap-3`}>
           <label className="grid min-w-40 flex-1 gap-1.5 text-sm font-medium">
@@ -99,9 +102,15 @@ export default function GroupTags({ tags, busy, onCreate, onViewMembers }: {
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-            {search.trim() ? "Không tìm thấy nhãn phù hợp." : "Dự án chưa có nhãn thành viên."}
-          </p>
+          <div className="grid justify-items-center gap-3 px-4 py-8 text-center text-sm text-muted-foreground">
+            <p>{search.trim() ? "Không tìm thấy nhãn phù hợp." : "Dự án chưa có nhãn thành viên."}</p>
+            {onCreate && tags.length === 0 && !search.trim() && !creating && (
+              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setCreating(true)}>
+                <Plus className="size-4" aria-hidden="true" />
+                Tạo nhãn đầu tiên
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </section>

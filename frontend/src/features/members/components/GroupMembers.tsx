@@ -6,16 +6,16 @@ import {
   Tag,
   Trash2,
 } from "lucide-react";
-import { groupsApi } from "../../projects/api/groups-api";
-import { roleName } from "../../projects/utils/group-display";
-import { MemberAvatar, TagChip } from "../../projects/components/GroupIdentity";
+import { groupsApi } from "@/features/projects";
+import { roleName } from "@/features/projects";
+import { MemberAvatar, TagChip } from "@/features/projects";
 import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { Input } from "@/components/ui/input";
 import GroupInvitations from "./GroupInvitations";
-import type { GroupsState } from "../../projects/hooks/useGroups";
-import type { Group } from "../../projects/types/index";
-import { projectPageHeader, projectPanel } from "../../projects/components/project-page-layout";
+import type { GroupsState } from "@/features/projects";
+import type { Group } from "@/features/projects";
+import { projectPageHeader, projectPanel } from "@/features/projects";
 
 type Props = Pick<
   GroupsState,

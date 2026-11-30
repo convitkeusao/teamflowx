@@ -1,4 +1,4 @@
-import { useGetAccountQuery } from "@/features/profile/api/account-query";
+import { useGetAccountQuery } from "@/features/profile";
 
 export function useLandingAuth() {
   const { currentData } = useGetAccountQuery();

@@ -25,7 +25,9 @@ export function useGroupBoards(groupId: string) {
     selectedBoardId: selectedBoard?.id,
     setSelectedBoardId,
     selectedBoard,
-    loading: list.isLoading,
+    loading: list.isFetching && list.currentData === undefined,
+    unavailable: list.isError && list.currentData === undefined,
+    retry: () => void list.refetch(),
     error: list.error ? queryErrorMessage(list.error) : "",
   };
 }

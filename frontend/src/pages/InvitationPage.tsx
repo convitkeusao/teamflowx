@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { projectPath } from "@/app/project-path";
-import { ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
-import { accountApi } from "@/features/profile/api/account-api";
+import { ArrowRight, MailCheck } from "lucide-react";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
+import { accountApi } from "@/features/profile";
 import { ApiError, api } from "@/lib/http";
 import Brand from "@/components/layout/Brand";
-import InvitationAcceptancePanel from "../features/invitations/components/InvitationAcceptancePanel";
+import { InvitationAcceptancePanel } from "@/features/invitations";
 import { Button } from "@/components/ui/button";
-import type { User } from "@/features/profile/types";
-import { INVITATION_TOKEN_STORAGE_KEY } from "../features/invitations/invitation-session";
+import type { User } from "@/features/profile";
+import { INVITATION_TOKEN_STORAGE_KEY } from "@/features/invitations";
 
 export default function InvitationPage() {
   const [token] = useState(
@@ -89,12 +90,7 @@ export default function InvitationPage() {
 
         <div className="border-t border-border pt-5">
           {loading ? (
-            <div className="grid min-h-40 place-items-center">
-              <LoaderCircle
-              className="size-6 animate-spin text-muted-foreground"
-                aria-label="Đang kiểm tra lời mời"
-              />
-            </div>
+            <LoadingRows label="Đang kiểm tra lời mời…" rows={2} />
           ) : !token ? (
             <div className="space-y-4 text-center">
               <p role="alert" className="text-sm text-destructive">

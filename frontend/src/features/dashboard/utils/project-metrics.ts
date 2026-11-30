@@ -1,5 +1,5 @@
-import { isTaskOverdue, type BoardEntities, type BoardTask } from "@/features/board/store/kanban-entities";
-import type { Member } from "../../projects/types/index";
+import { isTaskOverdue, type BoardEntities, type BoardTask } from "@/features/board";
+import type { Member } from "@/features/projects";
 
 export type ProjectBoard = {
   id: string;

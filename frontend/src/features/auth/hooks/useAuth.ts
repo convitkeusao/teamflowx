@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch } from "@/app/store";
+import { useAppDispatch } from "@/app/hooks";
 import { projectPath } from "@/app/project-path";
 import { api, getOAuthUrl } from "@/lib/http";
 import { baseApi } from "@/lib/base-api";
 import { useNotification } from "@/app/providers/useNotification";
-import { accountApi } from "@/features/profile/api/account-api";
-import { INVITATION_TOKEN_STORAGE_KEY } from "@/features/invitations/invitation-session";
+import { accountApi } from "@/features/profile";
+import { INVITATION_TOKEN_STORAGE_KEY } from "@/features/invitations";
 import type { AuthMode, AuthStep, PublicUser } from "../types";
 
 type Options = {

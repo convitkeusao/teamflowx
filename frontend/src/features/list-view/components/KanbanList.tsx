@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CircleAlert } from "lucide-react";
-import { isTaskOverdue, selectListRows, type KanbanLane } from "../../board/store/kanban-entities";
+import { isTaskOverdue, selectListRows, type KanbanLane } from "@/features/board";
 
 const rowHeight = 52;
 const overscan = 4;
