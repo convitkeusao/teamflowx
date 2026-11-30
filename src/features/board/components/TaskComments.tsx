@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { useAddTaskCommentMutation, useGetTaskCommentsQuery } from "../api/kanban-query";
 
 const commentDate = new Intl.DateTimeFormat("vi", { dateStyle: "medium", timeStyle: "short" });
@@ -51,7 +52,7 @@ export default function TaskComments({ taskId, canEdit }: { taskId: string; canE
           {posting.isLoading ? "Đang gửi…" : "Gửi bình luận"}
         </Button>
       </form>}
-      {comments.isFetching && !data && <p role="status" className="text-muted-foreground">Đang tải bình luận…</p>}
+      {comments.isFetching && !data && <LoadingRows label="Đang tải bình luận…" rows={3} />}
       {comments.isError && (
         <div className="flex flex-wrap items-center gap-2">
           <p role="alert" className="text-destructive">{queryErrorMessage(comments.error)}</p>

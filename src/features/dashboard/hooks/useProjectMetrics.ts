@@ -64,7 +64,7 @@ export function useProjectMetrics(projectId: string, members: Member[]) {
     metrics,
     waiting,
     error: error ? queryErrorMessage(error) : undefined,
-    fetching: boardQuery.isFetching || entries.some((entry) => entry.fetching),
+    fetching: boardQuery.isFetching || entries.some((entry) => entry.fetching || (!entry.data && !entry.error)),
     refresh,
   };
 }
