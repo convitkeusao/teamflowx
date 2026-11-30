@@ -1,4 +1,6 @@
 import { baseApi } from "@/lib/base-api";
+import type { AppDispatch, RootState } from "@/app/store";
+import { tasksAdapter } from "../store/cards.slice";
 import type { BoardLabel, Column, ColumnDivider, Task } from "../types/index";
 import type { TaskMove, TaskPage } from "../types/kanban-api.types";
 import { normalizeBoard, type BoardEntities } from "../store/board-entities";
@@ -118,15 +120,13 @@ export const kanbanQuery = baseApi.injectEndpoints({
     }),
     createKanbanTask: build.mutation<
       Task,
-      { boardId: string; columnId: string; title: string }
+      { boardId: string; columnId: string; title: string; clientRequestId: string }
     >({
       query: ({ boardId, ...task }) => ({
         url: `${boardPath(boardId)}/tasks`,
         method: "POST",
         body: { ...task, assigneeId: null },
       }),
-      invalidatesTags: (data, _error, { boardId }) =>
-        data ? [{ type: "KanbanTasks", id: boardId }, "MyTasks", "ProjectActivity"] : [],
     }),
     createColumnDivider: build.mutation<
       ColumnDivider,
@@ -173,6 +173,26 @@ export const kanbanQuery = baseApi.injectEndpoints({
   }),
 });
 
+export function cacheCreatedTask(boardId: string, task: Task) {
+  return async (dispatch: AppDispatch, getState: () => RootState) => {
+    await dispatch(kanbanQuery.util.getRunningQueryThunk("getKanbanTasks", boardId));
+    const board = kanbanQuery.endpoints.getKanbanTasks.select(boardId)(getState()).data;
+    if (task.archivedAt || board?.tasks.entities[task.id]) return true;
+    if (!board?.columns.entities[task.columnId]) return false;
+    dispatch(kanbanQuery.util.updateQueryData("getKanbanTasks", boardId, (draft) => {
+      const { column: _column, ...entry } = task;
+      tasksAdapter.addOne(draft.tasks, entry);
+      const ids = draft.taskIdsByColumn[task.columnId];
+      const insertion = ids.findIndex((id) => {
+        const existing = draft.tasks.entities[id];
+        return existing.position > task.position || (existing.position === task.position && id > task.id);
+      });
+      ids.splice(insertion < 0 ? ids.length : insertion, 0, task.id);
+    }));
+    return true;
+  };
+}
+
 export const {
   useGetArchivedTasksQuery,
   useSetTaskArchivedMutation,
@@ -198,7 +218,6 @@ export const {
   useUpdateKanbanColumnMutation,
   useReorderKanbanColumnsMutation,
   useCreateKanbanLabelMutation,
-  useCreateKanbanTaskMutation,
   useCreateColumnDividerMutation,
   useMoveColumnDividerMutation,
   useDeleteColumnDividerMutation,
