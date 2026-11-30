@@ -1,6 +1,8 @@
 import { NotificationBox } from "@/components/ui/notification-box";
-import { LayoutDashboard, LoaderCircle, Search } from "lucide-react";
+import { LayoutDashboard, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { BoardLoading } from "@/components/ui/loading-skeleton";
+import { Button } from "@/components/ui/button";
 import KanbanBoard from "./KanbanBoard";
 import { useGroupBoards } from "../hooks/useGroupBoards";
 
@@ -24,6 +26,8 @@ export default function GroupBoards({
     setSelectedBoardId,
     selectedBoard,
     loading,
+    unavailable,
+    retry,
     error,
   } = useGroupBoards(groupId);
 
@@ -37,16 +41,7 @@ export default function GroupBoards({
     return (
       <>
         {header}
-        <div
-          className="grid min-h-48 place-items-center"
-          role="status"
-          aria-label="Đang tải bảng công việc"
-        >
-          <LoaderCircle
-            className="size-5 animate-spin text-muted-foreground"
-            aria-hidden="true"
-          />
-        </div>
+        <BoardLoading />
       </>
     );
   }
@@ -116,6 +111,10 @@ export default function GroupBoards({
             />
           )}
         </>
+      ) : unavailable ? (
+        <div className="mx-4 mt-3">
+          <Button type="button" variant="outline" onClick={retry}>Thử lại</Button>
+        </div>
       ) : (
         <div className="m-4 rounded-md border border-border bg-card px-6 py-10 text-center">
           <LayoutDashboard className="mx-auto mb-3 size-7 text-muted-foreground" />

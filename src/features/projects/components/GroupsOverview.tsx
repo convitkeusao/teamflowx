@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NotificationBox } from "@/components/ui/notification-box";
+import { ProjectCardsLoading } from "@/components/ui/loading-skeleton";
 import type { Group } from "../types/index";
 import { useGitHubInvitationCallback } from "../hooks/useProjectGitHubSetup";
 import ProjectDescriptionField from "./ProjectDescriptionField";
@@ -32,6 +33,9 @@ type GroupsOverviewProps = {
   showCreateGroup: boolean;
   portalContainer: HTMLElement | null;
   error: string;
+  loading?: boolean;
+  listError?: string;
+  onRetry?: () => void;
   onGroupNameChange: (name: string) => void;
   onShowCreateGroup: (show: boolean) => void;
   onCreateGroup: (event: FormEvent<HTMLFormElement>, description: string, template: KanbanTemplate) => void;
@@ -40,6 +44,7 @@ type GroupsOverviewProps = {
 
 export default function GroupsOverview({
   groups, search, onSearchChange, roleName, busy, groupName, showCreateGroup, portalContainer, error,
+  loading = false, listError, onRetry,
   onGroupNameChange, onShowCreateGroup, onCreateGroup, onSelectGroup,
 }: GroupsOverviewProps) {
   const [description, setDescription] = useState("");
@@ -125,14 +130,19 @@ export default function GroupsOverview({
           type="button"
           aria-haspopup="dialog"
           onClick={(event) => openCreateGroup(event)}
-          disabled={busy}
+          disabled={busy || loading || Boolean(listError)}
         >
           <Plus aria-hidden="true" />
           Tạo bảng trắng
         </Button>
       </div>
 
-      {visibleGroups.length > 0 ? (
+      {loading ? <ProjectCardsLoading /> : listError ? (
+        <div className="grid justify-items-start gap-3 rounded-md border border-border bg-card p-4">
+          <p role="alert" className="text-sm text-destructive">{listError}</p>
+          <Button type="button" variant="outline" onClick={onRetry}>Thử lại</Button>
+        </div>
+      ) : visibleGroups.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visibleGroups.map((group) => (
             <li key={group.id}>
@@ -183,7 +193,7 @@ export default function GroupsOverview({
               <button
                 type="button"
                 aria-haspopup="dialog"
-                disabled={busy}
+                disabled={busy || loading || Boolean(listError)}
                 onClick={(event) => openCreateGroup(event, item)}
                 className="group grid h-full w-full gap-3 rounded-md border border-border bg-card p-3 text-left transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
               >

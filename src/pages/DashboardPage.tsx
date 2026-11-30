@@ -1,12 +1,11 @@
 import { ConfirmationProvider } from "@/components/ui/confirmation-dialog";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LoaderCircle, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { BoardLoading, LoadingRows, Skeleton } from "@/components/ui/loading-skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useLocation, useMatch } from "react-router-dom";
-import { GroupsOverview } from "@/features/projects";
-import { roleName } from "@/features/projects";
-import { useGroups } from "@/features/projects";
+import { GroupsOverview, loadGroupDetails, roleName, useGroups } from "@/features/projects";
 import Brand from "@/components/layout/Brand";
 import SiteFooterBottom from "@/components/layout/SiteFooterBottom";
 import { Button } from "@/components/ui/button";
@@ -17,22 +16,13 @@ import { DashboardSidebar } from "@/features/dashboard";
 import { useDashboard } from "@/features/dashboard";
 import "@/styles/dashboard.css";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { useDueSoonNotification } from "@/features/my-tasks";
+import { loadMyTasksPage, useDueSoonNotification } from "@/features/my-tasks";
 import { projectRoute } from "@/app/project-path";
 
 const loadAccountPage = () => import("./AccountPage");
-const loadGroupDetails = () => import("@/features/projects/components/GroupDetails");
 const AccountPage = lazy(loadAccountPage);
 const GroupDetails = lazy(loadGroupDetails);
-const MyTasksPage = lazy(() => import("@/features/my-tasks/components/MyTasksPage"));
-
-function DashboardLoading() {
-  return (
-    <div role="status" aria-label="Đang tải" className="grid min-h-36 place-items-center">
-      <LoaderCircle className="size-6 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-    </div>
-  );
-}
+const MyTasksPage = lazy(loadMyTasksPage);
 
 const projectTabTitle = {
   boards: "Bảng dự án",
@@ -59,6 +49,7 @@ export default function DashboardPage() {
     user,
     loading: dashboardLoading,
     error: dashboardError,
+    retryAccount,
     signOut,
   } = useDashboard();
   useEffect(() => {
@@ -81,9 +72,10 @@ export default function DashboardPage() {
     selectGroup,
   } = groupState;
   const showGroups = !accountOpen;
-  const showProjectMenu = showGroups && selectedGroup !== null;
-  const showBoardCanvas = showProjectMenu && !myTasksOpen && groupState.tab === "boards";
-  const showProjectOverview = showGroups && !myTasksOpen && selectedGroup === null;
+  const showProjectMenu = showGroups && !dashboardLoading && selectedGroup !== null;
+  const pendingProject = showGroups && isProjectRoute && (dashboardLoading || (!selectedGroup && loading));
+  const showBoardCanvas = pendingProject || (showProjectMenu && !myTasksOpen && groupState.tab === "boards");
+  const showProjectOverview = showGroups && !myTasksOpen && selectedGroup === null && !isProjectRoute;
   const creatingGroup = showGroups && !myTasksOpen && !selectedGroup && showCreateGroup;
   const error = dashboardError || (showGroups && !creatingGroup ? groupError : "");
   useDocumentTitle(
@@ -101,16 +93,6 @@ export default function DashboardPage() {
       setMenuOpen(false);
       contentRef.current?.focus({ preventScroll: true });
     }
-  }
-
-  if (dashboardLoading || (showGroups && loading)) {
-    return (
-      <main
-        className="grid min-h-screen place-items-center bg-background text-foreground [color-scheme:light]"
-      >
-        <LoaderCircle className="size-6 animate-spin" aria-label="Đang tải" />
-      </main>
-    );
   }
 
   return (
@@ -135,18 +117,25 @@ export default function DashboardPage() {
               </div>
             )}
             <div className="ml-auto flex shrink-0 items-center justify-self-end gap-1.5">
-              <DashboardAccountMenu
+              {dashboardLoading ? <div aria-hidden="true" className="flex min-h-11 items-center gap-2 px-1.5">
+                <Skeleton className="size-7 shrink-0 rounded-full" />
+                <Skeleton className="hidden h-3 w-24 sm:block" />
+                <Skeleton className="size-3 shrink-0" />
+              </div> : <DashboardAccountMenu
                 user={user}
                 dashboardRoot={dashboardRoot}
                 accountOpen={accountOpen}
                 signOut={signOut}
                 onNavigate={closeMenuOnMobile}
-              />
+              />}
             </div>
           </div>
         </header>
 
         <div className="relative flex min-h-0 w-full flex-1">
+          {pendingProject && <div aria-hidden="true" className={`hidden shrink-0 space-y-3 border-r border-sidebar-border bg-sidebar p-3 lg:block ${menuOpen ? "w-56" : "w-14"}`}>
+            {[0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-8 w-full" />)}
+          </div>}
           {showProjectMenu && menuOpen && (
             <div aria-hidden="true" className="absolute inset-0 z-10 bg-black/25 lg:hidden" onClick={closeMenuOnMobile} />
           )}
@@ -201,11 +190,19 @@ export default function DashboardPage() {
                 : "bg-background px-4 py-4 sm:px-6 sm:py-6"
               }`}
           >
-            <Suspense fallback={<DashboardLoading />}>
+            <Suspense fallback={showBoardCanvas ? <BoardLoading /> : <LoadingRows label="Đang tải nội dung…" />}>
               {accountOpen ? (
-                user && <AccountPage user={user} />
+                dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? <AccountPage user={user} /> : dashboardError && (
+                  <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-3">
+                    <h1 className="text-2xl font-semibold tracking-tight">Tài khoản</h1>
+                    <p role="alert" className="text-sm text-destructive">{dashboardError}</p>
+                    <Button type="button" variant="outline" onClick={retryAccount}>Thử lại</Button>
+                  </div>
+                )
               ) : myTasksOpen ? (
                 <MyTasksPage groups={groups} portalContainer={dashboardRoot} />
+              ) : pendingProject ? (
+                <BoardLoading />
               ) : !selectedGroup ? (
                 <GroupsOverview
                   groups={groups}
@@ -217,6 +214,9 @@ export default function DashboardPage() {
                   showCreateGroup={showCreateGroup}
                   portalContainer={dashboardRoot}
                   error={groupError}
+                  loading={loading || dashboardLoading}
+                  listError={groupState.listError}
+                  onRetry={groupState.retryGroups}
                   onGroupNameChange={setGroupName}
                   onShowCreateGroup={setShowCreateGroup}
                   onCreateGroup={createGroup}
@@ -231,7 +231,7 @@ export default function DashboardPage() {
             </Suspense>
           </section>
         </div>
-        {!showProjectMenu && (
+        {!showProjectMenu && !pendingProject && (
           <footer className="shrink-0 border-t border-border bg-card px-4 sm:px-6">
             <div className="mx-auto max-w-7xl">
               <SiteFooterBottom />

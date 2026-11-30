@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageControls } from "@/components/ui/page-controls";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useGetProjectActivitiesQuery } from "@/features/board";
 import type { ActivityItem } from "@/features/board";
@@ -53,6 +54,7 @@ export default function ProjectActivity({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(1);
   const query = useGetProjectActivitiesQuery({ projectId, page }, { refetchOnMountOrArgChange: true });
   const data = query.currentData;
+  const totalPages = data?.meta.totalPages ?? (query.isFetching ? query.data?.meta.totalPages : undefined) ?? 0;
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-4" aria-labelledby="project-activity-heading">
@@ -60,7 +62,7 @@ export default function ProjectActivity({ projectId }: { projectId: string }) {
         <h1 id="project-activity-heading" className="text-2xl font-semibold tracking-tight">Nhật ký hoạt động</h1>
         <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Tải lại</Button>
       </header>
-      {query.isFetching && !data && <p role="status" className="text-sm text-muted-foreground">Đang tải nhật ký…</p>}
+      {query.isFetching && !data && <LoadingRows label="Đang tải nhật ký…" />}
       {query.isError && <p role="alert" className="text-sm text-destructive">{queryErrorMessage(query.error)}</p>}
       {data?.items.length === 0 && <p className="text-sm text-muted-foreground">{page === 1 ? "Dự án chưa có hoạt động." : "Trang này không có hoạt động."}</p>}
       {data && data.items.length > 0 && (
@@ -90,7 +92,7 @@ export default function ProjectActivity({ projectId }: { projectId: string }) {
           </table>
         </div>
       )}
-      <PageControls page={page} totalPages={data?.meta.totalPages ?? 0} busy={query.isFetching} onChange={setPage} />
+      <PageControls page={page} totalPages={totalPages} busy={query.isFetching} onChange={setPage} />
     </section>
   );
 }
