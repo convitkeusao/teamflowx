@@ -96,7 +96,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <main ref={setDashboardRoot} className="dashboard-page flex h-dvh flex-col overflow-hidden bg-background text-foreground [color-scheme:light]">
+    <main ref={setDashboardRoot} className="dashboard-page flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       <ConfirmationProvider container={dashboardRoot}>
         <header className="shrink-0 border-b border-border bg-card">
           <div className={`flex ${showProjectOverview ? "min-h-14 flex-wrap sm:grid sm:h-14 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,28rem)_minmax(max-content,1fr)]" : "h-14"} items-center justify-between gap-3 px-4 py-1.5 sm:px-5 [@media(max-height:480px)]:min-h-12`}>
