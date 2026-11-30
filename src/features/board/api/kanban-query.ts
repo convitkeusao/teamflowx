@@ -1,7 +1,7 @@
 import { baseApi } from "@/lib/base-api";
 import type { AppDispatch, RootState } from "@/app/store";
 import { tasksAdapter } from "../store/cards.slice";
-import type { BoardLabel, Column, ColumnDivider, Task } from "../types/index";
+import type { BoardLabel, Column, Task } from "../types/index";
 import type { TaskMove, TaskPage } from "../types/kanban-api.types";
 import { normalizeBoard, type BoardEntities } from "../store/board-entities";
 import { boardPath } from "./kanban-api";
@@ -128,41 +128,6 @@ export const kanbanQuery = baseApi.injectEndpoints({
         body: { ...task, assigneeId: null },
       }),
     }),
-    createColumnDivider: build.mutation<
-      ColumnDivider,
-      { boardId: string; columnId: string; afterTaskId: string | null }
-    >({
-      query: ({ boardId, columnId, afterTaskId }) => ({
-        url: `${boardPath(boardId)}/columns/${encodeURIComponent(columnId)}/dividers`,
-        method: "POST",
-        body: { afterTaskId },
-      }),
-      invalidatesTags: (data, _error, { boardId }) =>
-        data ? [{ type: "KanbanTasks", id: boardId }] : [],
-    }),
-    moveColumnDivider: build.mutation<
-      ColumnDivider,
-      { boardId: string; columnId: string; dividerId: string; destinationColumnId: string; afterTaskId: string | null }
-    >({
-      query: ({ boardId, columnId, dividerId, destinationColumnId, afterTaskId }) => ({
-        url: `${boardPath(boardId)}/columns/${encodeURIComponent(columnId)}/dividers/${encodeURIComponent(dividerId)}`,
-        method: "PATCH",
-        body: { destinationColumnId, afterTaskId },
-      }),
-      invalidatesTags: (data, _error, { boardId }) =>
-        data ? [{ type: "KanbanTasks", id: boardId }] : [],
-    }),
-    deleteColumnDivider: build.mutation<
-      { message: string },
-      { boardId: string; columnId: string; dividerId: string }
-    >({
-      query: ({ boardId, columnId, dividerId }) => ({
-        url: `${boardPath(boardId)}/columns/${encodeURIComponent(columnId)}/dividers/${encodeURIComponent(dividerId)}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: (data, _error, { boardId }) =>
-        data ? [{ type: "KanbanTasks", id: boardId }] : [],
-    }),
     moveKanbanTask: build.mutation<Task, TaskMove>({
       query: ({ taskId, destinationColumnId, position }) => ({
         url: `/tasks/${encodeURIComponent(taskId)}/move`,
@@ -218,7 +183,4 @@ export const {
   useUpdateKanbanColumnMutation,
   useReorderKanbanColumnsMutation,
   useCreateKanbanLabelMutation,
-  useCreateColumnDividerMutation,
-  useMoveColumnDividerMutation,
-  useDeleteColumnDividerMutation,
 } = kanbanQuery;

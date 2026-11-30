@@ -5,8 +5,8 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, ChevronRight, Circle, CircleAlert, CircleCheck, CircleDashed, CircleDot, GitPullRequest, Minus, MoreVertical, Pencil, Trash2 } from "lucide-react";
-import { Fragment, memo, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Check, ChevronRight, Circle, CircleAlert, CircleCheck, CircleDashed, CircleDot, GitPullRequest, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { memo, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
@@ -14,11 +14,9 @@ import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useNotification } from "@/app/providers/useNotification";
-import { useCreateColumnDividerMutation, useDeleteColumnDividerMutation, useDeleteKanbanColumnMutation, useUpdateKanbanColumnMutation } from "../api/kanban-query";
+import { useDeleteKanbanColumnMutation, useUpdateKanbanColumnMutation } from "../api/kanban-query";
 import type { KanbanLane } from "../store/kanban-entities";
 import { getColumnStatus, type ColumnStatus } from "../utils/column-status";
-import type { ColumnDivider } from "../types/index";
-import DraggableDivider from "./DraggableDivider";
 import SortableTask from "./SortableTask";
 
 const columnStatusStyles = {
@@ -100,32 +98,13 @@ export default memo(function KanbanColumn({
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [deleteColumn, columnDeletion] = useDeleteKanbanColumnMutation();
   const [updateColumn, columnUpdate] = useUpdateKanbanColumnMutation();
-  const [createDivider, dividerCreation] = useCreateColumnDividerMutation();
-  const [deleteDivider, dividerDeletion] = useDeleteColumnDividerMutation();
-  const dividerBusy = disabled || Boolean(active) || dividerCreation.isLoading || dividerDeletion.isLoading;
-  const dividerError = dividerDeletion.error ?? dividerCreation.error;
   const { attributes, listeners, setActivatorNodeRef, setNodeRef, transform, transition, isDragging } = useSortable({
     id: column.id,
     data: { kind: "column", columnId: column.id, name: column.name },
     disabled: { draggable: !canReorder || columnDeletion.isLoading, droppable: false },
   });
-  const { tasks, dividers } = column;
+  const { tasks } = column;
   const taskIds = useMemo(() => tasks.map(({ id }) => id), [tasks]);
-  const { dividersByTask, trailingDividers } = useMemo(() => {
-    const visibleIds = new Set(taskIds);
-    const dividersByTask = new Map<string | null, ColumnDivider[]>();
-    const trailingDividers: ColumnDivider[] = [];
-    for (const divider of dividers) {
-      if (divider.afterTaskId !== null && !visibleIds.has(divider.afterTaskId)) {
-        trailingDividers.push(divider);
-      } else {
-        const entries = dividersByTask.get(divider.afterTaskId) ?? [];
-        entries.push(divider);
-        dividersByTask.set(divider.afterTaskId, entries);
-      }
-    }
-    return { dividersByTask, trailingDividers };
-  }, [dividers, taskIds]);
 
   async function confirmDeleteColumn() {
     if (active || columnDeletion.isLoading) return;
@@ -150,21 +129,6 @@ export default memo(function KanbanColumn({
     }
   }
 
-  function renderDivider(divider: ColumnDivider) {
-    if (!canEdit) return <hr key={divider.id} className="col-span-full my-1 w-full border-0 border-t-2 border-border" />;
-
-    return (
-      <DraggableDivider
-        key={divider.id}
-        divider={divider}
-        disabled={dividerBusy && active?.id !== divider.id}
-        onDelete={() => {
-          dividerCreation.reset();
-          void deleteDivider({ boardId, columnId: column.id, dividerId: divider.id });
-        }}
-      />
-    );
-  }
   const activeDrop = !isDragging && over?.data.current?.columnId === column.id;
   const status = getColumnStatus(column.name, column.status);
   const { Icon: StatusIcon, icon: statusColor, surface: statusSurface } = columnStatusStyles[status];
@@ -276,12 +240,6 @@ export default memo(function KanbanColumn({
                     </DropdownMenu.SubContent>
                   </DropdownMenu.Portal>
                 </DropdownMenu.Sub>
-                <DropdownMenu.Item className={menuItem} disabled={dividerBusy} onSelect={() => {
-                  dividerDeletion.reset();
-                  void createDivider({ boardId, columnId: column.id, afterTaskId: taskIds.at(-1) ?? null });
-                }}>
-                  <Minus className="size-4" aria-hidden="true" /> Thêm ngăn cách
-                </DropdownMenu.Item>
                 <DropdownMenu.Separator className="my-1 h-px bg-border" />
                 <DropdownMenu.Item className={`${menuItem} text-destructive`} onSelect={() => { selectedAction.current = "delete"; }}>
                   <Trash2 className="size-4" aria-hidden="true" /> Xóa cột
@@ -315,20 +273,15 @@ export default memo(function KanbanColumn({
           </DialogContent>
         </Dialog>
       )}
-      {tasks.length > 0 || dividers.length > 0 ? (
+      {tasks.length > 0 ? (
         <SortableContext
           items={taskIds}
           strategy={rectSortingStrategy}
         >
           <div className={taskList}>
-            {dividersByTask.get(null)?.map(renderDivider)}
             {tasks.map((task) => (
-              <Fragment key={task.id}>
-                <SortableTask task={task} disabled={disabled} now={task.dueDate && !task.isCompleted ? now : 0} onOpenTask={onOpenTask} />
-                {dividersByTask.get(task.id)?.map(renderDivider)}
-              </Fragment>
+              <SortableTask key={task.id} task={task} disabled={disabled} now={task.dueDate && !task.isCompleted ? now : 0} onOpenTask={onOpenTask} />
             ))}
-            {trailingDividers.map(renderDivider)}
           </div>
         </SortableContext>
       ) : (
@@ -337,7 +290,6 @@ export default memo(function KanbanColumn({
         </p>
       )}
       {children}
-      {dividerError && <p role="alert" className="text-xs text-destructive">{queryErrorMessage(dividerError)}</p>}
     </section>
   );
 });
