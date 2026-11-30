@@ -7,8 +7,8 @@ export function normalizeBoard(page: TaskPage) {
   const tasks: BoardTask[] = [];
   const loadedTaskIds = new Set<string>();
   const taskIdsByColumn: Record<string, string[]> = {};
-  for (const { tasks: entries, dividers, ...column } of page.items) {
-    columns.push({ ...column, dividers: dividers ?? [] });
+  for (const { tasks: entries, dividers: _legacyDividers, ...column } of page.items) {
+    columns.push(column);
     taskIdsByColumn[column.id] = [...entries]
       .sort((left, right) => left.position - right.position)
       .filter(({ id }) => {

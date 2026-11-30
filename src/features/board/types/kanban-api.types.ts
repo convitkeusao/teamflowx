@@ -7,7 +7,7 @@ export type BoardColumn = Column & {
 };
 
 export type TaskPage = {
-  items: (BoardColumn & { tasks: Task[] })[];
+  items: (BoardColumn & { tasks: Task[]; dividers?: unknown })[];
   meta: { page: number; limit: number; total: number; totalPages: number };
 };
 

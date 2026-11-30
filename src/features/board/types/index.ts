@@ -30,14 +30,6 @@ export type Column = {
   position: number;
   status?: ColumnStatus | null;
   tasks?: Task[];
-  dividers?: ColumnDivider[];
-};
-
-export type ColumnDivider = {
-  id: string;
-  columnId: string;
-  afterTaskId: string | null;
-  createdAt: string;
 };
 
 export type BoardLabel = {

@@ -15,7 +15,7 @@ import { useKanbanView } from "../store/kanban-view";
 import { useGetGroupMembersQuery } from "@/features/projects";
 import { useSetBoardColumnsLockedMutation } from "../api/boards-query";
 import { queryErrorMessage } from "@/lib/base-api";
-import { useCreateKanbanColumnMutation, useMoveColumnDividerMutation, useReorderKanbanColumnsMutation, useSetTaskArchivedMutation } from "../api/kanban-query";
+import { useCreateKanbanColumnMutation, useReorderKanbanColumnsMutation, useSetTaskArchivedMutation } from "../api/kanban-query";
 import KanbanColumn from "./KanbanColumn";
 import KanbanTaskCard from "./KanbanTaskCard";
 import TaskDetailsDialog from "./TaskDetailsDialog";
@@ -74,7 +74,6 @@ export default function KanbanBoard({
   const members = useGetGroupMembersQuery(groupId);
   const [createColumn, columnCreation] = useCreateKanbanColumnMutation();
   const [reorderColumns, columnOrder] = useReorderKanbanColumnsMutation();
-  const [moveDivider, dividerMove] = useMoveColumnDividerMutation();
   const [archiveTask, archiveRequest] = useSetTaskArchivedMutation();
   const notify = useNotification();
   const [setColumnsLocked, columnLock] = useSetBoardColumnsLockedMutation();
@@ -103,10 +102,10 @@ export default function KanbanBoard({
     taskOpener.current = opener;
     setSelectedTask({ id, portalContainer: opener?.closest("main") ?? null });
   }, []);
-  const { dragging, draggingDivider, isDragging, reduceMotion, columnIds, showReorderHandle, canReorder, sensors, startDrag, cancelDrag, finishDrag } = useBoardDrag({
+  const { dragging, isDragging, reduceMotion, columnIds, showReorderHandle, canReorder, sensors, startDrag, cancelDrag, finishDrag } = useBoardDrag({
     boardId, groupId, boardColumns, columnOptions, canEdit, columnsLocked, busy,
     savingTaskMoves, archiveTask, archiveRequest, reorderColumns, columnOrder, columnLock, columnCreation,
-    moveDivider, dividerMove, moveTask, notify, sectionRef
+    moveTask, notify, sectionRef
   });
 
   const total = boardColumns.reduce((count, column) => count + column.tasks.length, 0);
@@ -192,7 +191,6 @@ export default function KanbanBoard({
       )}
       {canEdit && columnCreation.error && <p role="alert" className="px-3 py-2 text-sm text-destructive">{queryErrorMessage(columnCreation.error)}</p>}
       {canEdit && (columnLock.error || columnOrder.error) && <p role="alert" className="px-3 py-2 text-sm text-destructive">{queryErrorMessage(columnLock.error ?? columnOrder.error)}</p>}
-      {dividerMove.error && <p role="alert" className="px-3 py-2 text-sm text-destructive">{queryErrorMessage(dividerMove.error)}</p>}
       {archiveRequest.error && <p role="alert" className="px-3 py-2 text-sm text-destructive">{queryErrorMessage(archiveRequest.error)}</p>}
       <span role="status" className="sr-only">{columnOrder.isLoading || savingTaskMoves ? "Đang lưu thứ tự trên bảng." : ""}</span>
       {!error && total === 0 && filters.search.trim() && view === "board" && (
@@ -317,11 +315,6 @@ export default function KanbanBoard({
           </div>
         </div>
         <DragOverlay dropAnimation={reduceMotion ? null : taskDropAnimation} style={{ pointerEvents: "none" }}>
-          {draggingDivider && (
-            <div className="flex h-6 cursor-grabbing items-center px-1" aria-hidden="true">
-              <span className="h-0.5 w-full bg-primary" />
-            </div>
-          )}
           {dragging && (
             <div aria-hidden="true" className="rounded-sm ring-2 ring-primary/50 shadow-lg">
               <KanbanTaskCard task={dragging} now={now} />
