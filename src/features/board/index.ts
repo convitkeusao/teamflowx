@@ -1,4 +1,5 @@
 export { kanbanMovesReducer } from "./store/board-moves.slice";
+export { kanbanTaskDraftsReducer } from "./store/task-drafts.slice";
 export { useGetProjectActivitiesQuery, kanbanQuery, useGetMyTasksQuery, useGetMyDueSoonQuery } from "./api/kanban-query";
 export type { ActivityItem, AssignedTask } from "./types/kanban-api.types";
 export { useGetBoardsQuery } from "./api/boards-query";

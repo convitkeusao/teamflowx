@@ -65,6 +65,9 @@ export default function KanbanBoard({
     unavailable,
     retryTasks,
     busy,
+    drafts,
+    saveDraft,
+    discardDraft,
     savingTaskMoves,
     error,
   } = useKanban(boardId, groupId);
@@ -228,17 +231,29 @@ export default function KanbanBoard({
                 showReorderHandle={showReorderHandle}
                 onOpenTask={openTask}
               >
+                {drafts.filter((draft) => draft.columnId === column.id).map((draft) => (
+                  <div key={draft.id} className="grid gap-1.5 rounded-md border border-dashed border-border bg-muted/40 p-2 text-sm">
+                    <p className="font-medium [overflow-wrap:anywhere]">{draft.title}</p>
+                    {draft.error ? (
+                      <>
+                        <p role="alert" className="text-xs text-destructive">{draft.error}</p>
+                        {canEdit && <div className="flex flex-wrap gap-2">
+                          <Button type="button" size="xs" variant="outline" onClick={() => void saveDraft(draft)}>Thử lại</Button>
+                          <Button type="button" size="xs" variant="ghost" onClick={() => discardDraft(draft.id)}>Bỏ bản nháp</Button>
+                        </div>}
+                      </>
+                    ) : <p role="status" className="text-xs text-muted-foreground">Đang lưu…</p>}
+                  </div>
+                ))}
                 {canEdit && (taskColumnId === column.id ? (
                   <form
                     aria-label={`Thêm công việc vào cột ${column.name}`}
-                    aria-busy={busy}
                     className="mt-2 flex items-center gap-1 rounded-md border border-ring/30 bg-muted/30 p-1"
-                    onSubmit={async (event) => {
-                      event.preventDefault();
-                      if (!busy && await createTask(event)) closeTaskForm();
+                    onSubmit={(event) => {
+                      if (createTask(event)) closeTaskForm();
                     }}
                     onKeyDown={(event) => {
-                      if (event.key !== "Escape" || event.nativeEvent.isComposing || busy) return;
+                      if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
                       event.preventDefault();
                       event.stopPropagation();
                       closeTaskForm();
@@ -256,18 +271,17 @@ export default function KanbanBoard({
                       placeholder="Nhập tên công việc…"
                       maxLength={200}
                       required
-                      readOnly={busy}
                     />
                     <Button
                       type="submit"
                       size="icon-xs"
-                      aria-label={busy ? "Đang thêm công việc" : "Xác nhận thêm công việc"}
-                      title={busy ? "Đang thêm…" : "Xác nhận"}
-                      disabled={busy || !taskTitle.trim()}
+                      aria-label="Xác nhận thêm công việc"
+                      title="Xác nhận"
+                      disabled={!taskTitle.trim()}
                     >
-                      {busy ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
+                      <Check aria-hidden="true" />
                     </Button>
-                    <Button type="button" variant="outline" size="icon-xs" aria-label="Hủy thêm công việc" title="Hủy" disabled={busy} onClick={closeTaskForm}>
+                    <Button type="button" variant="outline" size="icon-xs" aria-label="Hủy thêm công việc" title="Hủy" onClick={closeTaskForm}>
                       <X aria-hidden="true" />
                     </Button>
                   </form>
@@ -277,9 +291,8 @@ export default function KanbanBoard({
                     variant="ghost"
                     className="w-full justify-start px-1.5 text-muted-foreground hover:text-foreground"
                     aria-label={`Thêm công việc vào cột ${column.name}`}
-                    disabled={busy}
                     ref={(button) => {
-                      if (button && !busy && returnToColumn.current === column.id) {
+                      if (button && returnToColumn.current === column.id) {
                         returnToColumn.current = null;
                         button.focus();
                       }

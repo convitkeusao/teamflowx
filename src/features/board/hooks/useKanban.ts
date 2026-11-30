@@ -4,12 +4,13 @@ import { useSelector } from "react-redux";
 import { useAppDispatch } from "@/app/hooks";
 import type { RootState } from "@/app/store";
 import {
-  useCreateKanbanTaskMutation,
+  cacheCreatedTask,
+  kanbanQuery,
   useGetKanbanLabelsQuery,
   useGetKanbanTasksQuery,
 } from "../api/kanban-query";
 import { queryErrorMessage } from "@/lib/base-api";
-import { useNotification } from "@/app/providers/useNotification";
+import { taskDraftActions, type NewTaskDraft } from "../store/task-drafts.slice";
 import { useBoardRealtime } from "./use-board-realtime";
 import {
   queueTaskMove,
@@ -26,11 +27,13 @@ import {
   type BoardFilters,
 } from "../store/kanban-entities";
 
+const noDrafts: NewTaskDraft[] = [];
+const taskSavesByBoard = new Map<string, Promise<void>>();
+
 export function useKanban(boardId: string, groupId: string) {
   useBoardRealtime(boardId, groupId);
   const tasks = useGetKanbanTasksQuery(boardId);
   const labels = useGetKanbanLabelsQuery(boardId);
-  const [saveTask, taskMutation] = useCreateKanbanTaskMutation();
   const dispatch = useAppDispatch();
   const moves = useSelector((state: RootState) =>
     selectKanbanMoves(state, boardId),
@@ -46,36 +49,42 @@ export function useKanban(boardId: string, groupId: string) {
   const [taskTitle, setTaskTitle] = useState("");
   const [taskColumnId, setTaskColumnId] = useState("");
 
-  const notify = useNotification();
+  const drafts = useSelector((state: RootState) => state.kanbanTaskDrafts[boardId] ?? noDrafts);
 
-  const runMutation = async (
-    operation: () => Promise<unknown>,
-    successMessage: string,
-  ) => {
-    try {
-      await operation();
-      notify(successMessage, "success");
-      return true;
-    } catch (cause) {
-      notify(queryErrorMessage(cause), "error");
-      return false;
-    }
-  };
+  function saveDraft(draft: NewTaskDraft) {
+    return dispatch((send, getState) => {
+      const current = getState().kanbanTaskDrafts[boardId]?.find(({ id }) => id === draft.id);
+      if (current && !current.error) return;
+      send(taskDraftActions.started({ boardId, draft }));
+      const previous = taskSavesByBoard.get(boardId) ?? Promise.resolve();
+      const save = previous.then(async () => {
+        try {
+          const task = await send(kanbanQuery.endpoints.createKanbanTask.initiate({
+            boardId, clientRequestId: draft.id, columnId: draft.columnId, title: draft.title,
+          }, { track: false })).unwrap();
+          const cached = await send(cacheCreatedTask(boardId, task));
+          send(kanbanQuery.util.invalidateTags([
+            { type: "ProjectActivity", id: groupId },
+            ...(cached ? [] : [{ type: "KanbanTasks" as const, id: boardId }]),
+          ]));
+          send(taskDraftActions.removed({ boardId, id: draft.id }));
+        } catch (error) {
+          send(taskDraftActions.failed({ boardId, id: draft.id, error: queryErrorMessage(error) }));
+        }
+      }).finally(() => {
+        if (taskSavesByBoard.get(boardId) === save) taskSavesByBoard.delete(boardId);
+      });
+      taskSavesByBoard.set(boardId, save);
+      return save;
+    });
+  }
 
-  const createTask = async (event: FormEvent<HTMLFormElement>) => {
+  const createTask = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!taskColumnId || !taskTitle.trim()) return false;
-    const saved = await runMutation(
-      () =>
-        saveTask({
-          boardId,
-          columnId: taskColumnId,
-          title: taskTitle.trim(),
-        }).unwrap(),
-      "Đã tạo công việc.",
-    );
-    if (saved) setTaskTitle("");
-    return saved;
+    const title = taskTitle.trim();
+    if (!taskColumnId || !title) return false;
+    void saveDraft({ id: crypto.randomUUID(), columnId: taskColumnId, title });
+    return true;
   };
 
   const moveTask = useEventCallback((
@@ -112,7 +121,10 @@ export function useKanban(boardId: string, groupId: string) {
     labelsLoading: labels.isFetching && labels.currentData === undefined,
     unavailable: tasks.isError && tasks.currentData === undefined,
     retryTasks: () => void tasks.refetch(),
-    busy: taskMutation.isLoading,
+    drafts,
+    busy: drafts.some((draft) => !draft.error),
+    saveDraft,
+    discardDraft: (id: string) => dispatch(taskDraftActions.removed({ boardId, id })),
     savingTaskMoves: moves.pending.length > 0,
     error:
       moves.error ||
