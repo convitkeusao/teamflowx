@@ -17,7 +17,13 @@ type BoardSocket = {
 
 type SocketFactory = (
   origin: string,
-  options: { autoConnect: boolean; withCredentials: boolean; path?: string; transports?: ["polling"] },
+  options: {
+    autoConnect: boolean;
+    withCredentials: boolean;
+    path?: string;
+    transports?: ["polling"];
+    addTrailingSlash?: boolean;
+  },
 ) => BoardSocket;
 let loadingClient: Promise<SocketFactory> | undefined;
 
@@ -99,7 +105,11 @@ export function useBoardRealtime(boardId: string) {
       socket = connect(apiUrl.origin, {
         autoConnect: false,
         withCredentials: true,
-        ...(proxyPath && { path: `${proxyPath}/socket.io`, transports: ["polling"] }),
+        ...(proxyPath && {
+          path: `${proxyPath}/socket.io`,
+          transports: ["polling"],
+          addTrailingSlash: false,
+        }),
       });
       socket.on("connect", () => join());
       socket.on("disconnect", (reason) => {
