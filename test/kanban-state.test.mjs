@@ -8,6 +8,14 @@ const { applyBoardMove, boardOrderReducer, emptyFilters, normalizeBoard, selectC
   selectListRows, selectProjectedBoard, taskDropInsertion } = await import("../src/features/board/store/kanban-entities.ts");
 const { applyRealtimeTaskMove } = await import("../src/features/board/store/board-order.slice.ts");
 
+test("legacy dividers do not become part of the board state", () => {
+  const page = makeBoard();
+  page.items[0].dividers = [{ id: "legacy", afterTaskId: "a" }];
+  const board = normalizeBoard(page);
+  assert.equal("dividers" in board.columns.entities.todo, false);
+  assert.deepEqual(board.taskIdsByColumn.todo, ["a", "hidden", "b"]);
+});
+
 test("realtime moves patch a matching snapshot, tolerate duplicates and reject stale moves", () => {
   const board = normalizeBoard(makeBoard());
   const move = { taskId: "b", fromColumnId: "todo", toColumnId: "done", oldPosition: 2, newPosition: 0 };

@@ -216,8 +216,9 @@ export function useBoardRealtime(boardId: string, groupId: string) {
         invalidate("MyTasks");
         invalidate("ProjectActivity", groupId);
       } else if (event.startsWith("board:column:")) {
+        if (event.startsWith("board:column:divider:")) return;
         invalidate("KanbanTasks", boardId);
-        if (!event.startsWith("board:column:divider:")) invalidate("ProjectActivity", groupId);
+        invalidate("ProjectActivity", groupId);
       } else if (event === "board:activity:created") {
         invalidate("ProjectActivity", groupId);
       }
