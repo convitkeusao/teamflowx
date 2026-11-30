@@ -12,6 +12,6 @@ export const workspaceEndpoints = (build: ApiEndpointBuilder) => ({
   }),
   getProjectActivities: build.query<{ items: ActivityItem[]; meta: TaskPage["meta"] }, { projectId: string; page: number }>({
     query: ({ projectId, page }) => `/projects/${encodeURIComponent(projectId)}/activities?page=${page}`,
-    providesTags: ["ProjectActivity"],
+    providesTags: (_data, _error, { projectId }) => [{ type: "ProjectActivity", id: projectId }],
   }),
 });

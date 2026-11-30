@@ -1,6 +1,8 @@
 import { useDeferredValue, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { PageControls } from "@/components/ui/page-controls";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
+import { Button } from "@/components/ui/button";
 import { queryErrorMessage } from "@/lib/base-api";
 import { useGetArchivedTasksQuery } from "../api/kanban-query";
 
@@ -24,8 +26,13 @@ export default function ArchivedTasks({ boardId, onOpen }: { boardId: string; on
         onChange={(event) => { setSearch(event.target.value); setPage(1); }}
         className="sm:max-w-xs"
       />
-      {query.isError ? <p role="alert" className="text-sm text-destructive">{queryErrorMessage(query.error)}</p>
-        : !data ? <p role="status" className="text-sm text-muted-foreground">Đang tải kho lưu trữ…</p>
+      {query.isError && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-destructive">{queryErrorMessage(query.error)}</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>Thử lại</Button>
+        </div>
+      )}
+      {!data ? query.isFetching && <LoadingRows label="Đang tải kho lưu trữ…" compact />
           : data.items.length ? (
             <ul className="divide-y divide-border border-y border-border">
               {data.items.map((task) => (

@@ -5,6 +5,7 @@ import { useGetAccountQuery } from "@/features/profile";
 import NotFoundPage from "../pages/NotFoundPage";
 import { projectRoute } from "./project-path";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
 
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
@@ -39,7 +40,15 @@ function LegacyAuthRedirect() {
 }
 
 function RouteLoading() {
-  return <div role="status" className="grid min-h-dvh place-items-center bg-background text-sm text-muted-foreground">Đang tải…</div>;
+  return (
+    <div className="min-h-dvh bg-background">
+      <LoadingSkeleton label="Đang tải trang…" className="mx-auto grid max-w-6xl gap-4 px-4 py-6 sm:px-6">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-3 w-56 max-w-full" />
+        <Skeleton className="h-36 w-full" />
+      </LoadingSkeleton>
+    </div>
+  );
 }
 
 function AuthRoute() {
