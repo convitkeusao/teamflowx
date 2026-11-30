@@ -3,9 +3,27 @@ import { Check, Clock, TriangleAlert, X } from "lucide-react";
 import type { NotificationTone } from "@/app/providers/useNotification";
 
 const appearance = {
-  error: { Icon: TriangleAlert, title: "Không thể hoàn tất", className: "border-status-overdue/20 bg-status-overdue-muted text-status-overdue-foreground" },
-  success: { Icon: Check, title: "Đã hoàn tất", className: "border-status-done/20 bg-status-done-muted text-status-done-foreground" },
-  info: { Icon: Clock, title: "Công việc sắp đến hạn", className: "border-status-progress/20 bg-status-progress-muted text-status-progress-foreground" },
+  error: {
+    Icon: TriangleAlert,
+    title: "Không thể hoàn tất",
+    iconClass: "bg-status-overdue-muted text-status-overdue-foreground",
+    borderClass: "border-l-status-overdue",
+    progressClass: "bg-status-overdue",
+  },
+  success: {
+    Icon: Check,
+    title: "Đã hoàn tất",
+    iconClass: "bg-status-done-muted text-status-done-foreground",
+    borderClass: "border-l-status-done",
+    progressClass: "bg-status-done",
+  },
+  info: {
+    Icon: Clock,
+    title: "Công việc sắp đến hạn",
+    iconClass: "bg-status-progress-muted text-status-progress-foreground",
+    borderClass: "border-l-status-progress",
+    progressClass: "bg-status-progress",
+  },
 };
 
 export function NotificationBox({ message, tone, dismissible = true, autoHideMs }: {
@@ -16,7 +34,7 @@ export function NotificationBox({ message, tone, dismissible = true, autoHideMs 
 }) {
   const [dismissed, setDismissed] = useState(false);
   const isError = tone === "error";
-  const { Icon, title, className: toneClass } = appearance[tone];
+  const { Icon, title, iconClass, borderClass, progressClass } = appearance[tone];
 
   useEffect(() => {
     if (autoHideMs === undefined) return;
@@ -29,16 +47,16 @@ export function NotificationBox({ message, tone, dismissible = true, autoHideMs 
   return (
     <div
       role={isError ? "alert" : "status"}
-      className={`relative flex w-full max-w-md items-center gap-3 overflow-hidden rounded-none border px-4 py-3 text-sm leading-5 shadow-lg ${toneClass}`}
+      className={`relative flex w-full max-w-md items-start gap-3 overflow-hidden rounded-lg border border-l-4 border-border bg-card px-3.5 py-3 text-sm leading-5 text-card-foreground shadow-lg shadow-foreground/10 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 sm:px-4 ${borderClass}`}
     >
-      <div className="grid size-10 shrink-0 place-items-center border border-current/25 bg-current/10">
-        <Icon className="size-5" strokeWidth={2.25} aria-hidden="true" />
+      <div className={`grid size-9 shrink-0 place-items-center rounded-md ${iconClass}`}>
+        <Icon className="size-[1.125rem]" strokeWidth={2.25} aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1 py-0.5">
-        <p className="font-semibold">
+        <p className="font-semibold tracking-tight">
           {title}
         </p>
-        <p className="mt-0.5 break-words">
+        <p className="mt-0.5 wrap-anywhere text-muted-foreground">
           {message}
         </p>
       </div>
@@ -47,15 +65,15 @@ export function NotificationBox({ message, tone, dismissible = true, autoHideMs 
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Đóng thông báo"
-          className="-mr-1 grid size-9 shrink-0 place-items-center rounded-none text-current/60 transition-colors hover:bg-foreground/5 hover:text-current focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-foreground/10"
+          className="-my-1 -mr-1 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
       )}
       {autoHideMs !== undefined && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-current/10 motion-reduce:hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-muted motion-reduce:hidden">
           <div
-            className="h-full origin-left bg-current/60"
+            className={`h-full origin-left opacity-70 ${progressClass}`}
             style={{ animation: `notification-countdown ${autoHideMs}ms linear forwards` }}
           />
         </div>
