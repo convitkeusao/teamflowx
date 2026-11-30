@@ -33,6 +33,7 @@ export function useDashboard() {
     setDashboardRoot,
     user,
     loading: account.isLoading,
+    retryAccount: () => void account.refetch(),
     error: error || (account.error ? queryErrorMessage(account.error) : ""),
     setError,
     signOut,

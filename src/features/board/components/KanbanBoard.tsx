@@ -8,6 +8,7 @@ import { Archive, Check, Columns3, List, LoaderCircle, Lock, LockOpen, MoreHoriz
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BoardLoading } from "@/components/ui/loading-skeleton";
 import { useKanban } from "../hooks/useKanban";
 import { detectCollisions, dragAccessibility, taskDropAnimation, useBoardDrag } from "../hooks/useBoardDrag";
 import { useKanbanView } from "../store/kanban-view";
@@ -60,10 +61,13 @@ export default function KanbanBoard({
     setTaskColumnId,
     setTaskTitle,
     loading,
+    labelsLoading,
+    unavailable,
+    retryTasks,
     busy,
     savingTaskMoves,
     error,
-  } = useKanban(boardId);
+  } = useKanban(boardId, groupId);
   const members = useGetGroupMembersQuery(groupId);
   const [createColumn, columnCreation] = useCreateKanbanColumnMutation();
   const [reorderColumns, columnOrder] = useReorderKanbanColumnsMutation();
@@ -112,13 +116,10 @@ export default function KanbanBoard({
     if (result.data) setColumnName(null);
   }
 
-  if (loading || (members.isFetching && members.currentData === undefined)) {
+  if (loading && view !== "archive") {
     return (
-      <section aria-label={name} aria-busy="true" className="grid min-h-48 flex-1 place-items-center">
-        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-          Đang tải bảng công việc…
-        </p>
+      <section aria-label={name} className="min-w-0 flex-1">
+        <BoardLoading list={view === "list"} />
       </section>
     );
   }
@@ -131,9 +132,9 @@ export default function KanbanBoard({
         </div>
       )}
       <div className="grid min-w-0 gap-2 border-b border-border bg-card px-3 py-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
-        {view !== "archive" && <KanbanFilters filters={filters} onChange={changeFilters} labels={boardLabels} members={members.currentData ?? []} disabled={isDragging} />}
+        {view !== "archive" && !unavailable && <KanbanFilters filters={filters} onChange={changeFilters} labels={boardLabels} members={members.currentData ?? []} labelsLoading={labelsLoading} membersLoading={members.isFetching && members.currentData === undefined} disabled={isDragging} />}
         <div className="flex flex-wrap items-center gap-2">
-          {view !== "archive" && <span role="status" className="sr-only whitespace-nowrap text-xs tabular-nums text-muted-foreground lg:not-sr-only">{total} công việc</span>}
+          {view !== "archive" && !unavailable && <span role="status" className="sr-only whitespace-nowrap text-xs tabular-nums text-muted-foreground lg:not-sr-only">{total} công việc</span>}
           <div role="group" aria-label="Chế độ xem" className="flex items-center gap-0.5 border border-border bg-muted/50 p-0.5">
             <Button type="button" size="xs" variant="ghost" className={view === "board" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "board"} disabled={isDragging} onClick={() => { setShowArchive(false); setView("board"); }}><Columns3 aria-hidden="true" /> Kanban</Button>
             <Button type="button" size="xs" variant="ghost" className={view === "list" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"} aria-pressed={view === "list"} disabled={isDragging} onClick={() => { setShowArchive(false); setView("list"); }}><List aria-hidden="true" /> Danh sách</Button>
@@ -194,7 +195,9 @@ export default function KanbanBoard({
       {!error && total === 0 && filters.search.trim() && view === "board" && (
         <p role="status" className="px-3 py-2 text-sm text-muted-foreground">Không tìm thấy công việc phù hợp.</p>
       )}
-      {view === "archive" ? <ArchivedTasks boardId={boardId} onOpen={openTask} /> : view === "list" ? (
+      {view === "archive" ? <ArchivedTasks boardId={boardId} onOpen={openTask} /> : unavailable ? (
+        <div className="p-4"><Button type="button" variant="outline" onClick={retryTasks}>Thử lại</Button></div>
+      ) : view === "list" ? (
         <KanbanList columns={boardColumns} now={now} onOpenTask={openTask} />
       ) : (
       <DndContext
