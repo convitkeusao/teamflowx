@@ -26,8 +26,8 @@ import {
   type BoardFilters,
 } from "../store/kanban-entities";
 
-export function useKanban(boardId: string) {
-  useBoardRealtime(boardId);
+export function useKanban(boardId: string, groupId: string) {
+  useBoardRealtime(boardId, groupId);
   const tasks = useGetKanbanTasksQuery(boardId);
   const labels = useGetKanbanLabelsQuery(boardId);
   const [saveTask, taskMutation] = useCreateKanbanTaskMutation();
@@ -108,8 +108,10 @@ export function useKanban(boardId: string) {
     taskTitle,
     setTaskColumnId,
     setTaskTitle,
-    loading: (tasks.isFetching && tasks.currentData === undefined)
-      || (labels.isFetching && labels.currentData === undefined),
+    loading: tasks.isFetching && tasks.currentData === undefined,
+    labelsLoading: labels.isFetching && labels.currentData === undefined,
+    unavailable: tasks.isError && tasks.currentData === undefined,
+    retryTasks: () => void tasks.refetch(),
     busy: taskMutation.isLoading,
     savingTaskMoves: moves.pending.length > 0,
     error:

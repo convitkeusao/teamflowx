@@ -1,4 +1,5 @@
-import { LoaderCircle, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -154,7 +155,7 @@ export default function GroupDetails({
       </div>
 
       {tab === "boards" ? null : tab === "overview" ? (
-        <ProjectOverview key={selectedGroup.id} projectId={selectedGroup.id} members={groupState.members} />
+        <ProjectOverview key={selectedGroup.id} projectId={selectedGroup.id} members={groupState.members} membersLoading={groupState.membersLoading} />
       ) : tab === "activity" ? (
         <ProjectActivity key={selectedGroup.id} projectId={selectedGroup.id} />
       ) : tab === "settings" ? (
@@ -167,11 +168,11 @@ export default function GroupDetails({
           setGroups={setGroups}
         />
       ) : (tab === "members" ? loadingGroup : groupState.loadingTags) ? (
-        <div className="grid min-h-48 place-items-center">
-          <LoaderCircle
-            className="size-5 animate-spin text-muted-foreground"
-            aria-label="Đang tải dự án"
-          />
+        <LoadingRows label={tab === "members" ? "Đang tải thành viên…" : "Đang tải nhãn thành viên…"} />
+      ) : (tab === "members" ? groupState.membersError : groupState.tagsError) ? (
+        <div className="grid justify-items-start gap-3 rounded-md border border-border bg-card p-4">
+          <p role="alert" className="text-sm text-destructive">{tab === "members" ? groupState.membersError : groupState.tagsError}</p>
+          <Button type="button" variant="outline" onClick={tab === "members" ? groupState.retryMembers : groupState.retryTags}>Thử lại</Button>
         </div>
       ) : tab === "members" ? (
         <GroupMembers

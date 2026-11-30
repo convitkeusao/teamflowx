@@ -6,6 +6,20 @@ import { loadSource, makeBoard, member, label } from "./kanban-fixture.mjs";
 
 const { applyBoardMove, boardOrderReducer, emptyFilters, normalizeBoard, selectColumnOptions, selectFilteredColumns,
   selectListRows, selectProjectedBoard, taskDropInsertion } = await import("../src/features/board/store/kanban-entities.ts");
+const { applyRealtimeTaskMove } = await import("../src/features/board/store/board-order.slice.ts");
+
+test("realtime moves patch a matching snapshot, tolerate duplicates and reject stale moves", () => {
+  const board = normalizeBoard(makeBoard());
+  const move = { taskId: "b", fromColumnId: "todo", toColumnId: "done", oldPosition: 2, newPosition: 0 };
+  const updated = applyRealtimeTaskMove(board, move);
+  assert.deepEqual(updated.taskIdsByColumn.done, ["b", "c"]);
+  assert.deepEqual(updated.taskIdsByColumn.todo, ["a", "hidden"]);
+  assert.equal(applyRealtimeTaskMove(updated, move), updated);
+  assert.equal(applyRealtimeTaskMove(board, { ...move, oldPosition: 0 }), undefined);
+  assert.equal(applyRealtimeTaskMove(board, { ...move, newPosition: 3 }), undefined);
+  const reordered = applyRealtimeTaskMove(board, { taskId: "b", columnId: "todo", oldPosition: 2, newPosition: 0 });
+  assert.deepEqual(reordered.taskIdsByColumn.todo, ["b", "a", "hidden"]);
+});
 
 test("reducer moves tasks between columns while preserving unaffected entities", () => {
   const initial = normalizeBoard(makeBoard());

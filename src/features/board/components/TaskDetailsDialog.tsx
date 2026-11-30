@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { useNotification } from "@/app/providers/useNotification";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { LoadingRows, Skeleton } from "@/components/ui/loading-skeleton";
 import {
   useGetTaskDetailsQuery,
   useDeleteArchivedTaskMutation,
@@ -26,7 +27,8 @@ export default function TaskDetailsDialog({ taskId, boardId, groupId, canEdit, c
   returnFocus: () => void;
 }) {
   const details = useGetTaskDetailsQuery(taskId, { refetchOnMountOrArgChange: 30 });
-  const task = details.currentData;
+  const status = details.error && "status" in details.error ? details.error.status : undefined;
+  const task = status === 401 || status === 403 || status === 404 ? undefined : details.currentData;
   const confirm = useConfirmation();
   const notify = useNotification();
   const [setArchived, archiveRequest] = useSetTaskArchivedMutation();
@@ -84,12 +86,13 @@ export default function TaskDetailsDialog({ taskId, boardId, groupId, canEdit, c
                 {lifecycleError && <p role="alert" className="text-sm text-destructive">{queryErrorMessage(lifecycleError)}</p>}
               </div>
             )}
-            {details.isError ? (
+            {details.isError && (
               <div className="grid justify-items-start gap-2">
                 <p role="alert" className="text-destructive">{queryErrorMessage(details.error)}</p>
                 <Button type="button" variant="outline" onClick={() => void details.refetch()}>Thử lại</Button>
               </div>
-            ) : task ? (
+            )}
+            {task ? (
               <>
                 <section aria-labelledby="task-info-heading" className="grid gap-3">
                   {editable
@@ -102,12 +105,15 @@ export default function TaskDetailsDialog({ taskId, boardId, groupId, canEdit, c
                 <TaskChecklist taskId={task.id} canEdit={editable} />
               </>
             ) : (
-              <p role="status" className="text-muted-foreground">Đang tải chi tiết…</p>
+              details.isFetching && <LoadingRows label="Đang tải chi tiết công việc…" />
             )}
           </div>
-          {task && !details.isError && (
+          {(task || (!details.isError && details.isFetching)) && (
             <div className="min-h-0 min-w-0 border-t border-border bg-muted/30 p-4 sm:p-6 md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-l">
-              <TaskComments taskId={task.id} canEdit={editable} />
+              {task ? <TaskComments taskId={task.id} canEdit={editable} /> : <div aria-hidden="true" className="grid gap-3">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-24 w-full" />
+              </div>}
             </div>
           )}
         </div>

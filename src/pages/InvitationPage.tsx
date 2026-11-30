@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { projectPath } from "@/app/project-path";
-import { ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { accountApi } from "@/features/profile";
 import { ApiError, api } from "@/lib/http";
 import Brand from "@/components/layout/Brand";
@@ -89,12 +90,7 @@ export default function InvitationPage() {
 
         <div className="border-t border-border pt-5">
           {loading ? (
-            <div className="grid min-h-40 place-items-center">
-              <LoaderCircle
-              className="size-6 animate-spin text-muted-foreground"
-                aria-label="Đang kiểm tra lời mời"
-              />
-            </div>
+            <LoadingRows label="Đang kiểm tra lời mời…" rows={2} />
           ) : !token ? (
             <div className="space-y-4 text-center">
               <p role="alert" className="text-sm text-destructive">
