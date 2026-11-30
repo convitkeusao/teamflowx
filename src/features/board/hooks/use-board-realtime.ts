@@ -15,7 +15,10 @@ type BoardSocket = {
   emit(event: "board:join", payload: { boardId: string }, callback: (error: Error | null, result?: { success: boolean }) => void): void;
 };
 
-type SocketFactory = (origin: string, options: { autoConnect: boolean; withCredentials: boolean }) => BoardSocket;
+type SocketFactory = (
+  origin: string,
+  options: { autoConnect: boolean; withCredentials: boolean; path?: string; transports?: ["polling"] },
+) => BoardSocket;
 let loadingClient: Promise<SocketFactory> | undefined;
 
 function loadSocketClient() {
@@ -91,7 +94,13 @@ export function useBoardRealtime(boardId: string) {
 
     void loadSocketClient().then((connect) => {
       if (disposed) return;
-      socket = connect(new URL(API_ORIGIN, window.location.href).origin, { autoConnect: false, withCredentials: true });
+      const apiUrl = new URL(API_ORIGIN, window.location.href);
+      const proxyPath = API_ORIGIN.startsWith("/") ? apiUrl.pathname : "";
+      socket = connect(apiUrl.origin, {
+        autoConnect: false,
+        withCredentials: true,
+        ...(proxyPath && { path: `${proxyPath}/socket.io`, transports: ["polling"] }),
+      });
       socket.on("connect", () => join());
       socket.on("disconnect", (reason) => {
         const shouldRecheckSession = reason === "io server disconnect" && joinedCurrentConnection && !disposed;
