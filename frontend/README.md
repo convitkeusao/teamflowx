@@ -17,6 +17,11 @@ React + TypeScript frontend for the TeamflowX API.
 
 To use another API origin, create `.env.local` from `.env.example` and set `VITE_API_URL`. Authentication uses the backend's HTTP-only cookies; the frontend does not store access or refresh tokens in browser storage.
 
+For a WebSocket canary on the relative API path, build with
+`VITE_REALTIME_WS_UPGRADE=true`. The client starts with polling and attempts to
+upgrade. Check for a successful WebSocket upgrade and verify board join and
+reconnect on the deployed ingress before enabling it more broadly.
+
 ## Included features
 
 - Registration, login, two-factor login, email verification, password reset, and group-invitation acceptance.

@@ -10,9 +10,14 @@ import {
 import { ActivityAction, Prisma, TaskPriority } from '../../generated/prisma/client.js';
 import { defer, firstValueFrom } from 'rxjs';
 import { ActivityInterceptor } from '../../common/interceptors/activity-log.interceptor.js';
+import { activityWriter } from '../activity/activity-transaction.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { BoardsService } from '../boards/boards.service.js';
 import { TasksService } from './tasks.service.js';
+import { TaskCommentsService } from '../comments/task-comments.service.js';
+import { TaskChecklistsService } from '../checklists/task-checklists.service.js';
+import { TaskDashboardService } from '../dashboard/task-dashboard.service.js';
+import type { TaskPositionChange } from './task-order.js';
 import { parseGitHubPullRequest, readGitHubPullRequest } from './github-pull-request.js';
 
 const userId = '8c19f71f-938f-437e-9f4d-6d3fab6d8105';
@@ -77,6 +82,7 @@ type FixtureOptions = {
   roles?: Record<string, 'OWNER' | 'MEMBER' | 'VIEWER'>;
   columns?: BoardColumnRecord[];
   boardLabels?: BoardLabelRecord[];
+  rejectPositionWrites?: boolean;
 };
 
 function makeTask(
@@ -131,6 +137,8 @@ function createFixture(options: FixtureOptions = {}) {
   const taskLabelDeleteWhere: unknown[] = [];
   const taskLabelCreateData: unknown[] = [];
   const activities: Prisma.BoardActivityCreateManyInput[] = [];
+  const positionWrites: TaskPositionChange[][] = [];
+  const orderLocks: string[][] = [];
   let transactionCount = 0;
   const boardColumns = options.columns ?? [
     {
@@ -174,7 +182,7 @@ function createFixture(options: FixtureOptions = {}) {
     where,
     data,
   }: {
-    where: { id: string; columnId?: string; column?: { boardId: string }; isCompleted?: boolean; reviewPending?: boolean };
+    where: { id: string; columnId?: string; column?: { boardId: string }; isCompleted?: boolean; reviewPending?: boolean; archivedAt?: Date | null };
     data: Record<string, unknown>;
   }) => {
     updateWhere.push(where);
@@ -182,6 +190,7 @@ function createFixture(options: FixtureOptions = {}) {
     const task = tasks.find(
       (item) => item.id === where.id && (where.columnId === undefined || item.columnId === where.columnId)
         && (where.column === undefined || item.column.boardId === where.column.boardId)
+        && (where.archivedAt === undefined || item.archivedAt?.getTime() === where.archivedAt?.getTime())
         && (where.isCompleted === undefined || item.isCompleted === where.isCompleted)
         && (where.reviewPending === undefined || item.reviewPending === where.reviewPending),
     );
@@ -201,6 +210,24 @@ function createFixture(options: FixtureOptions = {}) {
   };
 
   const transaction = {
+    $executeRaw: async (query: TemplateStringsArray, json: string) => {
+      if (query[0].includes('pg_advisory_xact_lock')) {
+        orderLocks.push(JSON.parse(json) as string[]);
+        return 0;
+      }
+      assert.match(query[0], /UPDATE tasks AS task/);
+      const changes = JSON.parse(json) as TaskPositionChange[];
+      positionWrites.push(changes);
+      if (options.rejectPositionWrites) return 0;
+      for (const change of changes) {
+        const result = await taskUpdateMany({
+          where: { id: change.id, columnId: change.fromColumnId, archivedAt: null },
+          data: { columnId: change.columnId, position: change.position },
+        });
+        assert.equal(result.count, 1);
+      }
+      return changes.length;
+    },
     group: { findUniqueOrThrow: async () => ({ requireTaskReview: options.requireTaskReview ?? false }) },
     boardActivity: { createMany: async ({ data }: { data: Prisma.BoardActivityCreateManyInput[] }) => {
       activities.push(...data);
@@ -236,8 +263,13 @@ function createFixture(options: FixtureOptions = {}) {
         };
       },
       create: async ({ data }: { data: Record<string, unknown> }) => {
+        if (typeof data.id === 'string' && findTask(data.id)) {
+          throw new Prisma.PrismaClientKnownRequestError('Duplicate task ID', {
+            code: 'P2002', clientVersion: 'test',
+          });
+        }
         createData.push(data);
-        const created = makeTask(taskId, data.position as number);
+        const created = makeTask(typeof data.id === 'string' ? data.id : taskId, data.position as number);
         Object.assign(created, data);
         tasks.push(created);
         return created;
@@ -257,11 +289,11 @@ function createFixture(options: FixtureOptions = {}) {
         tasks.splice(index, 1);
         return { count: 1 };
       },
-      findMany: async ({ where }: { where: { columnId: string; archivedAt?: null } }) =>
+      findMany: async ({ where }: { where: { columnId: { in: string[] }; archivedAt: null } }) =>
         tasks
-          .filter((task) => task.columnId === where.columnId && (where.archivedAt === undefined || task.archivedAt === null))
-          .sort((left, right) => left.position - right.position)
-          .map(({ id, position }) => ({ id, position })),
+          .filter((task) => where.columnId.in.includes(task.columnId) && task.archivedAt === null)
+          .sort((left, right) => left.position - right.position || left.id.localeCompare(right.id))
+          .map(({ id, columnId, position }) => ({ id, columnId, position })),
       findUnique: taskFindUnique,
       updateMany: taskUpdateMany,
     },
@@ -366,6 +398,14 @@ function createFixture(options: FixtureOptions = {}) {
     },
     task: {
       count: async () => tasks.length,
+      findFirst: async ({ where, select }: {
+        where: { id: string; createdBy: string; column: { boardId: string } };
+        select: Record<string, unknown>;
+      }) => {
+        const task = findTask(where.id);
+        return task?.createdBy === where.createdBy && task.column.boardId === where.column.boardId
+          ? taskFindUnique({ where, select }) : null;
+      },
       findMany: async () => tasks,
       findUnique: taskFindUnique,
       updateMany: taskUpdateMany,
@@ -392,7 +432,13 @@ function createFixture(options: FixtureOptions = {}) {
   } as unknown as BoardsService;
 
   return {
-    service: new TasksService(prisma, boardsService),
+    service: new TasksService(
+      prisma,
+      boardsService,
+      new TaskCommentsService(prisma, boardsService),
+      new TaskChecklistsService(prisma, boardsService),
+      new TaskDashboardService(prisma),
+    ),
     tasks,
     createData,
     updateData,
@@ -401,10 +447,26 @@ function createFixture(options: FixtureOptions = {}) {
     taskLabelDeleteWhere,
     taskLabelCreateData,
     activities,
+    positionWrites,
+    orderLocks,
     getTransactionCount: () => transactionCount,
     boardColumns,
   };
 }
+
+test('retrying task creation with the same request ID returns the saved task once', async () => {
+  const { service, activities, tasks } = createFixture();
+  const dto = { clientRequestId: taskId, columnId, title: 'Save once' };
+  const create = () => activityWriter.run(async (tx, events) => {
+    await tx.boardActivity.createMany({ data: events });
+  }, () => service.create(userId, boardId, dto));
+  const created = await create();
+  assert.equal(created.id, taskId);
+  assert.deepEqual(await create(), created);
+  assert.equal(tasks.length, 1);
+  assert.equal(activities.length, 1);
+  await assert.rejects(service.create(assigneeId, boardId, dto), ConflictException);
+});
 
 test('only the project owner can decide a review submitted by a member', async () => {
   const { service } = createFixture({
@@ -575,12 +637,24 @@ test('my tasks reads assignments from two projects and applies the membership sc
     },
   } as unknown as PrismaService;
 
-  const result = await new TasksService(prisma, {} as BoardsService).findAssignedToUser(userId, { page: 1, limit: 25 });
+  const result = await new TaskDashboardService(prisma).findAssignedToUser(userId, { page: 1, limit: 25 });
   assert.deepEqual(result.items.map((task) => [task.id, task.project.id, task.boardName]), [
     ['first-task', groupId, 'Kanban'],
     ['second-task', secondProject, 'Kanban'],
   ]);
   assert.equal(result.meta.total, 2);
+});
+
+test('create can reuse authorization for the same board and actor only', async () => {
+  const { service } = createFixture({ hasBoardAccess: false });
+  const access = { boardId, groupId, userId };
+  const dto = { columnId, title: 'Authorized task' };
+
+  await assert.rejects(() => service.create(userId, boardId, dto, { ...access, boardId: 'other' }), ForbiddenException);
+  await assert.rejects(() => service.create(userId, boardId, dto, { ...access, userId: 'other' }), ForbiddenException);
+  const task = await service.create(userId, boardId, dto, access);
+  assert.equal(task.title, dto.title);
+  assert.deepEqual(task.labels, []);
 });
 
 test('create starts at position zero when the column has no tasks', async () => {
@@ -742,7 +816,7 @@ test('move reorders tasks within the same column', async () => {
   const first = makeTask('600fda76-127c-41d9-bdc8-442693d62043', 0);
   const second = makeTask('b2c7ca1c-53d0-4686-bf72-aeab3f3c8172', 1);
   const moving = makeTask(taskId, 2);
-  const { service, tasks, getTransactionCount } = createFixture({
+  const { service, tasks, getTransactionCount, positionWrites } = createFixture({
     tasks: [first, second, moving],
   });
 
@@ -764,6 +838,7 @@ test('move reorders tasks within the same column', async () => {
   assert.equal(result.columnId, columnId);
   assert.equal(result.position, 0);
   assert.equal(getTransactionCount(), 1);
+  assert.deepEqual(positionWrites.map((rows) => rows.length), [3]);
 });
 
 test('move between columns reindexes both source and destination columns', async () => {
@@ -818,7 +893,7 @@ test('move between columns reindexes both source and destination columns', async
 
 test('moving the last card skips writes to unchanged source positions', async () => {
   const sourceCards = ['a', 'b', 'c'].map((id, position) => makeTask(id, position));
-  const { service, updateWhere } = createFixture({
+  const { service, positionWrites, orderLocks } = createFixture({
     tasks: [...sourceCards, makeTask(taskId, sourceCards.length)],
   });
 
@@ -826,10 +901,28 @@ test('moving the last card skips writes to unchanged source positions', async ()
 
   assert.equal(result.position, 0);
   assert.equal(result.columnId, otherColumnId);
-  assert.deepEqual(updateWhere, [
-    { id: taskId, columnId, archivedAt: null },
-    { id: taskId, columnId: otherColumnId },
-  ]);
+  assert.deepEqual(positionWrites, [[{ id: taskId, fromColumnId: columnId, columnId: otherColumnId, position: 0 }]]);
+  assert.deepEqual(orderLocks, [[columnId, otherColumnId]]);
+});
+
+test('moving a card to its existing position skips the position update', async () => {
+  const { service, positionWrites } = createFixture({ tasks: [makeTask(taskId, 0)] });
+  const result = await service.move(userId, taskId, { destinationColumnId: columnId, position: 0 });
+  assert.equal(result.position, 0);
+  assert.equal(positionWrites.length, 0);
+});
+
+test('move reports a conflict if a task no longer matches the batch update', async () => {
+  const { service, tasks, positionWrites } = createFixture({
+    tasks: [makeTask(taskId, 0)],
+    rejectPositionWrites: true,
+  });
+  await assert.rejects(
+    service.move(userId, taskId, { destinationColumnId: otherColumnId, position: 0 }),
+    ConflictException,
+  );
+  assert.equal(tasks[0].columnId, columnId);
+  assert.equal(positionWrites.length, 1);
 });
 
 test('a newly created task keeps its checklist when moved and read again', async () => {

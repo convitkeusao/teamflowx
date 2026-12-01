@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useAppDispatch } from "@/app/hooks";
-import { API_ORIGIN, api } from "@/lib/http";
+import type { AppDispatch } from "@/app/store";
+import { API_ORIGIN } from "@/lib/http";
 import { baseApi } from "@/lib/base-api";
 import { useGetAccountQuery } from "@/features/profile";
+import { accountQuery } from "@/features/profile/api/account-query";
 import { kanbanQuery } from "../api/kanban-query";
 import { applyRealtimeTaskMove } from "../store/board-order.slice";
 import { selectKanbanMoves } from "../store/board.selectors";
@@ -29,7 +31,7 @@ type SocketFactory = (
     autoConnect: boolean;
     withCredentials: boolean;
     path?: string;
-    transports?: ["polling"];
+    transports?: ["polling"] | ["polling", "websocket"];
     addTrailingSlash?: boolean;
   },
 ) => BoardSocket;
@@ -69,7 +71,7 @@ function loadSocketClient() {
   return loadingClient;
 }
 
-function getConnection(createSocket: SocketFactory, userId: string): SharedConnection {
+function getConnection(createSocket: SocketFactory, userId: string, dispatch: AppDispatch): SharedConnection {
   if (connection?.userId === userId) {
     clearTimeout(connection.idleTimer);
     return connection;
@@ -83,7 +85,9 @@ function getConnection(createSocket: SocketFactory, userId: string): SharedConne
     withCredentials: true,
     ...(proxyPath && {
       path: `${proxyPath}/socket.io`,
-      transports: ["polling"],
+      transports: import.meta.env?.VITE_REALTIME_WS_UPGRADE === "true"
+        ? ["polling", "websocket"]
+        : ["polling"],
       addTrailingSlash: false,
     }),
   });
@@ -92,7 +96,11 @@ function getConnection(createSocket: SocketFactory, userId: string): SharedConne
   function recheckSession() {
     if (sessionRechecked || connection !== current || !current.boards.size) return;
     sessionRechecked = true;
-    void api("/users/me").then(() => {
+    void dispatch(accountQuery.endpoints.getAccount.initiate(undefined, {
+      subscribe: false,
+      forceRefetch: true,
+    })).unwrap().then(({ user }) => {
+      if (user.id !== userId) return;
       if (connection === current && current.boards.size && !socket.connected) socket.connect();
     }).catch(() => {
       // REST remains available while the session or network recovers.
@@ -208,7 +216,7 @@ export function useBoardRealtime(boardId: string, groupId: string) {
 
     void loadSocketClient().then((createSocket) => {
       if (disposed) return;
-      const current = getConnection(createSocket, userId);
+      const current = getConnection(createSocket, userId, dispatch);
       const { socket, boards } = current;
       boards.set(boardId, (boards.get(boardId) ?? 0) + 1);
       function join(attempt = 0, cycle = generation) {

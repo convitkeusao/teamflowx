@@ -1,4 +1,4 @@
-import { RequireProjectWrite } from '../../common/guards/project-roles.guard.js';
+import { boardWriteAccess, RequireProjectWrite, type BoardWriteRequest } from '../../common/guards/project-roles.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import {
   Body,
@@ -11,6 +11,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/strategies/jwt.strategy.js';
 import { ListBoardTasksDto } from './dto/list-board-tasks.dto.js';
@@ -37,8 +38,9 @@ export class BoardTasksController {
     @Param('boardId', ParseUUIDPipe) boardId: string,
     @CurrentUser() currentUser: AuthenticatedUser,
     @Body() dto: CreateTaskDto,
+    @Req() request: BoardWriteRequest,
   ) {
-    return this.tasksService.create(currentUser.id, boardId, dto);
+    return this.tasksService.create(currentUser.id, boardId, dto, request[boardWriteAccess]);
   }
   @Get()
   findAll(
