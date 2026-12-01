@@ -17,6 +17,19 @@ React + TypeScript frontend for the TeamflowX API.
 
 To use another API origin, create `.env.local` from `.env.example` and set `VITE_API_URL`. Authentication uses the backend's HTTP-only cookies; the frontend does not store access or refresh tokens in browser storage.
 
+Socket.IO uses WebSocket only. For Railway with the frontend on Vercel, build
+with `VITE_API_URL=https://api.example.com`, where the API custom domain and
+frontend domain (for example, `app.example.com`) share the same site. REST
+and OAuth then establish the host-only API cookies on the hostname that also
+accepts `wss://api.example.com/socket.io/`. Include the HTTPS frontend origin
+in Railway's `FRONTEND_URL` and configure the OAuth callback URLs for the API
+hostname. Sign in again when switching from the Vercel proxy to the API host.
+
+The relative `/api` build is for an ingress that forwards WebSocket upgrades
+from `/api/socket.io/` to `/socket.io/` and preserves cookies and Origin.
+Verify HTTP 101 in staging. Set `VITE_REALTIME_TIMING=true` to log board join
+round-trip time and success in the browser console.
+
 ## Included features
 
 - Registration, login, two-factor login, email verification, password reset, and group-invitation acceptance.
