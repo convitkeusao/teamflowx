@@ -32,6 +32,7 @@ type SocketFactory = (
     autoConnect: boolean;
     withCredentials: boolean;
     path?: string;
+    addTrailingSlash?: boolean;
     transports: ["websocket"];
     reconnectionDelay: number;
     reconnectionDelayMax: number;
@@ -109,6 +110,7 @@ function getConnection(createSocket: SocketFactory, userId: string, dispatch: Ap
     autoConnect: false,
     withCredentials: true,
     path: `${pathPrefix}/socket.io`,
+    addTrailingSlash: !(apiUrl.origin === window.location.origin && pathPrefix === "/api"),
     transports: ["websocket"],
     reconnectionDelay: 1_000,
     reconnectionDelayMax: 15_000,
