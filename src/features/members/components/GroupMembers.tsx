@@ -10,7 +10,7 @@ import { groupsApi } from "@/features/projects";
 import { roleName } from "@/features/projects";
 import { MemberAvatar, TagChip } from "@/features/projects";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { Input } from "@/components/ui/input";
 import GroupInvitations from "./GroupInvitations";
 import type { GroupsState } from "@/features/projects";

@@ -33,10 +33,13 @@ export default function HeroSection({
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative isolate flex min-h-[calc(100svh-4rem-1px)] flex-col justify-center overflow-hidden px-5 py-10 sm:px-8 lg:px-10"
+      className="landing-hero-section relative isolate flex flex-col justify-center overflow-hidden px-5 py-10 sm:px-8 lg:px-10"
     >
       <ActivityGridBackground className="activity-grid-background--canvas" trackPointerOnParent />
       <div className="relative z-10 mx-auto w-full max-w-5xl text-center">
+        <p className="landing-eyebrow mx-auto mb-6 w-fit rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide">
+          Workspace cho cả đội
+        </p>
         <h1
           id="hero-heading"
           className="landing-enter mx-auto text-[clamp(2.5rem,8vw,4.5rem)] leading-[1.05] font-normal tracking-[-0.03em]"

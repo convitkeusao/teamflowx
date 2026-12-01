@@ -1,6 +1,6 @@
 import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { useNotification } from "@/app/providers/useNotification";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { LoadingRows, Skeleton } from "@/components/ui/loading-skeleton";
