@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "VITE_API_URL=/api npm run build",
+  "buildCommand": "VITE_API_URL=${VITE_API_URL:-/api} npm run build",
   "headers": [
     {
       "source": "/assets/:file([A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.[A-Za-z0-9]+)",
