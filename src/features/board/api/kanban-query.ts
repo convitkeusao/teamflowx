@@ -2,12 +2,16 @@ import { baseApi } from "@/lib/base-api";
 import type { AppDispatch, RootState } from "@/app/store";
 import { tasksAdapter } from "../store/cards.slice";
 import type { BoardLabel, Column, Task } from "../types/index";
-import type { TaskMove, TaskPage } from "../types/kanban-api.types";
+import type { TaskMove, TaskPage, TaskUpdate } from "../types/kanban-api.types";
 import { normalizeBoard, type BoardEntities } from "../store/board-entities";
 import { boardPath } from "./kanban-api";
 import { workspaceEndpoints } from "./workspace-endpoints.query";
 import { taskDiscussionEndpoints } from "./task-discussion.query";
 import { taskDetailsEndpoints } from "./task-details.query";
+
+type TaskEdit = { taskId: string; boardId: string; changes: TaskUpdate; requireTaskReview?: boolean };
+type PendingEdit = { count: number; overlapping: boolean; latest?: Task };
+const pendingEdits = new Map<string, PendingEdit>();
 
 export const kanbanQuery = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -137,6 +141,103 @@ export const kanbanQuery = baseApi.injectEndpoints({
     }),
   }),
 });
+
+export function applyTaskEdit(boardId: string, task: Task) {
+  return (dispatch: AppDispatch, getState: () => RootState) => {
+    const query = kanbanQuery.endpoints.getKanbanTasks.select(boardId)(getState());
+    const cached = query.data?.tasks.entities[task.id];
+    if (cached && cached.updatedAt > task.updatedAt) return true;
+    const pending = pendingEdits.get(task.id);
+    if (pending) {
+      if (!pending.latest || task.updatedAt >= pending.latest.updatedAt) pending.latest = task;
+      return true;
+    }
+    const { column: _column, ...fields } = task;
+    if (query.isLoading || (cached && (
+      cached.columnId !== task.columnId || cached.position !== task.position ||
+      Boolean(cached.archivedAt) !== Boolean(task.archivedAt)
+    ))) return false;
+    dispatch(kanbanQuery.util.updateQueryData("getTaskDetails", task.id, (draft) => {
+      if (draft.updatedAt <= task.updatedAt) Object.assign(draft, fields, { column: task.column });
+    }));
+    if (cached) dispatch(kanbanQuery.util.updateQueryData("getKanbanTasks", boardId, (board) => {
+      Object.assign(board.tasks.entities[task.id], fields);
+    }));
+    return cached !== undefined || query.data === undefined;
+  };
+}
+
+export function optimisticallyUpdateTask(
+  { taskId, boardId, changes, requireTaskReview }: TaskEdit,
+  result: Promise<{ data: Task }>,
+) {
+  return async (dispatch: AppDispatch, getState: () => RootState) => {
+    const existing = pendingEdits.get(taskId);
+    const edit: PendingEdit = existing ?? { count: 0, overlapping: false };
+    edit.count++;
+    if (existing) edit.overlapping = true;
+    pendingEdits.set(taskId, edit);
+    const undo: (() => boolean)[] = [];
+    if (!existing) {
+      // The response remains authoritative for review and assignee details.
+      const { reviewAction: _review, isCompleted, assigneeId: _assignee, ...fields } = changes;
+      const patch = {
+        ...fields,
+        ...(isCompleted === false && { isCompleted }),
+        ...(isCompleted === true && requireTaskReview !== undefined && {
+          isCompleted: !requireTaskReview,
+          reviewPending: requireTaskReview,
+        }),
+      };
+      const board = kanbanQuery.endpoints.getKanbanTasks.select(boardId)(getState());
+      const readBoardTask = () => kanbanQuery.endpoints.getKanbanTasks.select(boardId)(getState()).data?.tasks.entities[taskId];
+      if (board.status === "fulfilled" && readBoardTask()) {
+        const change = dispatch(kanbanQuery.util.updateQueryData("getKanbanTasks", boardId, (draft) => {
+          const task = draft.tasks.entities[taskId];
+          if (task) Object.assign(task, patch);
+        }));
+        const patched = readBoardTask();
+        undo.push(() => {
+          if (readBoardTask() !== patched) return false;
+          change.undo();
+          return true;
+        });
+      }
+      const readDetails = () => kanbanQuery.endpoints.getTaskDetails.select(taskId)(getState()).data;
+      if (readDetails()) {
+        const change = dispatch(kanbanQuery.util.updateQueryData("getTaskDetails", taskId, (draft) => {
+          Object.assign(draft, patch);
+        }));
+        const patched = readDetails();
+        undo.push(() => {
+          if (readDetails() !== patched) return false;
+          change.undo();
+          return true;
+        });
+      }
+    }
+    try {
+      const { data } = await result;
+      if (!edit.latest || data.updatedAt >= edit.latest.updatedAt) edit.latest = data;
+      dispatch(kanbanQuery.util.invalidateTags(["MyTasks", "ProjectActivity"]));
+    } catch {
+      if (!edit.overlapping && !edit.latest) {
+        for (const rollback of undo) {
+          if (!rollback()) edit.overlapping = true;
+        }
+      }
+    } finally {
+      if (--edit.count === 0) {
+        pendingEdits.delete(taskId);
+        const patched = edit.latest && dispatch(applyTaskEdit(boardId, edit.latest));
+        if (edit.overlapping || (edit.latest && !patched)) dispatch(kanbanQuery.util.invalidateTags([
+          { type: "KanbanTasks", id: boardId },
+          { type: "TaskDetails", id: taskId },
+        ]));
+      }
+    }
+  };
+}
 
 export function cacheCreatedTask(boardId: string, task: Task) {
   return async (dispatch: AppDispatch, getState: () => RootState) => {
