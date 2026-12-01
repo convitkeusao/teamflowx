@@ -3,8 +3,7 @@ import { useAppDispatch } from "@/app/hooks";
 import type { AppDispatch } from "@/app/store";
 import { API_ORIGIN, sessionEvents } from "@/lib/http";
 import { baseApi } from "@/lib/base-api";
-import { useGetAccountQuery } from "@/features/profile";
-import { accountQuery } from "@/features/profile/api/account-query";
+import { accountQuery, useGetAccountQuery } from "@/features/profile";
 import { applyTaskEdit, cacheCreatedTask, kanbanQuery } from "../api/kanban-query";
 import type { Task } from "../types/index";
 import { taskDraftActions } from "../store/task-drafts.slice";
@@ -32,6 +31,7 @@ type SocketFactory = (
     autoConnect: boolean;
     withCredentials: boolean;
     path?: string;
+    addTrailingSlash?: boolean;
     transports: ["websocket"];
     reconnectionDelay: number;
     reconnectionDelayMax: number;
@@ -109,6 +109,7 @@ function getConnection(createSocket: SocketFactory, userId: string, dispatch: Ap
     autoConnect: false,
     withCredentials: true,
     path: `${pathPrefix}/socket.io`,
+    addTrailingSlash: !(apiUrl.origin === window.location.origin && pathPrefix === "/api"),
     transports: ["websocket"],
     reconnectionDelay: 1_000,
     reconnectionDelayMax: 15_000,
