@@ -3,6 +3,8 @@ import type { Task } from "../types/index";
 import type { GitHubPullRequest, TaskPage, TaskUpdate } from "../types/kanban-api.types";
 import { boardPath, taskPath } from "./kanban-api";
 
+import { optimisticallyUpdateTask } from "./kanban-query";
+
 export const taskDetailsEndpoints = (build: ApiEndpointBuilder) => ({
   getTaskGitHubPullRequest: build.query<GitHubPullRequest | null, { taskId: string; url: string }>({
     query: ({ taskId }) => `${taskPath(taskId)}/github`,
@@ -31,14 +33,17 @@ export const taskDetailsEndpoints = (build: ApiEndpointBuilder) => ({
       ? [{ type: "TaskDetails", id: taskId }, { type: "KanbanTasks", id: boardId }, "ProjectActivity"]
       : [],
   }),
-  updateTaskDetails: build.mutation<Task, { taskId: string; boardId: string; changes: TaskUpdate }>({
+  updateTaskDetails: build.mutation<Task, {
+    taskId: string; boardId: string; changes: TaskUpdate; requireTaskReview?: boolean;
+  }>({
     query: ({ taskId, changes }) => ({
       url: taskPath(taskId),
       method: "PATCH",
       body: changes,
     }),
-    invalidatesTags: (_data, error, { taskId, boardId }) =>
-      error ? [] : [{ type: "TaskDetails", id: taskId }, { type: "KanbanTasks", id: boardId }, "MyTasks", "ProjectActivity"],
+    async onQueryStarted(args, { dispatch, queryFulfilled }) {
+      await dispatch(optimisticallyUpdateTask(args, queryFulfilled));
+    },
   }),
   setTaskDetailLabels: build.mutation<Task, { taskId: string; boardId: string; labelIds: string[] }>({
     query: ({ taskId, labelIds }) => ({

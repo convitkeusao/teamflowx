@@ -2,6 +2,8 @@ import type { HttpErrorResponse } from "@/types/api-contracts"
 
 export const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
 
+export const sessionEvents = new EventTarget()
+
 export type OAuthProvider = 'github' | 'google';
 
 export function getOAuthUrl(provider: OAuthProvider): string {
@@ -95,5 +97,6 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
     const message = Array.isArray(raw) ? raw.join(' ') : typeof raw === 'string' ? raw : data?.error
     throw new ApiError(message || `Yêu cầu thất bại (${response.status}).`, response.status)
   }
+  if (path === '/auth/logout') sessionEvents.dispatchEvent(new Event('logout'))
   return payload as T
 }

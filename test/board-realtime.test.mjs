@@ -18,6 +18,7 @@ test("comments refresh only their queries, moves patch the board, and board swit
   let sockets = 0;
   let store;
   let cleanup;
+  let failEdit;
   const socket = {
     connected: false,
     connect() {
@@ -33,6 +34,7 @@ test("comments refresh only their queries, moves patch the board, and board swit
       listeners.get(event).add(listener);
     },
     off(event, listener) { listeners.get(event)?.delete(listener); },
+    removeAllListeners() { listeners.clear(); },
     onAny(listener) { boardListeners.add(listener); },
     offAny(listener) { boardListeners.delete(listener); },
     timeout() { return this; },
@@ -41,7 +43,11 @@ test("comments refresh only their queries, moves patch the board, and board swit
       callback?.(null, { success: true, boardId });
     },
   };
-  dom.window.io = () => { sockets++; return socket; };
+  dom.window.io = (_origin, options) => {
+    assert.deepEqual(options.transports, ["websocket"]);
+    sockets++;
+    return socket;
+  };
 
   const replacements = {
     window: dom.window,
@@ -50,9 +56,12 @@ test("comments refresh only their queries, moves patch the board, and board swit
     HTMLElement: dom.window.HTMLElement,
     Node: dom.window.Node,
     MutationObserver: dom.window.MutationObserver,
-    fetch: async (url) => {
+    fetch: async (url, options) => {
       const { pathname } = new URL(url, dom.window.location.href);
       requests.push(pathname);
+      if (pathname === "/tasks/a" && options?.method === "PATCH") {
+        return new Promise((resolve) => { failEdit = () => resolve(Response.json({}, { status: 400 })); });
+      }
       if (pathname === "/users/me") return Response.json({ user: { id: "member-a" } });
       if (pathname === "/boards/board-a/tasks") return Response.json(makeBoard());
       if (pathname === "/boards/board-a/labels") return Response.json([]);
@@ -82,6 +91,7 @@ test("comments refresh only their queries, moves patch the board, and board swit
   store = appStore;
   const { kanbanQuery } = await load("features/board/api/kanban-query.ts");
   const { useBoardRealtime } = await load("features/board/hooks/use-board-realtime.ts");
+  const { api } = await load("lib/http.ts");
   function Board({ boardId }) {
     useBoardRealtime(boardId, "project-a");
     return null;
@@ -99,9 +109,13 @@ test("comments refresh only their queries, moves patch the board, and board swit
   await Promise.all(subscriptions.map((subscription) => subscription.unwrap()));
   const view = render(renderBoard("board-a"));
   await waitFor(() => assert.deepEqual(actions, [["board:join", "board-a"]]));
+  const duplicate = render(renderBoard("board-a"));
   // Allow the initial snapshot refresh for a board already in the cache.
   await waitFor(() => assert.equal(requests.filter((path) => path === "/boards/board-a/tasks").length, 2));
   await waitFor(() => assert.equal(getKanbanTasks.select("board-a")(store.getState()).status, "fulfilled"));
+  assert.deepEqual(actions, [["board:join", "board-a"]]);
+  assert.equal(boardListeners.size, 1);
+  duplicate.unmount();
   requests.length = 0;
 
   function receive(event, payload) {
@@ -125,6 +139,23 @@ test("comments refresh only their queries, moves patch the board, and board swit
   await waitFor(() => assert.deepEqual(requests, ["/projects/project-a/activities"]));
 
   requests.length = 0;
+  const editedTask = { ...makeBoard().items[0].tasks[0], title: "Remote edit", updatedAt: "2099-01-01T00:00:00.000Z" };
+  const cachedTitle = () => getKanbanTasks.select("board-a")(store.getState()).data.tasks.entities.a.title;
+  receive("board:task:updated", { taskId: "a", task: editedTask });
+  assert.equal(cachedTitle(), "Remote edit");
+  await waitFor(() => assert.deepEqual([...requests].sort(), ["/projects/project-a/activities", "/tasks/mine"]));
+  requests.length = 0;
+  const edit = store.dispatch(kanbanQuery.endpoints.updateTaskDetails.initiate({
+    taskId: "a", boardId: "board-a", changes: { title: "Optimistic edit" },
+  }));
+  assert.equal(cachedTitle(), "Optimistic edit");
+  await waitFor(() => assert.ok(failEdit));
+  failEdit();
+  await edit;
+  await waitFor(() => assert.equal(cachedTitle(), "Remote edit"));
+  assert.deepEqual(requests, ["/tasks/a"]);
+
+  requests.length = 0;
   act(() => {
     socket.disconnect();
     socket.connect();
@@ -140,4 +171,7 @@ test("comments refresh only their queries, moves patch the board, and board swit
     ["board:leave", "board-a"], ["board:join", "board-b"],
   ]));
   assert.equal(sockets, 1);
+  await api("/auth/logout", { method: "POST" });
+  assert.equal(socket.connected, false);
+  assert.equal(boardListeners.size, 0);
 });
