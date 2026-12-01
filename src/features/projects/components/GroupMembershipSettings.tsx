@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { groupsApi } from "../api/groups-api";
 import type { GroupsState } from "../hooks/useGroups";
 import type { Group } from "../types/index";

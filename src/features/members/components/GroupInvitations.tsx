@@ -4,7 +4,7 @@ import { projectPanel } from "@/features/projects";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/features/projects";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { groupsApi } from "@/features/projects";
 import type { GroupsState } from "@/features/projects";
 import type { Group } from "@/features/projects";

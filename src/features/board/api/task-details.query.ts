@@ -1,6 +1,7 @@
 import type { ApiEndpointBuilder } from "@/lib/base-api";
+import type { Page } from "@/types/api-contracts";
 import type { Task } from "../types/index";
-import type { GitHubPullRequest, TaskPage, TaskUpdate } from "../types/kanban-api.types";
+import type { GitHubPullRequest, TaskUpdate } from "../types/kanban-api.types";
 import { boardPath, taskPath } from "./kanban-api";
 
 import { optimisticallyUpdateTask } from "./kanban-query";
@@ -13,7 +14,7 @@ export const taskDetailsEndpoints = (build: ApiEndpointBuilder) => ({
     query: taskPath,
     providesTags: (_data, _error, id) => [{ type: "TaskDetails", id }],
   }),
-  getArchivedTasks: build.query<{ items: Task[]; meta: TaskPage["meta"] }, { boardId: string; page: number; search: string }>({
+  getArchivedTasks: build.query<Page<Task>, { boardId: string; page: number; search: string }>({
     query: ({ boardId, page, search }) => `${boardPath(boardId)}/tasks/archived?${new URLSearchParams({ page: String(page), search })}`,
     providesTags: (_data, _error, { boardId }) => [{ type: "KanbanTasks", id: boardId }],
   }),

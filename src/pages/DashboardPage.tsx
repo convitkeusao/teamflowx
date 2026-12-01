@@ -1,7 +1,7 @@
 import { ConfirmationProvider } from "@/components/ui/confirmation-dialog";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { BoardLoading, LoadingRows, Skeleton } from "@/components/ui/loading-skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useLocation, useMatch } from "react-router-dom";
@@ -34,13 +34,13 @@ const projectTabTitle = {
 };
 
 export default function DashboardPage() {
-  const groupState = useGroups();
   const { pathname } = useLocation();
   const isProjectRoute = useMatch(projectRoute) !== null;
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia("(min-width: 64rem)").matches);
   const [projectSearch, setProjectSearch] = useState("");
   const [myTasksPath, setMyTasksPath] = useState<string | null>(null);
   const myTasksOpen = myTasksPath === pathname;
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLElement>(null);
   const {
     accountOpen,
@@ -52,6 +52,7 @@ export default function DashboardPage() {
     retryAccount,
     signOut,
   } = useDashboard();
+  const groupState = useGroups(!accountOpen);
   useEffect(() => {
     // Start the route's download while its account and project requests are in flight.
     if (accountOpen) void loadAccountPage().catch(() => {});
@@ -96,11 +97,35 @@ export default function DashboardPage() {
   }
 
   return (
-    <main ref={setDashboardRoot} className="dashboard-page flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <main
+      ref={setDashboardRoot}
+      className="dashboard-page flex h-dvh flex-col overflow-hidden bg-background text-foreground"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menuOpen && !window.matchMedia("(min-width: 64rem)").matches) {
+          setMenuOpen(false);
+          menuToggleRef.current?.focus();
+        }
+      }}
+    >
       <ConfirmationProvider container={dashboardRoot}>
         <header className="shrink-0 border-b border-border bg-card">
           <div className={`flex ${showProjectOverview ? "min-h-14 flex-wrap sm:grid sm:h-14 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,28rem)_minmax(max-content,1fr)]" : "h-14"} items-center justify-between gap-3 px-4 py-1.5 sm:px-5 [@media(max-height:480px)]:min-h-12`}>
             <div className="flex shrink-0 items-center justify-self-start gap-1.5">
+              {showProjectMenu && (
+                <Button
+                  ref={menuToggleRef}
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="size-10 lg:hidden"
+                  aria-controls="dashboard-menu"
+                  aria-expanded={menuOpen}
+                  aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
+                  onClick={() => setMenuOpen((open) => !open)}
+                >
+                  {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                </Button>
+              )}
               <Brand to="/dashboard" onClick={closeMenuOnMobile} />
             </div>
             {showProjectOverview && (
@@ -137,14 +162,14 @@ export default function DashboardPage() {
             {[0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-8 w-full" />)}
           </div>}
           {showProjectMenu && menuOpen && (
-            <div aria-hidden="true" className="absolute inset-0 z-10 bg-black/25 lg:hidden" onClick={closeMenuOnMobile} />
+            <div aria-hidden="true" className="absolute inset-0 z-10 touch-none bg-black/25 lg:hidden" onClick={closeMenuOnMobile} />
           )}
           {showProjectMenu && (
             <Tooltip.Provider delayDuration={250}>
               <div
                 className={`flex min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground [@media(max-height:480px)]:py-1 ${menuOpen
                   ? "absolute inset-y-0 left-0 z-20 w-56 max-w-[85vw] p-3 shadow-sm lg:static lg:z-auto lg:max-w-none lg:shadow-none"
-                  : "w-14 p-2"
+                  : "hidden w-14 p-2 lg:flex"
                   }`}
               >
                 <div id="dashboard-menu" className="min-h-0 flex-1 overflow-y-auto">
@@ -184,10 +209,10 @@ export default function DashboardPage() {
             tabIndex={0}
             aria-label="Nội dung Dashboard"
             className={`min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable] ${showProjectOverview
-              ? "bg-background px-4 py-4 sm:px-6 sm:py-6"
+              ? "bg-muted/40 px-4 py-5 sm:px-6 sm:py-7"
               : showBoardCanvas
                 ? "flex flex-col bg-muted"
-                : "bg-background px-4 py-4 sm:px-6 sm:py-6"
+                : "bg-muted/30 px-4 py-5 sm:px-6 sm:py-7"
               }`}
           >
             <Suspense fallback={showBoardCanvas ? <BoardLoading /> : <LoadingRows label="Đang tải nội dung…" />}>

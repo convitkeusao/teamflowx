@@ -43,7 +43,7 @@ export default memo(function SortableTask({
         role: "group",
         "aria-label": `Di chuyển ${task.title}`,
       })}
-      className={`min-w-0 touch-pan-y rounded-sm select-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring motion-reduce:transition-none! ${disabled ? "" : "cursor-grab active:cursor-grabbing active:ring-1 active:ring-ring/40"} ${isDragging ? "opacity-30" : isOver ? "ring-2 ring-primary/65" : ""}`}
+      className={`min-w-0 touch-pan-y rounded-md select-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring motion-reduce:transition-none! ${disabled ? "" : "cursor-grab active:cursor-grabbing active:ring-1 active:ring-ring/40"} ${isDragging ? "opacity-30" : isOver ? "ring-2 ring-primary/65" : ""}`}
     >
       <KanbanTaskCard task={task} now={now} onOpen={onOpenTask} />
     </div>

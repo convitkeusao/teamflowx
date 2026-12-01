@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { BoardLoading } from "@/components/ui/loading-skeleton";
 import { useKanban } from "../hooks/useKanban";
 import { detectCollisions, dragAccessibility, taskDropAnimation, useBoardDrag } from "../hooks/useBoardDrag";
-import { useKanbanView } from "../store/kanban-view";
+import { useKanbanView } from "../store/kanban-view-context";
 import { useGetGroupMembersQuery } from "@/features/projects";
 import { useSetBoardColumnsLockedMutation } from "../api/boards-query";
 import { queryErrorMessage } from "@/lib/base-api";

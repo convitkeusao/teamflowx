@@ -44,7 +44,7 @@ export function ProjectCardsLoading() {
   return (
     <LoadingSkeleton label="Đang tải dự án…" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 3 }, (_, index) => (
-        <div key={index} className="flex min-h-36 flex-col justify-between gap-3 rounded-md border border-border bg-card p-4">
+        <div key={index} className="flex min-h-36 flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4">
           <div className="grid gap-2">
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-3 w-4/5" />
@@ -64,7 +64,7 @@ export function BoardLoading({ list = false }: { list?: boolean }) {
           <Skeleton className="h-8 w-full max-w-72" />
           <Skeleton className="h-8 w-20 shrink-0" />
         </div>
-        <Skeleton className="h-8 w-56 max-w-full" />
+        <Skeleton className="h-8 w-56 max-w-full rounded-lg" />
       </div>
       {list ? (
         <div className="m-3 space-y-3 rounded-md border border-border bg-card p-4">
@@ -73,7 +73,7 @@ export function BoardLoading({ list = false }: { list?: boolean }) {
       ) : (
         <div className="flex gap-3 overflow-hidden px-3 py-4 sm:px-4">
           {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="grid w-[min(18rem,86vw)] shrink-0 gap-3 border border-border bg-card p-3">
+            <div key={index} className="grid w-[min(18rem,86vw)] shrink-0 gap-3 rounded-xl border border-border bg-card p-3">
               <Skeleton className="h-4 w-28" />
               {Array.from({ length: index === 1 ? 2 : 3 }, (_, row) => (
                 <div key={row} className="grid min-h-16 content-center gap-2 rounded-md border border-border bg-muted/30 px-3">

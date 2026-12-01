@@ -34,11 +34,6 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--landing-foreground) 8%, transparent);
 }
 
-.auth-page .auth-panel,
-.auth-page .auth-panel :where(*) {
-  border-radius: 0;
-}
-
 .auth-page .auth-panel > header {
   margin-bottom: 22px;
   text-align: center;
