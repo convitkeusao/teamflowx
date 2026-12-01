@@ -1,5 +1,6 @@
 import { boardWriteAccess, RequireProjectWrite, type BoardWriteRequest } from '../../common/guards/project-roles.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { measurePerformance } from '../../common/http/request-performance.js';
 import {
   Body,
   Controller,
@@ -40,7 +41,9 @@ export class BoardTasksController {
     @Body() dto: CreateTaskDto,
     @Req() request: BoardWriteRequest,
   ) {
-    return this.tasksService.create(currentUser.id, boardId, dto, request[boardWriteAccess]);
+    return measurePerformance('service', () =>
+      this.tasksService.create(currentUser.id, boardId, dto, request[boardWriteAccess], currentUser),
+    );
   }
   @Get()
   findAll(
@@ -172,7 +175,7 @@ export class TasksController {
     @CurrentUser() currentUser: AuthenticatedUser,
     @Body() dto: UpdateTaskDto,
   ) {
-    return this.tasksService.update(currentUser.id, taskId, dto);
+    return measurePerformance('service', () => this.tasksService.update(currentUser.id, taskId, dto, currentUser));
   }
   @RequireProjectWrite()
   @Patch(':taskId/archive')

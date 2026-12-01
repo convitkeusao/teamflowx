@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import type { RequestHandler, Response } from 'express';
 
 const requests = new AsyncLocalStorage<{
@@ -43,6 +44,25 @@ export function shouldSamplePerformance(sampleRate: number): boolean {
   return Number.isFinite(sampleRate) && sampleRate > 0 && Math.random() < sampleRate;
 }
 
+export function monitorProcessPerformance(sampleRate: number): () => void {
+  if (!Number.isFinite(sampleRate) || sampleRate <= 0) return () => {};
+  const delay = monitorEventLoopDelay({ resolution: 20 });
+  delay.enable();
+  const interval = setInterval(() => {
+    if (delay.count) console.info(JSON.stringify({
+      event: 'event_loop_performance',
+      p95Ms: delay.percentile(95) / 1e6,
+      p99Ms: delay.percentile(99) / 1e6,
+      maxMs: delay.max / 1e6,
+    }));
+    delay.reset();
+  }, 30_000).unref();
+  return () => {
+    clearInterval(interval);
+    delay.disable();
+  };
+}
+
 export function requestPerformance(sampleRate: number): RequestHandler {
   return (request, response, next) => {
     if (!shouldSamplePerformance(sampleRate)) return next();
@@ -61,6 +81,7 @@ export function requestPerformance(sampleRate: number): RequestHandler {
         outcome,
         contentLength: response.getHeader('Content-Length') ?? null,
         ms: performance.now() - trace.startedAt,
+        databaseQueries: trace.spans.get('db_sql')?.count ?? 0,
         spans: Object.fromEntries(trace.spans),
       }));
     };

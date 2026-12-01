@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import { rewriteApiProxyPath } from './config/api-proxy.js';
-import { requestPerformance } from './common/http/request-performance.js';
+import { monitorProcessPerformance, requestPerformance } from './common/http/request-performance.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -45,6 +45,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   await app.listen(Number(config.get<string>('PORT', '3000')));
+  app.getHttpServer().once('close', monitorProcessPerformance(sampleRate));
 }
 
 await bootstrap();

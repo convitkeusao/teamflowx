@@ -37,6 +37,7 @@ import { ListBoardTasksDto } from './dto/list-board-tasks.dto.js';
 import { ListMyTasksDto } from './dto/list-my-tasks.dto.js';
 import { ListArchivedTasksDto } from './dto/list-archived-tasks.dto.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
+import type { RealtimeActor } from '../realtime/realtime.types.js';
 import { REALTIME_EVENTS } from '../realtime/realtime.constants.js';
 import { parseGitHubPullRequest, readGitHubPullRequest } from './github-pull-request.js';
 
@@ -58,6 +59,7 @@ export class TasksService {
     boardId: string,
     dto: CreateTaskDto,
     access?: BoardWriteAccess,
+    actor?: RealtimeActor,
   ) {
     const groupId = access?.boardId === boardId && access.userId === userId
       ? access.groupId
@@ -128,7 +130,7 @@ export class TasksService {
       boardId,
       REALTIME_EVENTS.TASK_CREATED,
       { taskId: taskResponse.id, task: taskResponse },
-      userId,
+      actor ?? userId,
     );
     return taskResponse;
   }
@@ -384,15 +386,14 @@ export class TasksService {
     return this.comments.removeComment(userId, commentId);
   }
 
-  async update(userId: string, taskId: string, dto: UpdateTaskDto) {
+  async update(userId: string, taskId: string, dto: UpdateTaskDto, actor?: RealtimeActor) {
     if (Object.keys(dto).length === 0) {
       throw new BadRequestException('Cần cung cấp thông tin cần cập nhật.');
     }
 
     const task = await getTaskContext(this.prisma, taskId, true);
-    const board = await this.boardsService.findOne(userId, task.column.boardId, 'write');
+    const board = await this.boardsService.findOne(userId, task.column.boardId, dto.reviewAction ? 'manage' : 'write');
     if (dto.reviewAction) {
-      await this.boardsService.findOne(userId, task.column.boardId, 'manage');
       if (dto.isCompleted !== undefined) {
         throw new BadRequestException('Hãy gửi quyết định duyệt riêng.');
       }
@@ -400,7 +401,7 @@ export class TasksService {
         throw new ConflictException('Công việc này không còn chờ duyệt.');
       }
     }
-    if (dto.assigneeId) {
+    if (dto.assigneeId && dto.assigneeId.toLowerCase() !== userId.toLowerCase()) {
       await this.requireGroupMember(board.groupId, dto.assigneeId);
     }
 
@@ -466,14 +467,6 @@ export class TasksService {
     }
 
     const assigneeChanged = changes.assigneeId !== undefined;
-    const newAssignee =
-      assigneeChanged && dto.assigneeId
-        ? await this.prisma.user.findUnique({
-            where: { id: dto.assigneeId },
-            select: { id: true, fullName: true },
-          })
-        : null;
-
     const updatedTask = await withActivityTransaction(this.prisma, async (tx, record) => {
       const wasPending = task.reviewPending ?? false;
       let pending = wasPending;
@@ -529,19 +522,6 @@ export class TasksService {
               : {}),
           },
         });
-
-        if (assigneeChanged) {
-          record({
-            boardId: task.column.boardId,
-            taskId,
-            action: ActivityAction.TASK_ASSIGNED,
-            metadata: {
-              taskTitle: dto.title ?? task.title,
-              oldAssignee: task.assignee,
-              newAssignee,
-            },
-          });
-        }
       }
 
       const updatedTask = await tx.task.findUnique({
@@ -551,6 +531,19 @@ export class TasksService {
       if (!updatedTask) {
         throw new NotFoundException('Không tìm thấy task.');
       }
+      if (assigneeChanged) {
+        const assignee = updatedTask.assignee;
+        record({
+          boardId: task.column.boardId,
+          taskId,
+          action: ActivityAction.TASK_ASSIGNED,
+          metadata: {
+            taskTitle: updatedTask.title,
+            oldAssignee: task.assignee,
+            newAssignee: assignee ? { id: assignee.id, fullName: assignee.fullName } : null,
+          },
+        });
+      }
       return toTaskResponse(updatedTask);
     });
     if (Object.keys(changes).length > 0) {
@@ -559,15 +552,9 @@ export class TasksService {
         REALTIME_EVENTS.TASK_UPDATED,
         {
           taskId,
-          changes: Object.fromEntries(
-            Object.entries(changes).map(([key, value]) => [
-              key,
-              { old: value.oldValue, new: value.newValue },
-            ]),
-          ),
           task: updatedTask,
         },
-        userId,
+        actor ?? userId,
       );
     }
     return updatedTask;

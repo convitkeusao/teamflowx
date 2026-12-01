@@ -54,7 +54,7 @@ export function TaskDetailsForm({ task, groupId, boardId, canReview, requireTask
 
   async function persist(patch: TaskUpdate) {
     if (update.isLoading || !Object.keys(patch).length) return;
-    const result = await updateTask({ taskId: task.id, boardId, changes: patch });
+    const result = await updateTask({ taskId: task.id, boardId, changes: patch, requireTaskReview });
     if (result.data) {
       const fields = taskFields(result.data);
       setOriginal(fields);

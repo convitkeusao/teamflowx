@@ -12,6 +12,7 @@ type BoardEvent = {
   event: string;
   payload: unknown;
   actorId?: string;
+  actor?: RealtimeActor;
   timestamp?: string;
   done: () => void;
 };
@@ -77,12 +78,17 @@ export class RealtimeService {
     boardId: string,
     event: string,
     payload: Record<string, unknown>,
-    actorId: string,
+    actor: string | RealtimeActor,
   ): Promise<void> {
     return this.enqueue(boardId, {
       event,
       payload: { boardId, ...payload },
-      actorId,
+      actorId: typeof actor === 'string' ? actor : actor.id,
+      actor: typeof actor === 'string' ? undefined : {
+        id: actor.id,
+        fullName: actor.fullName,
+        avatarUrl: actor.avatarUrl,
+      },
       timestamp: new Date().toISOString(),
     });
   }
@@ -123,7 +129,7 @@ export class RealtimeService {
       if (!sockets.length) return;
 
       const recipients = sockets.map((socket) => socket.data as RealtimeSocketData);
-      const actorIds = [...new Set(events.flatMap(({ actorId }) => actorId ? [actorId] : []))];
+      const actorIds = [...new Set(events.flatMap(({ actorId, actor }) => actorId && !actor ? [actorId] : []))];
       const databaseStartedAt = performance.now();
       const [active, memberships, actors] = await Promise.all([
         this.activeSessionIds([...new Set(recipients.map(({ sessionId }) => sessionId))]),
@@ -141,11 +147,11 @@ export class RealtimeService {
       ]).finally(() => { databaseMs = performance.now() - databaseStartedAt; });
       const members = new Set(memberships.map(({ userId }) => userId));
       const actorById = new Map<string, RealtimeActor>(actors.map((actor) => [actor.id, actor]));
-      const messages = events.map(({ event, payload, actorId, timestamp }) => ({
+      const messages = events.map(({ event, payload, actorId, actor, timestamp }) => ({
         event,
         payload: actorId ? {
           ...(payload as Record<string, unknown>),
-          actor: actorById.get(actorId) ?? null,
+          actor: actor ?? actorById.get(actorId) ?? null,
           timestamp,
         } : payload,
       }));

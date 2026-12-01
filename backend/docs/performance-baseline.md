@@ -17,12 +17,20 @@ sustained traffic.
   Railway, verify the effective DB hostname and region for API and worker,
   without exporting credentials. Check connection counts and lock waits in
   PostgreSQL before tuning the pool or changing indexes.
-- Deploy a staging frontend build with `VITE_REALTIME_WS_UPGRADE=true`.
-  Compare transport, join acknowledgement, reconnects, and event-to-render
-  time with the polling build. The `realtime_flush_performance` log reports
+- Build against a same-site Railway API origin or a verified WebSocket ingress.
+  Confirm HTTP 101, capture join acknowledgement, reconnects and event-to-render
+  time, and compare with the prior deployment. The `realtime_flush_performance` log reports
   queue age, room lookup, database phase duration and batch size.
 
+Run a single API replica while room routing uses the in-process Socket.IO
+adapter. With more than one replica, an HTTP write and a board's sockets may
+land on different instances. Revalidate cross-replica delivery before
+increasing the replica count.
+
 Record sample size, concurrency, p50/p95/p99, error rates, board size and
-running commit for each comparison. The span counts record instrumented
-application operations. To distinguish individual Prisma-generated SQL
-statements, use a short staging-only query trace or PostgreSQL statistics.
+running commit for each comparison. `databaseQueries` counts Prisma adapter
+query/execute calls in the sampled request and `db_sql` reports their summed
+elapsed time, including the adapter's wait for a connection. Transaction
+control and database-internal statements can be investigated using PostgreSQL
+statistics. `event_loop_performance` emits process-level delay percentiles
+every 30 seconds while sampling is enabled.

@@ -64,6 +64,9 @@ export default function KanbanBoard({
     labelsLoading,
     unavailable,
     retryTasks,
+    drafts,
+    saveDraft,
+    discardDraft,
     busy,
     savingTaskMoves,
     error,
@@ -228,6 +231,20 @@ export default function KanbanBoard({
                 showReorderHandle={showReorderHandle}
                 onOpenTask={openTask}
               >
+                {drafts.filter((draft) => draft.columnId === column.id).map((draft) => (
+                  <div key={draft.id} className="grid gap-1.5 rounded-md border border-dashed border-border bg-muted/40 p-2 text-sm">
+                    <p className="font-medium [overflow-wrap:anywhere]">{draft.title}</p>
+                    {draft.error ? (
+                      <>
+                        <p role="alert" className="text-xs text-destructive">{draft.error}</p>
+                        {canEdit && <div className="flex flex-wrap gap-2">
+                          <Button type="button" size="xs" variant="outline" onClick={() => void saveDraft(draft)}>Thử lại</Button>
+                          <Button type="button" size="xs" variant="ghost" onClick={() => discardDraft(draft.id)}>Bỏ bản nháp</Button>
+                        </div>}
+                      </>
+                    ) : <p role="status" className="text-xs text-muted-foreground">Đang lưu…</p>}
+                  </div>
+                ))}
                 {canEdit && (taskColumnId === column.id ? (
                   <form
                     aria-label={`Thêm công việc vào cột ${column.name}`}
