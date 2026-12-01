@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { accountApi } from "../api/account-api";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 

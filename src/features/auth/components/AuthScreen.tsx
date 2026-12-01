@@ -50,7 +50,7 @@ export default function AuthScreen(options: Props) {
   }[step];
 
   return (
-    <div className="auth-panel w-full border border-border bg-card p-5 text-card-foreground sm:p-6">
+    <div className="auth-panel w-full rounded-xl border border-border bg-card p-5 text-card-foreground sm:p-6">
       <span
         aria-hidden="true"
         className="mx-auto mb-5 block size-14 bg-brand-text"

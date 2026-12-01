@@ -65,7 +65,7 @@ export function NotificationBox({ message, tone, dismissible = true, autoHideMs 
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Đóng thông báo"
-          className="-my-1 -mr-1 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+          className="-my-1 -mr-1 grid size-11 shrink-0 place-items-center rounded-button text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

@@ -1,6 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import LandingPage from "@/pages/LandingPage";
 import { useGetAccountQuery } from "@/features/profile";
 import NotFoundPage from "../pages/NotFoundPage";
 import { projectRoute } from "./project-path";
@@ -9,6 +8,7 @@ import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
 import { ThemeProvider } from "./providers/ThemeProvider";
 
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
+const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const InvitationPage = lazy(() => import("@/pages/InvitationPage"));
 
