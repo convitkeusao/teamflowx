@@ -19,11 +19,11 @@ import type { GitHubInviteOptions, Group, Member } from "../types/index";
 type GroupTab = "boards" | "overview" | "members" | "tags" | "activity" | "settings";
 const noMembers: Member[] = [];
 
-export function useGroups() {
+export function useGroups(enabled = true) {
   const navigate = useNavigate();
   const requestedGroupId = useMatch(projectRoute)?.params.groupId;
   const dispatch = useAppDispatch();
-  const list = useGetGroupsQuery();
+  const list = useGetGroupsQuery(enabled ? undefined : skipToken);
   const groups = list.currentData ?? [];
   const loading = list.currentData === undefined && list.isFetching;
   const setGroups = (update: Group[] | ((current: Group[]) => Group[])) => {

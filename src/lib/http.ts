@@ -39,6 +39,7 @@ const NO_REFRESH_PATHS = new Set([
 ])
 
 let refreshInFlight: Promise<boolean> | null = null
+let sessionGeneration = 0
 
 async function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
@@ -47,7 +48,10 @@ async function refreshSession(): Promise<boolean> {
       credentials: 'include',
     })
       .then((response) => {
-        if (response.ok) return true
+        if (response.ok) {
+          sessionGeneration += 1
+          return true
+        }
         if (response.status === 401) return false
         throw new ApiError('Không thể làm mới phiên. Vui lòng thử lại.', response.status)
       })
@@ -79,10 +83,15 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
     credentials: 'include',
   }
   let response: Response
+  const generation = sessionGeneration
   try {
     response = await fetch(`${API_ORIGIN}${path}`, request)
-    if (response.status === 401 && refreshOnUnauthorized && !NO_REFRESH_PATHS.has(path)) {
-      if (await refreshSession()) response = await fetch(`${API_ORIGIN}${path}`, request)
+    if (response.status === 401 && refreshOnUnauthorized && !NO_REFRESH_PATHS.has(path.split(/[?#]/, 1)[0])) {
+      request.signal?.throwIfAborted()
+      if (generation !== sessionGeneration || await refreshSession()) {
+        request.signal?.throwIfAborted()
+        response = await fetch(`${API_ORIGIN}${path}`, request)
+      }
     }
   } catch (error) {
     if (error instanceof ApiError || request.signal?.aborted) throw error

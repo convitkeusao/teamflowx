@@ -1,9 +1,9 @@
 import { Globe } from "lucide-react";
 import { LoadingRows } from "@/components/ui/loading-skeleton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { accountApi } from "../api/account-api";
 import { useGetAccountSessionsQuery } from "../api/account-query";
 import type { AccountSession } from "../types";
@@ -14,11 +14,11 @@ const absoluteTime = new Intl.DateTimeFormat("vi", {
 });
 const relativeTime = new Intl.RelativeTimeFormat("vi", { numeric: "always" });
 
-function SessionTime({ value }: { value: string }) {
+function SessionTime({ value, now }: { value: string; now: number }) {
   const date = new Date(value);
   const minutes = Math.max(
     0,
-    Math.floor((Date.now() - date.getTime()) / 60_000),
+    Math.floor((now - date.getTime()) / 60_000),
   );
   let label = "Vừa xong";
   if (minutes >= 1_440)
@@ -37,6 +37,11 @@ export function SessionsSection() {
   const { data, error, refetch } = useGetAccountSessionsQuery();
   const [revoking, setRevoking] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState("");
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const confirm = useConfirmation();
   const sessions = data
     ? [...data.sessions].sort((a, b) => Number(b.current) - Number(a.current))
@@ -124,7 +129,7 @@ export function SessionsSection() {
                       Hoạt động gần nhất
                     </dt>
                     <dd>
-                      <SessionTime value={session.lastActiveAt} />
+                      <SessionTime value={session.lastActiveAt} now={now} />
                     </dd>
                   </div>
                   <div>
@@ -132,7 +137,7 @@ export function SessionsSection() {
                       Đăng nhập lần đầu
                     </dt>
                     <dd>
-                      <SessionTime value={session.firstUsedAt} />
+                      <SessionTime value={session.firstUsedAt} now={now} />
                     </dd>
                   </div>
                 </dl>

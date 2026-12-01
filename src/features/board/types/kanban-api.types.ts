@@ -1,4 +1,5 @@
 import type { ChecklistItem, Column, CommentItem, Task } from "./index";
+import type { Page } from "@/types/api-contracts";
 
 export type BoardColumn = Column & {
   boardId: string;
@@ -6,10 +7,7 @@ export type BoardColumn = Column & {
   updatedAt: string;
 };
 
-export type TaskPage = {
-  items: (BoardColumn & { tasks: Task[]; dividers?: unknown })[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
-};
+export type TaskPage = Page<BoardColumn & { tasks: Task[]; dividers?: unknown }>;
 
 export type TaskChecklist = {
   items: ChecklistItem[];
@@ -45,5 +43,5 @@ export type GitHubPullRequest = {
   status: "draft" | "open" | "merged" | "closed";
   updatedAt: string | null;
 };
-export type TaskCommentsPage = { items: CommentItem[]; meta: TaskPage["meta"] };
+export type TaskCommentsPage = Page<CommentItem>;
 export type AssignedTask = Task & { project: { id: string; name: string }; boardName: string };
