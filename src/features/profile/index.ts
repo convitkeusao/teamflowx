@@ -1,4 +1,4 @@
-export { useGetAccountQuery } from "./api/account-query";
+export { accountQuery, useGetAccountQuery } from "./api/account-query";
 export { accountApi } from "./api/account-api";
 export { ProfileSection } from "./components/ProfileSection";
 export { TwoFactorSection } from "./components/TwoFactorSection";
