@@ -38,6 +38,30 @@
   color-scheme: light;
 }
 
+.landing-page .landing-hero-section {
+  min-height: clamp(30rem, 64svh, 36rem);
+}
+
+.landing-page .landing-hero-section::before,
+.landing-page .landing-hero-section::after {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--landing-border);
+  content: "";
+  pointer-events: none;
+}
+
+.landing-page .landing-hero-section::before {
+  left: clamp(1rem, 6.25vw, 5rem);
+}
+
+.landing-page .landing-hero-section::after {
+  right: clamp(1rem, 6.25vw, 5rem);
+}
+
 .landing-page .landing-brand a {
   color: var(--landing-foreground);
 }
@@ -71,6 +95,7 @@
   align-items: center;
   justify-content: center;
   border-width: 1px;
+  border-radius: var(--action-radius);
   white-space: nowrap;
 }
 
@@ -84,7 +109,6 @@
 
 .landing-page .landing-primary-button {
   border-color: transparent;
-  border-radius: 0;
   background: var(--landing-blue);
   color: var(--landing-background);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--landing-blue) 12%, transparent), 0 8px 26px var(--landing-blue-glow);
@@ -107,7 +131,6 @@
 
 .landing-page .landing-secondary-button {
   border-color: var(--landing-border);
-  border-radius: 0;
   background: color-mix(in srgb, var(--landing-foreground) 3%, transparent);
   color: var(--landing-foreground);
 }
@@ -119,7 +142,7 @@
 }
 
 .landing-page .landing-email-group {
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   border-color: var(--landing-border);
   background: var(--landing-surface);
   transition: border-color 160ms ease, box-shadow 160ms ease;
@@ -133,7 +156,6 @@
 .landing-page .landing-email-input,
 .landing-page .landing-email-input:focus-visible {
   border-color: transparent;
-  border-radius: 0;
   background: transparent;
   color: var(--landing-foreground);
   box-shadow: none;
@@ -146,7 +168,7 @@
 
 .landing-page .landing-menu-toggle {
   border: 1px solid var(--landing-border);
-  border-radius: 0;
+  border-radius: var(--action-radius);
   background: var(--landing-surface);
   color: var(--landing-foreground);
 }

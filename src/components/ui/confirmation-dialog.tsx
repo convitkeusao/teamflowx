@@ -1,30 +1,15 @@
-﻿import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AlertDialog } from "radix-ui";
 import { useLocation } from "react-router-dom";
 import { Button } from "./button";
 import { Input } from "./input";
-
-type Confirmation = {
-  title: string;
-  description: string;
-  actionLabel: string;
-  destructive?: boolean;
-  requiredText?: string;
-};
+import { ConfirmationContext, type Confirmation } from "./confirmation-context";
 
 type Request = Confirmation & {
   locationKey: string;
   resolve: (confirmed: boolean) => void;
   opener: HTMLElement | null;
 };
-
-const ConfirmationContext = createContext<((options: Confirmation) => Promise<boolean>) | null>(null);
-
-export function useConfirmation() {
-  const confirm = useContext(ConfirmationContext);
-  if (!confirm) throw new Error("ConfirmationProvider is required.");
-  return confirm;
-}
 
 export function ConfirmationProvider({ children, container }: {
   children: ReactNode;
@@ -36,15 +21,12 @@ export function ConfirmationProvider({ children, container }: {
   const [confirmationText, setConfirmationText] = useState("");
   const canConfirm = request?.requiredText === undefined || confirmationText === request.requiredText;
 
-  useEffect(() => {
-    setRequest((current) => current?.locationKey === key ? current : null);
-    return () => {
-      pending.current?.resolve(false);
-      pending.current = null;
-    };
+  useLayoutEffect(() => () => {
+    pending.current?.resolve(false);
+    pending.current = null;
   }, [key]);
 
-  function confirm(options: Confirmation) {
+  const confirm = useCallback((options: Confirmation) => {
     if (pending.current) return Promise.resolve(false);
     setConfirmationText("");
     return new Promise<boolean>((resolve) => {
@@ -52,7 +34,7 @@ export function ConfirmationProvider({ children, container }: {
       pending.current = { ...options, resolve, opener, locationKey: key };
       setRequest(pending.current);
     });
-  }
+  }, [key]);
 
   function finish(confirmed: boolean) {
     const current = pending.current;

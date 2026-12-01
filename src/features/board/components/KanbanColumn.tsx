@@ -9,7 +9,7 @@ import { Check, ChevronRight, Circle, CircleAlert, CircleCheck, CircleDashed, Ci
 import { memo, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useConfirmation } from "@/components/ui/confirmation-dialog";
+import { useConfirmation } from "@/components/ui/confirmation-context";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { queryErrorMessage } from "@/lib/base-api";
@@ -35,7 +35,7 @@ const columnStatusStyles = {
 }>;
 
 const columnSurface =
-  "flex w-[min(18rem,86vw)] shrink-0 flex-col gap-2 border bg-card p-3 shadow-xs";
+  "flex w-[min(18rem,86vw)] shrink-0 flex-col gap-2 rounded-xl border bg-card p-3 shadow-xs";
 const taskList =
   "grid min-w-0 grid-cols-1 items-start gap-2";
 const menuSurface = "z-50 min-w-40 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md";
@@ -285,7 +285,7 @@ export default memo(function KanbanColumn({
           </div>
         </SortableContext>
       ) : (
-        <p className="grid min-h-16 place-items-center border border-dashed border-border px-2 text-center text-xs text-muted-foreground">
+        <p className="grid min-h-16 place-items-center rounded-md border border-dashed border-border px-2 text-center text-xs text-muted-foreground">
           {column.taskCount > 0 ? "Không có công việc phù hợp" : "Chưa có công việc"}
         </p>
       )}

@@ -26,16 +26,16 @@
     var(--success) 84% 100%
   );
   --brand-glow: color-mix(in srgb, var(--brand) 10%, transparent);
-  --muted: #F6F8FA;
+  --muted: #F3F6FA;
   --primary: var(--brand);
   --primary-foreground: #FFFFFF;
   --card: #FFFFFF;
-  --background: #FFFFFF;
+  --background: #F8FAFC;
   --foreground: #1F2328;
   --card-foreground: #1F2328;
   --popover: #FFFFFF;
   --popover-foreground: #1F2328;
-  --secondary: #F6F8FA;
+  --secondary: #F3F6FA;
   --secondary-foreground: #1F2328;
   --muted-foreground: #59636E;
   --accent: color-mix(in srgb, var(--brand) 8%, white);
@@ -44,7 +44,7 @@
   --success: #1A7F37;
   --warning: #9A6700;
   --purple: #8250DF;
-  --border: #D1D9E0;
+  --border: #D8E0E8;
   --input: #D1D9E0;
   --ring: var(--brand);
   --chart-1: #2563EB;
@@ -52,14 +52,15 @@
   --chart-3: #9A6700;
   --chart-4: #8250DF;
   --chart-5: #64748B;
-  --radius: 0.375rem;
-  --sidebar: #F6F8FA;
+  --radius: 0px;
+  --action-radius: 0.625rem;
+  --sidebar: #F3F6FA;
   --sidebar-foreground: #1F2328;
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: #D1D9E0;
+  --sidebar-border: #D8E0E8;
   --sidebar-ring: var(--brand);
   --status-backlog: #6E7781;
   --status-backlog-foreground: #424A53;
@@ -130,17 +131,6 @@ html {
 
 button {
   cursor: pointer;
-}
-
-:where(
-  button,
-  [role="button"],
-  [data-slot="button"],
-  input:is([type="button"], [type="submit"], [type="reset"]),
-  a[class*="button"],
-  a[class*="rounded-"]
-) {
-  border-radius: 0 !important;
 }
 
 button:disabled {
@@ -217,13 +207,14 @@ button:disabled {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: 0.25rem;
+  --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
   --radius-2xl: var(--radius);
   --radius-3xl: var(--radius);
   --radius-4xl: var(--radius);
+  --radius-button: var(--action-radius);
 }
 
 .dark {
@@ -288,6 +279,9 @@ button:disabled {
 }
 
 @layer base {
+  :where(button, input:is([type="button"], [type="submit"], [type="reset"])) {
+    border-radius: var(--action-radius);
+  }
   * {
     @apply border-border outline-ring/50;
   }
