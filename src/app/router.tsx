@@ -6,7 +6,7 @@ import { projectRoute } from "./project-path";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
 
-const AuthPage = lazy(() => import("@/pages/AuthPage"));
+const AuthPage = lazy(() => import("@/features/auth/pages/AuthPage"));
 const LandingPage = lazy(() => import("@/features/landing/pages/LandingPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const InvitationPage = lazy(() => import("@/pages/InvitationPage"));

@@ -3,9 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { AuthScreen } from "@/features/auth";
 import type { AuthMode } from "@/features/auth";
 import ActivityGridBackground from "@/components/ui/activity-grid-background";
-import SiteFooterBottom from "@/components/layout/SiteFooterBottom";
+import SiteFooter from "@/components/layout/SiteFooter";
 import "@/features/landing/styles/landing.css";
-import "@/styles/auth.css";
+import "@/features/auth/styles/auth.css";
 
 export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
   const [params] = useSearchParams();
@@ -15,7 +15,7 @@ export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
   return (
     <div className="landing-page auth-page">
       <main className="auth-main">
-        <ActivityGridBackground className="auth-activity-background" />
+        <ActivityGridBackground className="auth-activity-background" trackPointerOnParent />
         <div className="auth-content">
           <AuthScreen
             key={`${mode}:${callbackError ?? ""}:${initialEmail}`}
@@ -25,11 +25,7 @@ export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
           />
         </div>
       </main>
-      <footer className="landing-footer border-t px-5 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <SiteFooterBottom />
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

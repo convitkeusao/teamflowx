@@ -91,11 +91,6 @@
   text-align: center;
 }
 
-.auth-page .landing-footer {
-  border-color: var(--landing-border);
-  background: var(--landing-surface);
-}
-
 @media (max-width: 640px) {
   .auth-page .auth-main {
     align-items: flex-start;
