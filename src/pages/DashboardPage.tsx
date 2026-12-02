@@ -19,7 +19,7 @@ import { useDocumentTitle } from "@/hooks/use-document-title";
 import { loadMyTasksPage, useDueSoonNotification } from "@/features/my-tasks";
 import { projectRoute } from "@/app/project-path";
 
-const loadAccountPage = () => import("./AccountPage");
+const loadAccountPage = () => import("@/features/profile/pages/AccountPage");
 const AccountPage = lazy(loadAccountPage);
 const GroupDetails = lazy(loadGroupDetails);
 const MyTasksPage = lazy(loadMyTasksPage);
