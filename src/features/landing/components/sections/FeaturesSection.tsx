@@ -56,6 +56,7 @@ const featureTiles: ((typeof features)[number] | null)[] = [...features];
 for (const slot of openSlots) {
   featureTiles.splice(slot, 0, null);
 }
+
 const hoverColors = ["#bde9ff", "#f8c4e4", "#d9bdf9", "#acf2c2", "#ffe5a6", "#c2d1ff"];
 
 function clearFeatureNeighbors(grid: HTMLElement | null) {
@@ -99,16 +100,19 @@ export default function FeaturesSection() {
     <section
       id="features"
       aria-labelledby="features-heading"
-      className="landing-tools-section flex min-h-[calc(100svh-4rem-1px)] scroll-mt-16 flex-col justify-center px-5 py-6 sm:px-8 lg:px-10"
+      className="landing-tools-section flex h-[100svh] min-h-[100svh] scroll-mt-0 flex-col justify-center px-5 py-6 sm:px-8 sm:py-5 lg:px-10"
     >
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="mx-auto w-full max-w-5xl">
         <header className="mb-5 text-center sm:mb-7">
-          <h2 id="features-heading" className="grid gap-2 tracking-tight sm:gap-3">
-            <span className="text-2xl leading-tight font-medium text-[var(--landing-muted)] sm:text-3xl lg:text-4xl">
+          <h2
+            id="features-heading"
+            className="mx-auto max-w-5xl text-[clamp(1.875rem,4.5vw,3rem)] leading-[1.08] font-normal tracking-[-0.04em]"
+          >
+            <span className="block">
               Ít chuyển ngữ cảnh hơn.
             </span>{" "}
-            <span className="text-pretty text-[clamp(1.875rem,5vw,3.75rem)] leading-[1.12] font-semibold">
-              Nhiều việc <span className="text-[var(--landing-blue-text)]">hoàn thành</span> hơn.
+            <span className="block">
+              Nhiều việc hoàn thành hơn.
             </span>
           </h2>
         </header>
@@ -117,7 +121,13 @@ export default function FeaturesSection() {
           {featureTiles.map((feature, slot) => {
             if (!feature) {
               return (
-                <li key={slot} className="landing-tool-card landing-tool-card--empty" aria-hidden="true" onPointerEnter={colorFeatureTile} onPointerLeave={leaveFeatureTile}>
+                <li
+                  key={slot}
+                  className="landing-tool-card landing-tool-card--empty"
+                  aria-hidden="true"
+                  onPointerEnter={colorFeatureTile}
+                  onPointerLeave={leaveFeatureTile}
+                >
                   <div className="landing-tool-card-face" />
                 </li>
               );
@@ -125,7 +135,12 @@ export default function FeaturesSection() {
 
             const { title, description } = feature;
             return (
-              <li key={title} className="landing-tool-card" onPointerEnter={colorFeatureTile} onPointerLeave={leaveFeatureTile}>
+              <li
+                key={title}
+                className="landing-tool-card"
+                onPointerEnter={colorFeatureTile}
+                onPointerLeave={leaveFeatureTile}
+              >
                 <div className="landing-tool-card-face">
                   <h3 className="text-sm font-semibold">{title}</h3>
                   <p className="landing-muted mt-1 text-xs leading-[1.4]">{description}</p>
@@ -138,4 +153,3 @@ export default function FeaturesSection() {
     </section>
   );
 }
-

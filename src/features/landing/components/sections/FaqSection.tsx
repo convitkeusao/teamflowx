@@ -1,6 +1,4 @@
 import { Minus, Plus } from "lucide-react";
-import type { ReactNode } from "react";
-import SupportForm from "./SupportForm";
 
 const questions = [
   {
@@ -17,16 +15,16 @@ const questions = [
   },
 ];
 
-export default function FaqSection({ children }: { children: ReactNode }) {
+export default function FaqSection() {
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="landing-help-section flex min-h-[calc(100svh-4rem-1px)] scroll-mt-16 flex-col justify-center border-b px-5 py-5 sm:px-8 sm:py-7 lg:px-10">
-      <div className="mx-auto w-full max-w-7xl">
-        <h2 id="faq-heading" className="mb-4 text-2xl leading-tight font-semibold tracking-tight sm:mb-6 sm:text-4xl">
+    <section id="faq" aria-labelledby="faq-heading" className="landing-help-section flex h-[100svh] min-h-[100svh] scroll-mt-0 flex-col justify-center border-0 px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
+      <div className="mx-auto w-full max-w-5xl">
+        <h2 id="faq-heading" className="mb-10 text-center text-2xl leading-tight font-normal tracking-tight sm:mb-12 sm:text-4xl">
           Câu hỏi thường gặp
         </h2>
-        <div className="grid gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-6 lg:gap-8">
-          <div className="grid grid-rows-[auto_1fr] gap-3 md:gap-6">
-            <div className="landing-faq-list rounded-xl border">
+        <div className="grid">
+          <div className="grid gap-3 md:gap-6">
+            <div className="landing-faq-list border-y">
               {questions.map(({ question, answer }) => (
                 <details key={question} className="landing-faq-item group">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-semibold sm:px-6 md:min-h-16 md:py-4 md:text-base [&::-webkit-details-marker]:hidden">
@@ -40,9 +38,7 @@ export default function FaqSection({ children }: { children: ReactNode }) {
                 </details>
               ))}
             </div>
-            {children}
           </div>
-          <SupportForm />
         </div>
       </div>
     </section>

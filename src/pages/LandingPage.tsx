@@ -1,6 +1,5 @@
 import { Header } from "@/features/landing";
 import { CommentTicker } from "@/features/landing";
-import { CtaSection } from "@/features/landing";
 import { FaqSection } from "@/features/landing";
 import { FeaturesSection } from "@/features/landing";
 import { Footer } from "@/features/landing";
@@ -21,11 +20,9 @@ export default function LandingPage() {
         <HeroSection destination={destination} signedIn={signedIn} />
         <FeaturesSection />
         <CommentTicker />
-        <FaqSection>
-          <CtaSection />
-        </FaqSection>
+        <FaqSection />
       </main>
-      <Footer expanded />
+      <Footer />
     </div>
   );
 }

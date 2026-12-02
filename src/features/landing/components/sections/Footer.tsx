@@ -17,7 +17,7 @@ export default function Footer({ expanded = false }: { expanded?: boolean }) {
     return (
       <footer className="landing-footer landing-footer--expanded border-t px-5 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-7xl">
-          <div className="py-9 lg:py-12">
+          <div className="py-12 lg:py-16">
             <div className="landing-brand"><Brand /></div>
             <p className="landing-muted mt-3 max-w-xs text-sm leading-6">
               Quản lý dự án, theo dõi tiến độ và cộng tác cùng nhóm trong một workspace.

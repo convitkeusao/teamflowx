@@ -29,8 +29,8 @@ export default function SupportForm() {
   }
 
   return (
-    <section id="support" aria-labelledby="support-heading" className="landing-support-panel scroll-mt-20 rounded-xl border p-4 lg:p-6">
-      <h3 id="support-heading" className="text-xl font-semibold tracking-tight">Bạn cần hỗ trợ?</h3>
+    <section id="support" aria-labelledby="support-heading" className="landing-support-panel scroll-mt-20 max-w-2xl border-b pb-8">
+      <h3 id="support-heading" className="text-xl font-normal tracking-tight">Bạn cần hỗ trợ?</h3>
       <form className="mt-3 grid gap-3 lg:mt-5 lg:gap-5" onSubmit={handleSubmit} aria-describedby="support-status" aria-busy={status === "sending"}>
         <label className="grid gap-2 text-sm font-medium">
           Email phản hồi
