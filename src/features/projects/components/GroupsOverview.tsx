@@ -119,7 +119,6 @@ export default function GroupsOverview({
 
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-brand-text uppercase">Không gian làm việc</p>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 className="text-3xl font-semibold tracking-tight">Dự án của bạn</h1>
             {groups.length > 0 && (
@@ -128,7 +127,6 @@ export default function GroupsOverview({
               </p>
             )}
           </div>
-          <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">Tập trung bảng, công việc và nhóm của bạn tại một nơi.</p>
         </div>
         <Button
           type="button"
