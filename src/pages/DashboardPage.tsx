@@ -7,7 +7,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useLocation, useMatch } from "react-router-dom";
 import { GroupsOverview, loadGroupDetails, roleName, useGroups } from "@/features/projects";
 import Brand from "@/components/layout/Brand";
-import SiteFooterBottom from "@/components/layout/SiteFooterBottom";
+import SiteFooter from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DashboardAccountMenu } from "@/features/dashboard";
@@ -99,7 +99,7 @@ export default function DashboardPage() {
   return (
     <main
       ref={setDashboardRoot}
-      className="dashboard-page flex h-dvh flex-col overflow-hidden bg-background text-foreground"
+      className="dashboard-page activity-grid-surface flex h-dvh flex-col overflow-hidden text-foreground"
       onKeyDown={(event) => {
         if (event.key === "Escape" && menuOpen && !window.matchMedia("(min-width: 64rem)").matches) {
           setMenuOpen(false);
@@ -189,7 +189,7 @@ export default function DashboardPage() {
                       type="button"
                       size={menuOpen ? "sm" : "icon-sm"}
                       variant="ghost"
-                      className={menuOpen ? "w-full justify-start text-[11px]" : undefined}
+                      className={menuOpen ? "w-full justify-start text-sm" : undefined}
                       aria-controls="dashboard-menu"
                       aria-expanded={menuOpen}
                       aria-label={menuOpen ? "Thu" : "Mở"}
@@ -257,11 +257,7 @@ export default function DashboardPage() {
           </section>
         </div>
         {!showProjectMenu && !pendingProject && (
-          <footer className="shrink-0 border-t border-border bg-card px-4 sm:px-6">
-            <div className="mx-auto max-w-7xl">
-              <SiteFooterBottom />
-            </div>
-          </footer>
+          <SiteFooter />
         )}
       </ConfirmationProvider>
       {error && (

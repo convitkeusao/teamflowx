@@ -4,25 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" sizes="36x36" href="/src/assets/logo-36.png" />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#FFFFFF" />
-    <script>
-      (() => {
-        const path = location.pathname.toLowerCase().replace(/\/+$/, "");
-        if (!path || path === "/home") return;
-        let preference;
-        try { preference = localStorage.getItem("teamflowx-theme"); } catch {}
-        if (preference === "dark" || (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
-          document.documentElement.classList.add("dark");
-          document.querySelector('meta[name="theme-color"]').content = "#0D1117";
-        }
-      })();
-    </script>
     <style>
-      html.dark { background: #0d1117; color-scheme: dark; }
       #startup-status { color: #171717; }
       #startup-status span + span { color: #525252; }
-      .dark #startup-status { color: #e6edf3; }
-      .dark #startup-status span + span { color: #8b949e; }
     </style>
     <meta name="description" content="Tập trung kế hoạch, con người và tiến độ trong một không gian làm việc đơn giản cùng TeamflowX." />
     <title>TeamflowX — Công việc rõ ràng, đội ngũ chạy mượt</title>
