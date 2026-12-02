@@ -1,5 +1,4 @@
-import { Check, ChevronDown, LogOut, Moon, Settings, UserRound } from "lucide-react";
-import { useTheme } from "@/app/providers/theme-context";
+import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
 import { MemberAvatar } from "@/features/projects";
@@ -17,7 +16,6 @@ export default function DashboardAccountMenu({
   signOut,
   onNavigate,
 }: Props) {
-  const { dark, setDark } = useTheme();
   const name = user?.fullName || user?.email || "Tài khoản";
   return (
     <DropdownMenu.Root>
@@ -77,14 +75,6 @@ export default function DashboardAccountMenu({
               khoản
             </Link>
           </DropdownMenu.Item>
-          <DropdownMenu.CheckboxItem
-            checked={dark}
-            onCheckedChange={setDark}
-            className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
-          >
-            <Moon className="size-4" aria-hidden="true" /> Giao diện tối
-            <DropdownMenu.ItemIndicator className="ml-auto"><Check className="size-4" aria-hidden="true" /></DropdownMenu.ItemIndicator>
-          </DropdownMenu.CheckboxItem>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Item
             onSelect={() => void signOut()}
