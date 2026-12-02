@@ -41,7 +41,7 @@ export default function TaskChecklist({ taskId, canEdit }: { taskId: string; can
         {data && <span className="text-sm text-muted-foreground" role="status">{data.completedItems}/{data.totalItems} đã xong</span>}
       </div>
       {data && data.totalItems > 0 && (
-        <progress aria-label="Tiến độ checklist" className="h-2 w-full accent-neutral-800 dark:accent-neutral-200" value={data.progress} max={100} />
+        <progress aria-label="Tiến độ checklist" className="h-2 w-full accent-neutral-800" value={data.progress} max={100} />
       )}
       {checklist.isFetching && !data && <LoadingRows label="Đang tải danh sách kiểm tra…" rows={3} compact />}
       {checklist.isError && (
@@ -74,7 +74,7 @@ export default function TaskChecklist({ taskId, canEdit }: { taskId: string; can
                   <label className="flex min-w-0 flex-1 items-start gap-2 py-2">
                     <input
                       type="checkbox"
-                      className="mt-0.5 size-4 shrink-0 accent-neutral-800 dark:accent-neutral-200"
+                      className="mt-0.5 size-4 shrink-0 accent-neutral-800"
                       checked={item.isCompleted}
                       disabled={!canEdit || busy}
                       onChange={(event) => {
