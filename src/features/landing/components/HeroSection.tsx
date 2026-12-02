@@ -153,7 +153,7 @@ function InteractiveGrid() {
 
   return (
     <div
-      className="landing-grid-art"
+      className="landing-grid-art activity-grid-surface"
       aria-hidden="true"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}

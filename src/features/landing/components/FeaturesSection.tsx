@@ -100,7 +100,7 @@ export default function FeaturesSection() {
     <section
       id="features"
       aria-labelledby="features-heading"
-      className="landing-tools-section flex h-[100svh] min-h-[100svh] scroll-mt-0 flex-col justify-center px-5 py-6 sm:px-8 sm:py-5 lg:px-10"
+      className="landing-tools-section flex scroll-mt-0 flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
     >
       <div className="mx-auto w-full max-w-5xl">
         <header className="mb-5 text-center sm:mb-7">
