@@ -4,7 +4,7 @@ React + TypeScript frontend for the TeamflowX API.
 
 ## Run locally
 
-1. Start the backend from the repository root with `npm run start:dev`.
+1. Start the TeamflowX backend in its own checkout with `npm run start:dev`.
 2. Ensure the backend `.env` contains `FRONTEND_URL="http://localhost:5173"` (the API uses this origin for CORS and cookie-origin protection).
 3. In this directory, run:
 
@@ -37,37 +37,58 @@ round-trip time and success in the browser console.
 - Kanban columns and tasks: create, edit, assign multiple group members, drag to move/reorder tasks, reorder columns, and delete. Board deletion clearly confirms cascading removal; deleting a non-empty column is disabled and the API remains authoritative.
 - Session management and two-factor setup/disable with recovery-code display.
 
-Task labels, comments, and task activity history are not shown because the current API does not expose those features.
-
 ## Source structure
 
 ```text
 src/
-  main.tsx                       # React entry point
-  app/
-    router/                      # Route definitions and 404 page
-    styles/                      # Global stylesheet and theme
+  app/              # Router, Redux store, application providers
+  assets/           # Logos and shared images
+  components/
+    layout/         # Shared brand and site footer
+    ui/             # Reusable controls and grid background
   features/
-    auth/                        # Sign-in, registration, OAuth callback, and MFA
-    boards/                      # Board list and board CRUD
-    dashboard/                   # Dashboard layout, account menu, and theme
-    groups/                      # Groups, memberships, invitations, and member tags
-    invitations/                 # Invitation acceptance and token storage
-    kanban/                      # Columns, tasks, labels, and their APIs
-    landing/                     # Public site and interactive board preview
-    profile/                     # Account settings and two-factor management
-  shared/
-    api/                         # HTTP client
-    assets/                      # Shared logo
-    components/
-      brand/                     # Brand components
-      ui/                        # Reusable UI primitives
+    activity/       # Project activity
+    auth/           # Authentication pages, forms, hooks, styles
+    board/          # Kanban UI, endpoints, state, types, utilities
+    dashboard/      # Dashboard page, navigation, metrics, styles
+    invitations/    # Invitation page, acceptance, token storage
+    landing/        # Landing page, sections, hooks, styles
+    list-view/      # Task list view
+    members/        # Memberships, invitations, member tags
+    my-tasks/       # Assigned tasks and due-date notifications
+    profile/        # Account page, profile, sessions, two-factor settings
+    projects/       # Project lists, settings, endpoints, permissions
+  hooks/            # Hooks shared across features
+  lib/              # HTTP client and RTK Query base API
+  pages/            # Feature-independent fallback pages (404)
+  styles/           # Global tokens, grid surface, base styles
+  types/            # Shared API contracts
+api/                # Deployment API proxy
+public/             # Static public assets
+test/               # Node and Vitest regression suites
 ```
 
-Route-level screens live in each feature's `pages/` directory. Feature-specific endpoint clients live in `api/` and reusable controls live in `components/`.
+Keep feature-specific pages, components, hooks, API clients, state, types and styles
+inside that feature. Use a feature's `index.ts` for shared exports; import route
+pages directly so lazy routes remain separate chunks. Shared layout components
+belong in `components/layout`, and reusable controls belong in `components/ui`.
+Global styles define the light palette and shared grid surface.
 
-- `/` and `/home` show the landing page.
-- Authentication opens in a dialog on the landing page. Old login URLs and OAuth callbacks redirect to that dialog.
-- `/dashboard` and its subpaths open the dashboard. Older `/groups` URLs redirect there.
-- `/account` and `/settings` open account settings.
-- `/accept-invitation` and `/accept-group-invitation` open invitation acceptance.
+## Routes
+
+- `/` and `/home`: landing page.
+- `/auth`, `/auth/callback`, `/auth/mfa`: sign-in, OAuth callback, MFA.
+- `/login` and `/register`: redirects to `/auth`.
+- `/dashboard`: projects; `/project/:groupId`: project workspace.
+- `/account` and `/settings`: account settings in the dashboard.
+- `/accept-project-invitation`: invitation acceptance; `/accept-invitation` redirects here.
+- Legacy `/dashboard/:groupId` and `/groups/*` URLs redirect to the current dashboard routes.
+
+## Validation
+
+```sh
+npm run typecheck
+npm run build
+npm test
+npm run lint
+```

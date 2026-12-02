@@ -4,8 +4,8 @@ import { AuthScreen } from "@/features/auth";
 import type { AuthMode } from "@/features/auth";
 import ActivityGridBackground from "@/components/ui/activity-grid-background";
 import SiteFooter from "@/components/layout/SiteFooter";
-import "@/styles/landing.css";
-import "@/styles/auth.css";
+import "@/features/landing/styles/landing.css";
+import "@/features/auth/styles/auth.css";
 
 export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
   const [params] = useSearchParams();
