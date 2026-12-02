@@ -39,15 +39,22 @@ const sampleComments: SampleComment[] = [
 
 function CommentGroup({
   duplicate = false,
+  offset = 0,
 }: {
   duplicate?: boolean;
+  offset?: number;
 }) {
+  const comments = [
+    ...sampleComments.slice(offset),
+    ...sampleComments.slice(0, offset),
+  ];
+
   return (
     <ul
       className={`landing-comment-group${duplicate ? " landing-comment-group--clone" : ""}`}
       aria-hidden={duplicate}
     >
-      {sampleComments.map(({ author, initials, message, tone }) => (
+      {comments.map(({ author, initials, message, tone }) => (
         <li
           key={`${duplicate ? "duplicate-" : ""}${author}`}
           className="landing-comment-item"
@@ -88,16 +95,18 @@ export default function CommentTicker() {
         <MessageCircle className="size-4" aria-hidden="true" />
         <span>Đánh giá</span>
       </h2>
-      <div
-        className="landing-comment-viewport"
-        role="region"
-        aria-label="Danh sách đánh giá mẫu"
-        tabIndex={0}
-      >
-        <div className={`landing-comment-track${isPaused || !isVisible ? " landing-comment-track--paused" : ""}`}>
-          <CommentGroup />
-          <CommentGroup duplicate />
-        </div>
+      <div className="landing-comment-rows" role="region" aria-label="Danh sách đánh giá mẫu" tabIndex={0}>
+        {[0, 1, 2].map((row) => (
+          <div
+            key={row}
+            className={`landing-comment-viewport landing-comment-viewport--row-${row + 1}`}
+          >
+            <div className={`landing-comment-track${isPaused || !isVisible ? " landing-comment-track--paused" : ""}`}>
+              <CommentGroup offset={row} />
+              <CommentGroup duplicate offset={row} />
+            </div>
+          </div>
+        ))}
       </div>
       <button
         type="button"
