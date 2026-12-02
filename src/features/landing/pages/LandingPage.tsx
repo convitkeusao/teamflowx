@@ -2,10 +2,10 @@ import { Header } from "@/features/landing";
 import { CommentTicker } from "@/features/landing";
 import { FaqSection } from "@/features/landing";
 import { FeaturesSection } from "@/features/landing";
-import { Footer } from "@/features/landing";
+import SiteFooter from "@/components/layout/SiteFooter";
 import { HeroSection } from "@/features/landing";
 import { useLandingAuth } from "@/features/landing";
-import "@/styles/landing.css";
+import "@/features/landing/styles/landing.css";
 
 export default function LandingPage() {
   const { signedIn, destination } = useLandingAuth();
@@ -22,7 +22,7 @@ export default function LandingPage() {
         <CommentTicker />
         <FaqSection />
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

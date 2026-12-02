@@ -17,7 +17,7 @@ const questions = [
 
 export default function FaqSection() {
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="landing-help-section flex h-[100svh] min-h-[100svh] scroll-mt-0 flex-col justify-center border-0 px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
+    <section id="faq" aria-labelledby="faq-heading" className="landing-help-section flex scroll-mt-0 flex-col justify-center border-0 px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
       <div className="mx-auto w-full max-w-5xl">
         <h2 id="faq-heading" className="mb-10 text-center text-2xl leading-tight font-normal tracking-tight sm:mb-12 sm:text-4xl">
           Câu hỏi thường gặp
@@ -29,7 +29,7 @@ export default function FaqSection() {
                 <details key={question} className="landing-faq-item group">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-semibold sm:px-6 md:min-h-16 md:py-4 md:text-base [&::-webkit-details-marker]:hidden">
                     <span>{question}</span>
-                    <span className="landing-faq-toggle grid size-7 shrink-0 place-items-center rounded-md border md:size-8" aria-hidden="true">
+                    <span className="landing-faq-toggle grid size-7 shrink-0 place-items-center md:size-8" aria-hidden="true">
                       <Plus className="size-4 group-open:hidden" />
                       <Minus className="hidden size-4 group-open:block" />
                     </span>
