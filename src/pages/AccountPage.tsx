@@ -46,7 +46,7 @@ export default function AccountPage({
           <p className="mt-1 text-sm text-muted-foreground">Quản lý hồ sơ, bảo mật và thiết bị đã đăng nhập.</p>
         </header>
 
-        <nav aria-label="Cài đặt tài khoản" className="account-grid-accent flex h-fit flex-col self-start border border-border bg-card p-1">
+        <nav aria-label="Cài đặt tài khoản" className="flex h-fit flex-col self-start border border-border bg-card p-1">
           {sections.map(({ id, label, icon: Icon }) => (
             <button
               key={id}

@@ -4,7 +4,6 @@
   min-height: 100svh;
   overflow: hidden;
   border-inline: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
-  opacity: 0.8;
 }
 
 .activity-grid-background--canvas {
