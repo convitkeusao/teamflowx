@@ -9,7 +9,7 @@ import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
 const AuthPage = lazy(() => import("@/features/auth/pages/AuthPage"));
 const LandingPage = lazy(() => import("@/features/landing/pages/LandingPage"));
 const DashboardPage = lazy(() => import("@/features/dashboard/pages/DashboardPage"));
-const InvitationPage = lazy(() => import("@/pages/InvitationPage"));
+const InvitationPage = lazy(() => import("@/features/invitations/pages/InvitationPage"));
 
 function LegacyProjectRedirect() {
   const { pathname, search, hash } = useLocation();
