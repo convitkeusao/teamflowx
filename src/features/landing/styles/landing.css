@@ -166,7 +166,7 @@
 .landing-grid-art {
   position: relative;
   width: 100vw;
-  height: clamp(180px, 32svh, 360px);
+  min-height: 100svh;
   flex: none;
   margin: 0 calc(50% - 50vw);
   overflow: visible;
