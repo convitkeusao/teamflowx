@@ -78,7 +78,7 @@ export function TaskDetailsForm({ task, groupId, boardId, canReview, requireTask
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 id="task-info-heading" className="font-semibold">Thông tin công việc</h3>
         <label className="flex w-fit items-center gap-2 text-sm">
-          <input type="checkbox" className="accent-primary" checked={draft.isBlocked} disabled={update.isLoading} onChange={(event) => edit("isBlocked", event.target.checked)} />
+          <Checkbox checked={draft.isBlocked} disabled={update.isLoading} onCheckedChange={(checked) => edit("isBlocked", checked === true)} />
           Đang bị chặn
         </label>
       </div>
@@ -88,7 +88,7 @@ export function TaskDetailsForm({ task, groupId, boardId, canReview, requireTask
           {task.reviewPending ? (
             <span className="w-fit bg-status-warning-muted px-2 py-1 text-sm text-status-warning-foreground">Chờ duyệt</span>
           ) : <label className={`flex min-h-9 w-fit items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium ${draft.isCompleted ? "border-status-done/25 bg-status-done-muted text-status-done-foreground" : "border-border bg-background text-muted-foreground"}`}>
-            <input className="accent-primary" type="checkbox" checked={draft.isCompleted} onChange={(event) => edit("isCompleted", event.target.checked)} />
+            <Checkbox checked={draft.isCompleted} disabled={update.isLoading} onCheckedChange={(checked) => edit("isCompleted", checked === true)} />
             {requireTaskReview && !original.isCompleted ? "Sẵn sàng gửi duyệt" : draft.isCompleted ? "Đã hoàn thành" : "Chưa hoàn thành"}
           </label>}
         </div>
@@ -149,3 +149,4 @@ export function TaskSummary({ task }: { task: Task }) {
     </dl>
   );
 }
+import { Checkbox } from "@/components/ui/checkbox";
