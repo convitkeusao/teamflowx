@@ -1,6 +1,6 @@
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable";
-import { useCallback, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { useNotification } from "@/app/providers/useNotification";
 import ActivityGridBackground from "@/components/ui/activity-grid-background";
@@ -109,6 +109,15 @@ export default function KanbanBoard({
   });
 
   const total = boardColumns.reduce((count, column) => count + column.tasks.length, 0);
+  const draftsByColumn = useMemo(() => {
+    const grouped = new Map<string, typeof drafts>();
+    for (const draft of drafts) {
+      const columnDrafts = grouped.get(draft.columnId);
+      if (columnDrafts) columnDrafts.push(draft);
+      else grouped.set(draft.columnId, [draft]);
+    }
+    return grouped;
+  }, [drafts]);
 
   async function submitColumn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -229,7 +238,7 @@ export default function KanbanBoard({
                 showReorderHandle={showReorderHandle}
                 onOpenTask={openTask}
               >
-                {drafts.filter((draft) => draft.columnId === column.id).map((draft) => (
+                {draftsByColumn.get(column.id)?.map((draft) => (
                   <div key={draft.id} className="grid gap-1.5 rounded-md border border-dashed border-border bg-muted/40 p-2 text-sm">
                     <p className="font-medium [overflow-wrap:anywhere]">{draft.title}</p>
                     {draft.error ? (
