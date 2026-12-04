@@ -40,22 +40,6 @@ export function LoadingRows({ label, rows = 4, compact = false }: {
   );
 }
 
-export function ProjectCardsLoading() {
-  return (
-    <LoadingSkeleton label="Đang tải dự án…" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: 3 }, (_, index) => (
-        <div key={index} className="flex min-h-36 flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4">
-          <div className="grid gap-2">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-4/5" />
-          </div>
-          <Skeleton className="h-6 w-20" />
-        </div>
-      ))}
-    </LoadingSkeleton>
-  );
-}
-
 export function BoardLoading({ list = false }: { list?: boolean }) {
   return (
     <LoadingSkeleton label="Đang tải bảng công việc…">

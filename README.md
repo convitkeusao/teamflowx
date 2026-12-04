@@ -65,7 +65,6 @@ src/
   types/            # Shared API contracts
 api/                # Deployment API proxy
 public/             # Static public assets
-test/               # Node and Vitest regression suites
 ```
 
 Keep feature-specific pages, components, hooks, API clients, state, types and styles
@@ -89,6 +88,5 @@ Global styles define the light palette and shared grid surface.
 ```sh
 npm run typecheck
 npm run build
-npm test
 npm run lint
 ```

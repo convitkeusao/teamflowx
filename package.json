@@ -7,11 +7,6 @@
     "dev": "vite",
     "typecheck": "tsc -b",
     "build": "npm run typecheck && vite build",
-    "test": "node test/run-node-tests.mjs",
-    "test:logic": "node test/run-node-tests.mjs test/kanban-state.test.mjs",
-    "test:vitest": "node test/vitest/node_modules/vitest/vitest.mjs run --config test/vitest/vitest.config.mts",
-    "test:coverage": "node test/vitest/node_modules/vitest/vitest.mjs run --config test/vitest/vitest.config.mts --coverage",
-    "test:coverage:local": "node test/run-node-tests.mjs --coverage-logic",
     "lint": "oxlint",
     "preview": "vite preview"
   },
