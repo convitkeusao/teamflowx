@@ -72,13 +72,12 @@ export default function TaskChecklist({ taskId, canEdit }: { taskId: string; can
               ) : (
                 <div className="flex items-center gap-2">
                   <label className="flex min-w-0 flex-1 items-start gap-2 py-2">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 size-4 shrink-0 accent-neutral-800"
+                    <Checkbox
+                      className="mt-0.5"
                       checked={item.isCompleted}
                       disabled={!canEdit || busy}
-                      onChange={(event) => {
-                        const isCompleted = event.target.checked;
+                      onCheckedChange={(checked) => {
+                        const isCompleted = checked === true;
                         void save(() => updateItem({ taskId, itemId: item.id, changes: { isCompleted } }).unwrap());
                       }}
                     />
@@ -119,3 +118,4 @@ export default function TaskChecklist({ taskId, canEdit }: { taskId: string; can
     </section>
   );
 }
+import { Checkbox } from "@/components/ui/checkbox";
