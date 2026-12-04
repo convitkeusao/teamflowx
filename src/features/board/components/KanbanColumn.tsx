@@ -164,16 +164,16 @@ export default memo(function KanbanColumn({
         </span>
         <h2 aria-label={column.name} className="min-w-0 flex-1">
           {showReorderHandle ? (
-            <button
+            <Button variant="ghost"
               ref={setActivatorNodeRef}
               type="button"
               {...attributes}
               {...listeners}
               aria-label={`Đổi vị trí cột ${column.name}`}
-              className="flex min-h-9 w-full min-w-0 touch-none cursor-grab items-center gap-2 rounded-md px-1 text-left text-sm select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing active:bg-accent aria-disabled:cursor-default"
+              className="flex min-h-9 w-full justify-start min-w-0 touch-none cursor-grab items-center gap-2 rounded-md px-1 text-left text-sm select-none active:cursor-grabbing active:bg-accent aria-disabled:cursor-default"
             >
               <ColumnHeading column={column} status={status} />
-            </button>
+            </Button>
           ) : (
             <span className="flex min-h-9 items-center gap-2 px-1 text-sm"><ColumnHeading column={column} status={status} /></span>
           )}

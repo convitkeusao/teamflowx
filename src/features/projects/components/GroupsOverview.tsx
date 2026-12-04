@@ -148,10 +148,10 @@ export default function GroupsOverview({
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visibleGroups.map((group) => (
             <li key={group.id}>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => onSelectGroup(group.id)}
-                className="dashboard-project-card group flex min-h-48 w-full flex-col items-start justify-between gap-4 rounded-lg border border-border bg-card p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="dashboard-project-card group flex min-h-48 w-full flex-col whitespace-normal items-start justify-between gap-4 rounded-lg border border-border bg-card p-5 text-left"
               >
                 <span className="flex w-full items-start justify-between gap-3">
                   <span className="dashboard-project-card-icon grid size-10 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent text-brand-text">
@@ -179,7 +179,7 @@ export default function GroupsOverview({
                   </span>
                   <span className="text-xs font-medium text-brand-text">Mở dự án</span>
                 </span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -204,12 +204,12 @@ export default function GroupsOverview({
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {templates.map((item) => (
             <li key={item.id}>
-              <button
+              <Button variant="ghost"
                 type="button"
                 aria-haspopup="dialog"
                 disabled={busy || loading || Boolean(listError)}
                 onClick={(event) => openCreateGroup(event, item)}
-                className="dashboard-template-card group grid h-full w-full gap-3 rounded-lg border border-border bg-card p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                className="dashboard-template-card group grid h-full w-full justify-normal gap-3 whitespace-normal rounded-lg border border-border bg-card p-4 text-left disabled:opacity-60"
               >
                 <span aria-hidden="true" className="dashboard-template-preview flex min-h-16 items-start gap-1.5 rounded-md border border-border bg-muted/45 p-2">
                   {item.columns.map((column) => (
@@ -224,7 +224,7 @@ export default function GroupsOverview({
                   <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
                 </span>
                 <span className="text-xs leading-5 text-muted-foreground">{item.columns.join(" · ")}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

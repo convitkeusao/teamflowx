@@ -1,8 +1,9 @@
+import { Button } from "@/components/ui/button";
 import { ChartColumn, History, LayoutDashboard, ListTodo, Settings, Tag, Users } from "lucide-react";
 import type { GroupsState } from "@/features/projects";
 import DashboardMenuTooltip from "./DashboardMenuTooltip";
 
-const row = "flex min-h-9 w-full items-center gap-3 rounded-md border-l-2 border-transparent px-2.5 text-left text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground [@media(max-height:480px)]:min-h-8 [@media(max-height:480px)]:py-1";
+const row = "flex min-h-9 w-full justify-start items-center gap-3 rounded-md border-l-2 border-transparent px-2.5 text-left text-muted-foreground transition-colors aria-[current=page]:border-primary aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground [@media(max-height:480px)]:min-h-8 [@media(max-height:480px)]:py-1";
 
 const groupItems = [
   { tab: "boards", label: "Bảng dự án", icon: LayoutDashboard },
@@ -31,7 +32,7 @@ export default function DashboardSidebar({ groupState, portalContainer, onNaviga
         <div className="space-y-0.5 [@media(max-height:480px)]:space-y-0">
           {groupItems.map(({ tab: target, label, icon: Icon }) => (
             <DashboardMenuTooltip key={target} label={label} enabled={compact} container={portalContainer}>
-              <button
+              <Button variant="ghost"
                 type="button"
                 disabled={!selectedGroup}
                 aria-current={!myTasksOpen && selectedGroup && tab === target ? "page" : undefined}
@@ -40,17 +41,17 @@ export default function DashboardSidebar({ groupState, portalContainer, onNaviga
                   setTab(target);
                   onNavigate();
                 }}
-                className={`${navRow} disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent`}
+                className={navRow}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span className={compact ? "sr-only" : "text-sm leading-5 font-medium"}>{label}</span>
-              </button>
+              </Button>
             </DashboardMenuTooltip>
           ))}
         </div>
         <div className="mt-2 border-t border-sidebar-border pt-2">
           <DashboardMenuTooltip label="Việc của tôi" enabled={compact} container={portalContainer}>
-            <button
+            <Button variant="ghost"
               type="button"
               aria-current={myTasksOpen ? "page" : undefined}
               onClick={() => {
@@ -61,7 +62,7 @@ export default function DashboardSidebar({ groupState, portalContainer, onNaviga
             >
               <ListTodo className="size-4 shrink-0" aria-hidden="true" />
               <span className={compact ? "sr-only" : "text-sm leading-5 font-medium"}>Việc của tôi</span>
-            </button>
+            </Button>
           </DashboardMenuTooltip>
         </div>
       </nav>

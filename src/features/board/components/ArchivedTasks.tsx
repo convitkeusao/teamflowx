@@ -37,13 +37,13 @@ export default function ArchivedTasks({ boardId, onOpen }: { boardId: string; on
             <ul className="divide-y divide-border border-y border-border">
               {data.items.map((task) => (
                 <li key={task.id}>
-                  <button type="button" onClick={() => onOpen(task.id)} className="grid w-full gap-1 px-2 py-2.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <Button variant="ghost" type="button" onClick={() => onOpen(task.id)} className="grid h-auto w-full justify-normal gap-1 whitespace-normal px-2 py-2.5 text-left sm:grid-cols-[minmax(0,1fr)_auto]">
                     <span className="min-w-0 break-words text-sm font-medium">
                       {task.taskNumber !== undefined && <><span className="mr-2 font-mono text-xs text-muted-foreground">R-{task.taskNumber}</span>{" "}</>}
                       {task.title}
                     </span>
                     <span className="text-xs text-muted-foreground">{task.column.name}{task.archivedAt ? ` · ${archiveDateFormat.format(new Date(task.archivedAt))}` : ""}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

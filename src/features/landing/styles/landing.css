@@ -55,52 +55,9 @@
   color: var(--landing-foreground);
 }
 
-.landing-page :is(.landing-primary-button, .landing-secondary-button) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-width: 1px;
-  border-radius: var(--radius);
-  white-space: nowrap;
-}
-
-.landing-page button:where(.landing-primary-button, .landing-secondary-button, .landing-menu-toggle):enabled {
-  cursor: pointer;
-}
-
-.landing-page .landing-primary-button:disabled {
-  opacity: 0.6;
-}
-
-.landing-page .landing-primary-button {
-  border-color: rgb(31 35 40 / 15%);
-  background: var(--primary);
-  color: var(--primary-foreground);
-  box-shadow: 0 1px 0 rgb(31 35 40 / 6%);
-}
-
-.landing-page .landing-primary-button:not(:disabled):hover {
-  background: var(--primary-hover);
-}
-
-.landing-page .landing-primary-button:focus-visible,
-.landing-page .landing-secondary-button:focus-visible,
-.landing-page .landing-menu-toggle:focus-visible,
 .landing-page .landing-nav-link:focus-visible {
   outline: 2px solid var(--landing-blue);
   outline-offset: 3px;
-}
-
-.landing-page .landing-secondary-button {
-  border-color: var(--landing-border);
-  background: var(--landing-card);
-  color: var(--landing-foreground);
-}
-
-.landing-page .landing-secondary-button:hover {
-  border-color: color-mix(in srgb, var(--landing-blue) 44%, var(--landing-border));
-  background: var(--landing-surface);
-  color: var(--landing-foreground);
 }
 
 .landing-page .landing-email-group {
@@ -127,13 +84,6 @@
 .landing-page .landing-email-input::placeholder {
   color: var(--landing-muted);
   opacity: 1;
-}
-
-.landing-page .landing-menu-toggle {
-  border: 1px solid var(--landing-border);
-  border-radius: var(--radius);
-  background: var(--landing-surface);
-  color: var(--landing-foreground);
 }
 
 .landing-page .landing-mobile-menu {
@@ -422,17 +372,6 @@
   transition: background-color 120ms ease, color 120ms ease;
 }
 
-.landing-page .landing-comment-pause:hover {
-  background: var(--landing-surface);
-  color: var(--landing-foreground);
-}
-
-.landing-page .landing-comment-pause:focus-visible {
-  z-index: 1;
-  outline: 2px solid var(--landing-blue);
-  outline-offset: -3px;
-}
-
 @keyframes landing-comment-marquee {
   to {
     transform: translateX(-50%);
@@ -650,10 +589,6 @@
 .landing-page :is(.landing-faq-item summary, .landing-support-field):focus-visible {
   outline: 2px solid var(--landing-blue);
   outline-offset: -2px;
-}
-
-.landing-page .landing-support-panel .landing-primary-button {
-  border-radius: 6px;
 }
 
 .landing-page .landing-cta {

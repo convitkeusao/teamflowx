@@ -71,7 +71,7 @@ export default function GroupBoards({
           {boards.length > 1 && visibleBoards.length > 0 && (
           <div className="flex gap-4 overflow-x-auto border-b border-border px-4" role="group" aria-label="Chọn bảng công việc">
             {visibleBoards.map((board) => (
-              <button
+              <Button variant="ghost"
                 type="button"
                 key={board.id}
                 onClick={() => setSelectedBoardId(board.id)}
@@ -85,7 +85,7 @@ export default function GroupBoards({
               >
                 <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 truncate font-medium">{board.name}</span>
-              </button>
+              </Button>
             ))}
           </div>
           )}

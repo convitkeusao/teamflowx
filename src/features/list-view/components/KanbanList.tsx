@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CircleAlert } from "lucide-react";
 import { isTaskOverdue, selectListRows, type KanbanLane } from "@/features/board";
@@ -103,12 +104,12 @@ export default function KanbanList({ columns, now, onOpenTask }: {
               style={{ top: index * rowHeight, height: rowHeight }}
             >
               <div role="cell" className="min-w-0">
-                <button
+                <Button variant="link"
                   type="button"
                   aria-haspopup="dialog"
                   data-row-button={index}
                   tabIndex={index === tabIndex ? 0 : -1}
-                  className="block w-full truncate rounded-sm text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="block h-auto min-h-0 w-full truncate px-0 py-0 text-left"
                   title={task.title}
                   onFocus={() => { setFocusedId(task.id); setActiveId(task.id); }}
                   onBlur={() => setFocusedId(undefined)}
@@ -118,7 +119,7 @@ export default function KanbanList({ columns, now, onOpenTask }: {
                   {task.title}
                   {task.reviewPending && <span className="ml-2 text-xs text-status-warning-foreground">Chờ duyệt</span>}
                   {task.isCompleted && <span className="sr-only">, đã hoàn thành</span>}
-                </button>
+                </Button>
               </div>
               <span role="cell" className="truncate" title={columnName}>{columnName}</span>
               <span role="cell" className="truncate" title={task.assignee?.fullName}>{task.assignee?.fullName ?? "Chưa phân công"}</span>

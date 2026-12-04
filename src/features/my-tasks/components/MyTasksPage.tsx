@@ -51,14 +51,14 @@ export default function MyTasksPage({ groups, portalContainer }: {
           {data.items.map((task) => (
             <li key={task.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(11rem,auto)]">
               <div className="min-w-0 [overflow-wrap:anywhere]">
-                <button
+                <Button variant="link"
                   type="button"
                   aria-haspopup="dialog"
-                  className="rounded-sm text-left font-semibold hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="h-auto min-h-0 max-w-full whitespace-normal px-0 py-0 text-left"
                   onClick={(event) => openTask(event, task)}
                 >
                   {task.title}
-                </button>
+                </Button>
                 <p className="text-sm text-muted-foreground">
                   <Link className="text-brand-text underline-offset-2 hover:underline" to={projectPath(task.project.id)}>{task.project.name}</Link>
                   {" · "}{task.boardName}{" · "}{task.column.name}
