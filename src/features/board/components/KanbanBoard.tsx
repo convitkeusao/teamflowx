@@ -3,7 +3,6 @@ import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortabl
 import { useCallback, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { useNotification } from "@/app/providers/useNotification";
-import ActivityGridBackground from "@/components/ui/activity-grid-background";
 import { Archive, Check, Columns3, List, LoaderCircle, Lock, LockOpen, MoreHorizontal, Plus, Redo2, Undo2, X } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -218,13 +217,8 @@ export default function KanbanBoard({
         onDragCancel={cancelDrag}
         onDragEnd={finishDrag}
       >
-        <div className={`relative isolate flex min-h-48 flex-1 ${isDragging ? "cursor-grabbing" : ""}`}>
-          <ActivityGridBackground
-            className="activity-grid-background--canvas"
-            trackPointerOnParent={!isDragging}
-            showTopline={false}
-          />
-          <div className="relative z-10 flex min-h-48 min-w-0 flex-1 items-start gap-3 overflow-x-auto px-3 py-4 sm:px-4">
+        <div className={`flex min-h-48 flex-1 ${isDragging ? "cursor-grabbing" : ""}`}>
+          <div className="flex min-h-48 min-w-0 flex-1 items-start gap-3 overflow-x-auto px-3 py-4 sm:px-4">
             <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
             {boardColumns.map((column) => (
               <KanbanColumn
