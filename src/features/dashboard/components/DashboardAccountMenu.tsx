@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
@@ -20,10 +21,10 @@ export default function DashboardAccountMenu({
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button
+        <Button variant="ghost"
           type="button"
           aria-label={user ? `${name} · Tài khoản` : "Tài khoản"}
-          className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-transparent px-1.5 text-left transition-colors hover:border-border hover:bg-muted"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-transparent px-1.5 text-left transition-colors hover:border-border"
         >
           {user ? (
             <MemberAvatar
@@ -36,7 +37,7 @@ export default function DashboardAccountMenu({
           )}
           <span className="hidden max-w-32 truncate font-semibold sm:block">{name}</span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </button>
+        </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal container={dashboardRoot}>
         <DropdownMenu.Content

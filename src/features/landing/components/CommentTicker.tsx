@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Pause, Play } from "lucide-react";
 
@@ -108,14 +109,14 @@ export default function CommentTicker() {
           </div>
         ))}
       </div>
-      <button
+      <Button
         type="button"
-        className="landing-comment-pause"
+        variant="outline" className="landing-comment-pause"
         aria-label={isPaused ? "Tiếp tục cuộn đánh giá" : "Tạm dừng cuộn đánh giá"}
         onClick={() => setIsPaused((paused) => !paused)}
       >
         {isPaused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-      </button>
+      </Button>
     </section>
   );
 }

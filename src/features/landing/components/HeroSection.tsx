@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -211,10 +212,12 @@ export default function HeroSection({
         </h1>
         {signedIn ? (
           <div className="landing-enter landing-enter--delayed mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link to={destination} className="landing-primary-button h-11 gap-2 px-5 text-sm font-semibold">
-              Mở workspace
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+            <Button asChild size="lg">
+              <Link to={destination}>
+                Mở workspace
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
         ) : (
           <div className="landing-enter landing-enter--delayed mx-auto mt-8 flex max-w-2xl flex-col justify-center gap-3 sm:flex-row">
@@ -233,31 +236,31 @@ export default function HeroSection({
                 onChange={(event) => setEmail(event.target.value)}
                 className="landing-email-input h-11 min-w-0 flex-1 px-3 text-sm outline-none"
               />
-              <button
+              <Button
                 type="submit"
-                className="landing-primary-button h-11 shrink-0 px-3 text-sm font-semibold sm:px-5"
+                size="lg"
               >
                 Đăng nhập
-              </button>
+              </Button>
             </form>
             <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
-              <button
+              <Button
                 type="button"
-                className="landing-secondary-button h-11 sm:h-[3.375rem] gap-2 px-3 text-sm font-semibold sm:px-5"
+                variant="outline" size="lg" className="sm:h-full"
                 onClick={() => window.location.assign(getOAuthUrl("github"))}
               >
                 <GitHubMark />
                 GitHub
-              </button>
+              </Button>
               <span className="text-sm text-muted-foreground">hoặc</span>
-              <button
+              <Button
                 type="button"
-                className="landing-secondary-button h-11 sm:h-[3.375rem] gap-2 px-3 text-sm font-semibold sm:px-5"
+                variant="outline" size="lg" className="sm:h-full"
                 onClick={() => window.location.assign(getOAuthUrl("google"))}
               >
                 <img src={googleMark} alt="" width={18} height={18} className="shrink-0" />
                 Google
-              </button>
+              </Button>
             </div>
           </div>
         )}

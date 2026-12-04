@@ -86,18 +86,18 @@ export default function GroupTags({ tags, busy, onCreate, onViewMembers }: {
           <ul className="divide-y divide-border" role="list">
             {visibleTags.map((tag) => (
               <li key={tag.id}>
-                <button
+                <Button variant="ghost"
                   type="button"
                   aria-label={`Xem thành viên có nhãn ${tag.name}`}
                   onClick={() => onViewMembers(tag.id)}
-                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                  className="flex h-auto w-full items-center justify-between gap-3 whitespace-normal py-2.5 text-left"
                 >
                   <TagChip tag={tag} />
                   <span className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground">
                     {tag.memberCount} thành viên
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

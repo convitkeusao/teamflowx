@@ -48,26 +48,26 @@ export default function AccountPage({
 
         <nav aria-label="Cài đặt tài khoản" className="flex h-fit flex-col self-start border border-border bg-card p-1">
           {sections.map(({ id, label, icon: Icon }) => (
-            <button
+            <Button variant="ghost"
               key={id}
               type="button"
               aria-pressed={section === id}
               onClick={() => setSection(id)}
-              className={`flex min-h-9 w-full items-center gap-2.5 px-3 text-left text-sm font-medium transition-colors ${
+              className={`flex min-h-9 w-full justify-start items-center gap-2.5 px-3 text-left text-sm font-medium transition-colors ${
                 section === id
                   ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  : "text-muted-foreground"
               }`}
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" /> {label}
-            </button>
+            </Button>
           ))}
           <div className="mt-1 border-t border-border pt-2">
             <Button
               type="button"
               variant="ghost"
               onClick={() => navigate(-1)}
-              className="w-full justify-start gap-2.5 px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="w-full justify-start gap-2.5 px-3 text-muted-foreground"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Quay lại
