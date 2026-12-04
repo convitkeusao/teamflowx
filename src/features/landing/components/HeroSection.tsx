@@ -188,7 +188,11 @@ export default function HeroSection({
 
   const handleEmailSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate(`/auth?email=${encodeURIComponent(email.trim())}`);
+    const address = email.trim();
+    navigate({
+      pathname: destination,
+      search: address ? new URLSearchParams({ email: address }).toString() : "",
+    });
   };
 
   return (
@@ -227,7 +231,6 @@ export default function HeroSection({
                 placeholder="Nhập email của bạn"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                required
                 className="landing-email-input h-11 min-w-0 flex-1 px-3 text-sm outline-none"
               />
               <button
