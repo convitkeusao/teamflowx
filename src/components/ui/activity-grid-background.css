@@ -6,15 +6,6 @@
   border-inline: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
-.activity-grid-background--canvas {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  min-height: 0;
-  border: 0;
-  pointer-events: none;
-}
-
 .activity-grid-background__topline,
 .activity-grid-background::after {
   position: absolute;
