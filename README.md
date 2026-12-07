@@ -2,20 +2,17 @@
 
 React + TypeScript frontend for the TeamflowX API.
 
-## Run locally
+## Chạy frontend local
 
-1. Start the TeamflowX backend in its own checkout with `npm run start:dev`.
-2. Ensure the backend `.env` contains `FRONTEND_URL="http://localhost:5173"` (the API uses this origin for CORS and cookie-origin protection).
-3. In this directory, run:
+1. Dùng Node.js 24.15 trở lên trong nhánh 24 cùng npm. [Cài và chạy backend](https://github.com/convitkeusao/teamflowx-api) ở terminal riêng rồi kiểm tra `http://localhost:3000/health/ready`.
+2. Ở thư mục gốc của repo frontend (`frontend` trong workspace chung), chạy `npm ci`. Frontend mặc định gọi `http://localhost:3000`. Nếu cần đổi địa chỉ API, tạo `.env.local` từ `.env.example` bằng `Copy-Item .env.example .env.local` trong PowerShell hoặc `cp .env.example .env.local` trên macOS/Linux, rồi sửa `VITE_API_URL`.
+3. Chạy `npm run dev` và mở `http://localhost:5173`. Nếu Vite dùng cổng khác, cập nhật `FRONTEND_URL` trong `.env` của backend theo đúng địa chỉ Vite in ra rồi khởi động lại backend. Backend dùng origin này cho CORS và xác thực qua cookie HTTP-only.
 
-   ```sh
-   npm install
-   npm run dev
-   ```
+Để đăng nhập bằng email trên máy local, [chạy mail worker](https://github.com/convitkeusao/teamflowx-mail-worker#chạy-mail-worker-local) và lấy mã OTP từ terminal của worker.
 
-4. Open `http://localhost:5173`. The frontend calls `http://localhost:3000` by default.
+Để xem thử bản build, chạy `npm run build` rồi `npm run preview`. Vite Preview dùng `http://localhost:4173` theo mặc định. Thêm origin này vào `FRONTEND_URL` của backend, phân cách các origin bằng dấu phẩy, nếu cần gọi API từ bản preview.
 
-To use another API origin, create `.env.local` from `.env.example` and set `VITE_API_URL`. Authentication uses the backend's HTTP-only cookies; the frontend does not store access or refresh tokens in browser storage.
+## Realtime deployment
 
 Socket.IO uses WebSocket only. For Railway with the frontend on Vercel, build
 with `VITE_API_URL=https://api.example.com`, where the API custom domain and
@@ -90,3 +87,5 @@ npm run typecheck
 npm run build
 npm run lint
 ```
+
+If your workspace includes the separate regression suite in `test/`, run `npm --prefix test ci` followed by `npm test`.
