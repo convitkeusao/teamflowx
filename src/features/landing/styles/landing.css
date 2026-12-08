@@ -101,7 +101,7 @@
   min-height: 100svh;
 }
 
-.landing-page #landing-main > :is(#features, #comments, #faq) {
+.landing-page #landing-main > #features {
   margin-top: 0;
 }
 
@@ -196,218 +196,6 @@
 @keyframes landing-grid-cell-glow {
   0%, 35% { opacity: 1; }
   100% { opacity: 0; }
-}
-
-.landing-page .landing-comment-ticker {
-  display: flex;
-  position: relative;
-  min-height: 0;
-  padding-block: 48px;
-  align-items: center;
-  border-block: 0;
-  background: var(--landing-background);
-  margin-block: 0;
-  overflow: hidden;
-}
-
-.landing-page .landing-comment-label {
-  display: flex;
-  flex: 0 0 160px;
-  height: 288px;
-  align-items: center;
-  gap: 10px;
-  border-block: 1px solid var(--landing-border);
-  border-right: 0;
-  padding: 0 20px;
-  color: var(--landing-muted);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.landing-page .landing-comment-label svg {
-  color: var(--landing-blue);
-}
-
-.landing-page .landing-comment-viewport {
-  min-width: 0;
-  flex: 1;
-  container-type: inline-size;
-  overflow: hidden;
-}
-
-.landing-page .landing-comment-rows {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-  height: 288px;
-  grid-template-rows: repeat(3, minmax(96px, 1fr));
-  border-block: 1px solid var(--landing-border);
-  border-left: 1px solid color-mix(in srgb, var(--landing-border) 65%, transparent);
-}
-
-.landing-page .landing-comment-viewport + .landing-comment-viewport {
-  border-top: 1px solid color-mix(in srgb, var(--landing-border) 65%, transparent);
-}
-
-.landing-page .landing-comment-viewport--row-2 .landing-comment-track {
-  animation-direction: reverse;
-  animation-duration: 52s;
-}
-
-.landing-page .landing-comment-viewport--row-3 .landing-comment-track {
-  animation-duration: 38s;
-}
-
-.landing-page .landing-comment-viewport:focus-visible {
-  outline: 2px solid var(--landing-blue);
-  outline-offset: -2px;
-}
-
-.landing-page .landing-comment-track {
-  display: flex;
-  width: max-content;
-  height: 100%;
-  animation: landing-comment-marquee 44s linear infinite;
-}
-
-.landing-page .landing-comment-track--paused {
-  animation-play-state: paused;
-}
-
-@media (hover: hover) {
-  .landing-page .landing-comment-viewport:hover .landing-comment-track {
-    animation-play-state: paused;
-  }
-}
-
-.landing-page .landing-comment-group {
-  display: flex;
-  width: max-content;
-  flex: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.landing-page .landing-comment-item {
-  display: flex;
-  width: max(420px, 25cqw);
-  flex: none;
-  height: 100%;
-  min-height: 96px;
-  align-items: center;
-  gap: 8px;
-  border-right: 1px solid color-mix(in srgb, var(--landing-border) 65%, transparent);
-  padding: 12px 16px;
-}
-
-.landing-page .landing-comment-avatar {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.landing-page .landing-comment-avatar--blue {
-  background: var(--landing-blue-muted);
-  color: var(--landing-blue-text);
-}
-
-.landing-page .landing-comment-avatar--green {
-  background: var(--landing-green-muted);
-  color: var(--landing-green-text);
-}
-
-.landing-page .landing-comment-avatar--purple {
-  background: var(--landing-purple-muted);
-  color: var(--landing-purple-text);
-}
-
-.landing-page .landing-comment-avatar--amber {
-  background: var(--landing-amber-muted);
-  color: var(--landing-amber-text);
-}
-
-.landing-page .landing-comment-attribution {
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.landing-page .landing-comment-attribution {
-  color: var(--landing-muted);
-  font-size: 12px;
-}
-
-.landing-page .landing-comment-attribution strong {
-  color: var(--landing-foreground);
-  font-weight: 600;
-}
-
-.landing-page .landing-comment-message {
-  margin: 5px 0 0;
-  color: var(--landing-foreground);
-  font-size: 14px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.landing-page .landing-comment-pause {
-  display: grid;
-  width: 56px;
-  height: 288px;
-  flex: 0 0 56px;
-  place-items: center;
-  border: 0;
-  border-block: 1px solid var(--landing-border);
-  border-left: 1px solid var(--landing-border);
-  background: var(--landing-card);
-  color: var(--landing-muted);
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-@keyframes landing-comment-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (max-width: 640px) {
-  .landing-page .landing-comment-ticker {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px;
-    min-height: 0;
-  }
-
-  .landing-page .landing-comment-label {
-    grid-column: 1 / -1;
-    border-right: 0;
-    border-bottom: 1px solid var(--landing-border);
-    padding-block: 12px;
-  }
-
-  .landing-page .landing-comment-pause {
-    width: auto;
-  }
-
-  .landing-page .landing-comment-rows {
-    grid-template-rows: repeat(3, 104px);
-    border-left: 0;
-  }
-
-  .landing-page .landing-comment-item {
-    width: 100cqw;
-  }
-
-  .landing-page .landing-comment-message {
-    font-size: 13px;
-  }
 }
 
 .landing-page .landing-muted {
@@ -570,27 +358,6 @@
   }
 }
 
-.landing-page :is(.landing-help-section, .landing-faq-list, .landing-faq-toggle, .landing-support-panel, .landing-support-field) {
-  border-color: var(--landing-border);
-  background: var(--landing-card);
-}
-
-.landing-page .landing-faq-item + .landing-faq-item {
-  border-top: 1px solid var(--landing-border);
-}
-
-.landing-page .landing-faq-item :is(summary:hover, summary:focus-visible) .landing-faq-toggle,
-.landing-page .landing-faq-item[open] .landing-faq-toggle {
-  border-color: var(--landing-blue-muted);
-  background: var(--landing-blue-muted);
-  color: var(--landing-blue-text);
-}
-
-.landing-page :is(.landing-faq-item summary, .landing-support-field):focus-visible {
-  outline: 2px solid var(--landing-blue);
-  outline-offset: -2px;
-}
-
 .landing-page .landing-cta {
   border: 1px solid var(--landing-border);
   border-radius: var(--radius);
@@ -618,19 +385,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-page .landing-comment-track {
-    animation: none;
-  }
-
-  .landing-page .landing-comment-viewport {
-    overflow-x: auto;
-  }
-
-  .landing-page .landing-comment-group--clone,
-  .landing-page .landing-comment-pause {
-    display: none;
-  }
-
   .landing-page .landing-nav-link {
     transition-duration: 0ms;
   }

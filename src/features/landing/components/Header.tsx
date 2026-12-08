@@ -32,8 +32,6 @@ export function Header({
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-7 md:flex">
           <a href="#features" className="landing-nav-link text-sm">Tính năng</a>
-          <a href="#comments" className="landing-nav-link text-sm">Đánh giá</a>
-          <a href="#faq" className="landing-nav-link text-sm">Câu hỏi</a>
           <Button asChild variant="outline">
             <Link to={destination}>
               {actionLabel}
@@ -60,8 +58,6 @@ export function Header({
           className={`landing-mobile-menu absolute inset-x-0 top-full gap-1 px-4 py-3 md:hidden ${mobileMenuOpen ? "grid" : "hidden"}`}
         >
           <a href="#features" className="landing-nav-link px-3 py-2.5 text-sm" onClick={() => setMobileMenuOpen(false)}>Tính năng</a>
-          <a href="#comments" className="landing-nav-link px-3 py-2.5 text-sm" onClick={() => setMobileMenuOpen(false)}>Đánh giá</a>
-          <a href="#faq" className="landing-nav-link px-3 py-2.5 text-sm" onClick={() => setMobileMenuOpen(false)}>Câu hỏi</a>
           <Button asChild variant="outline" size="lg" className="mt-2">
             <Link to={destination} onClick={() => setMobileMenuOpen(false)}>
               {actionLabel}
