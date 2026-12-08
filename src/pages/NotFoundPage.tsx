@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 export default function NotFoundPage() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="activity-grid-surface flex flex-1 flex-col py-12 items-center justify-center gap-4 px-6 text-center text-foreground">
+      <main className="flex flex-1 flex-col py-12 items-center justify-center gap-4 px-6 text-center text-foreground">
         <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
           404
         </p>
