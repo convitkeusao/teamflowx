@@ -18,18 +18,23 @@
   padding: 48px 16px;
 }
 
-.auth-page .auth-activity-background {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  min-height: 0;
-}
-
 .auth-page .auth-content {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 400px;
+  max-width: 380px;
+}
+
+.auth-page .auth-footer {
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px 16px;
+}
+
+.auth-page .auth-footer-worm {
+  width: 120px;
+  max-width: 100%;
+  height: auto;
 }
 
 .auth-page .auth-panel {
