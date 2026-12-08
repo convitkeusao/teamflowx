@@ -108,7 +108,7 @@ export default function DashboardPage() {
     >
       <ConfirmationProvider container={dashboardRoot}>
         <header className="shrink-0 border-b border-border bg-card">
-          <div className="flex h-14 items-center justify-between gap-3 px-4 py-1.5 sm:px-5 [@media(max-height:480px)]:min-h-12">
+          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 xl:px-0 [@media(max-height:480px)]:min-h-12">
             <div className="flex shrink-0 items-center justify-self-start gap-1.5">
               {showProjectMenu && (
                 <Button
@@ -126,15 +126,6 @@ export default function DashboardPage() {
                 </Button>
               )}
               <Brand to="/dashboard" onClick={closeMenuOnMobile} />
-            </div>
-            <div className="ml-auto flex shrink-0 items-center justify-self-end gap-1.5">
-              {!dashboardLoading && <DashboardAccountMenu
-                user={user}
-                dashboardRoot={dashboardRoot}
-                accountOpen={accountOpen}
-                signOut={signOut}
-                onNavigate={closeMenuOnMobile}
-              />}
             </div>
           </div>
         </header>
@@ -162,6 +153,19 @@ export default function DashboardPage() {
                     onSelectProjectSection={() => setMyTasksPath(null)}
                   />
                 </div>
+                {!dashboardLoading && (
+                  <div className="shrink-0 border-t border-sidebar-border px-1 py-2">
+                    <DashboardAccountMenu
+                      user={user}
+                      dashboardRoot={dashboardRoot}
+                      accountOpen={accountOpen}
+                      signOut={signOut}
+                      onNavigate={closeMenuOnMobile}
+                      variant="sidebar"
+                      compact={!menuOpen}
+                    />
+                  </div>
+                )}
                 <div className="flex shrink-0 justify-center border-t border-sidebar-border pt-2">
                   <DashboardMenuTooltip label="Mở menu" enabled={!menuOpen} container={dashboardRoot}>
                     <Button
@@ -196,7 +200,21 @@ export default function DashboardPage() {
           >
             <Suspense fallback={null}>
               {accountOpen ? (
-                dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? <AccountPage user={user} /> : dashboardError && (
+                dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? (
+                  <AccountPage
+                    user={user}
+                    accountActions={
+                      <DashboardAccountMenu
+                        user={user}
+                        dashboardRoot={dashboardRoot}
+                        accountOpen={accountOpen}
+                        signOut={signOut}
+                        onNavigate={closeMenuOnMobile}
+                        variant="sidebar"
+                      />
+                    }
+                  />
+                ) : dashboardError && (
                   <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight">Tài khoản</h1>
                     <p role="alert" className="text-sm text-destructive">{dashboardError}</p>
@@ -208,24 +226,36 @@ export default function DashboardPage() {
               ) : pendingProject ? (
                 <BoardLoading />
               ) : !selectedGroup ? (
-                <GroupsOverview
-                  groups={groups}
-                  search={projectSearch}
-                  onSearchChange={setProjectSearch}
-                  roleName={roleName}
-                  busy={busy}
-                  groupName={groupName}
-                  showCreateGroup={showCreateGroup}
-                  portalContainer={dashboardRoot}
-                  error={groupError}
-                  loading={loading || dashboardLoading}
-                  listError={groupState.listError}
-                  onRetry={groupState.retryGroups}
-                  onGroupNameChange={setGroupName}
-                  onShowCreateGroup={setShowCreateGroup}
-                  onCreateGroup={createGroup}
-                  onSelectGroup={selectGroup}
-                />
+                <div className="mx-auto grid w-full max-w-6xl items-start gap-5 xl:grid-cols-[18rem_minmax(0,1fr)]">
+                  <aside aria-label="Tài khoản" className="min-w-0">
+                    <DashboardAccountMenu
+                      user={user}
+                      dashboardRoot={dashboardRoot}
+                      accountOpen={accountOpen}
+                      signOut={signOut}
+                      onNavigate={closeMenuOnMobile}
+                      variant="profile"
+                    />
+                  </aside>
+                  <GroupsOverview
+                    groups={groups}
+                    search={projectSearch}
+                    onSearchChange={setProjectSearch}
+                    roleName={roleName}
+                    busy={busy}
+                    groupName={groupName}
+                    showCreateGroup={showCreateGroup}
+                    portalContainer={dashboardRoot}
+                    error={groupError}
+                    loading={loading || dashboardLoading}
+                    listError={groupState.listError}
+                    onRetry={groupState.retryGroups}
+                    onGroupNameChange={setGroupName}
+                    onShowCreateGroup={setShowCreateGroup}
+                    onCreateGroup={createGroup}
+                    onSelectGroup={selectGroup}
+                  />
+                </div>
               ) : (
                 <GroupDetails
                   groupState={groupState}

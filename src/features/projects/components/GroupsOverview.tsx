@@ -47,12 +47,12 @@ export default function GroupsOverview({
   }
 
   return (
-    <div className="mx-auto max-w-5xl text-foreground">
+    <div className="min-w-0 text-foreground">
       <Dialog open={showCreateGroup} onOpenChange={(open) => { if (!busy) onShowCreateGroup(open); }}>
         <DialogContent
           portalContainer={portalContainer}
           showCloseButton
-          className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg sm:max-w-xl sm:p-5"
+          className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto rounded-none border border-border bg-card p-4 text-card-foreground shadow-lg [&_[data-slot=dialog-close]]:rounded-none sm:max-w-xl sm:p-5"
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -77,10 +77,11 @@ export default function GroupsOverview({
                 autoFocus
                 disabled={busy}
                 placeholder="Ví dụ: Website ra mắt"
+                className="rounded-none"
               />
             </div>
             <ProjectDescriptionField value={description} onChange={setDescription} disabled={busy} />
-            {error && <NotificationBox tone="error" message={error} dismissible={false} />}
+            {error && <NotificationBox tone="error" message={error} dismissible={false} squareCorners />}
             <DialogFooter className="border-t border-border pt-4">
               <Button type="button" variant="outline" className="rounded-none" disabled={busy} onClick={() => onShowCreateGroup(false)}>Hủy</Button>
               <Button type="submit" className="rounded-none" disabled={busy || !groupName.trim()}>
@@ -117,7 +118,7 @@ export default function GroupsOverview({
                 type="search"
                 aria-label="Tìm dự án"
                 placeholder="Tìm dự án…"
-                className="pl-9"
+                className="rounded-none pl-9"
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
               />
@@ -129,49 +130,53 @@ export default function GroupsOverview({
         )}
 
         {loading ? <ProjectCardsLoading /> : listError ? (
-          <div className="grid justify-items-start gap-3 rounded-xl border border-border bg-card p-5">
+          <div className="grid justify-items-start gap-3 rounded-none border border-border bg-card p-5">
             <p role="alert" className="text-sm text-destructive">{listError}</p>
             <Button type="button" variant="outline" className="rounded-none" onClick={onRetry}>Thử lại</Button>
           </div>
         ) : visibleGroups.length > 0 ? (
-          <ul className="space-y-2">
+          <ul className="grid items-stretch gap-3 sm:grid-cols-2">
             {visibleGroups.map((group) => (
               <li key={group.id}>
                 <button
                   type="button"
                   onClick={() => onSelectGroup(group.id)}
-                  className="dashboard-project-card group flex w-full items-center gap-3 rounded-none border border-border bg-card px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="dashboard-project-card group flex h-full min-h-40 w-full flex-col items-start rounded-none border border-border bg-card p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  <FolderKanban className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="block font-medium [overflow-wrap:anywhere]">{group.name}</span>
+                  <span className="flex w-full items-center justify-between">
+                    <span className="grid size-10 place-items-center bg-muted text-muted-foreground">
+                      <FolderKanban className="size-5" aria-hidden="true" />
+                    </span>
+                    <ArrowUpRight className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden="true" />
+                  </span>
+                  <span className="mt-4 flex min-w-0 w-full flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="font-semibold [overflow-wrap:anywhere]">{group.name}</span>
                       <span className="text-xs text-muted-foreground">{roleName[group.role]}</span>
                     </span>
                     {group.description && (
-                      <span className="mt-0.5 block line-clamp-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                      <span className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
                         {group.description}
                       </span>
                     )}
+                    {group.githubRepositoryName && (
+                      <span className="mt-2 flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+                        <GitFork className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{group.githubRepositoryName}</span>
+                      </span>
+                    )}
                   </span>
-                  {group.githubRepositoryName && (
-                    <span className="hidden max-w-48 items-center gap-1.5 truncate text-xs text-muted-foreground sm:flex">
-                      <GitFork className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{group.githubRepositoryName}</span>
-                    </span>
-                  )}
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </button>
               </li>
             ))}
           </ul>
         ) : groups.length > 0 ? (
-          <div role="status" className="rounded-xl border border-dashed border-border bg-card px-5 py-8 text-center">
+          <div role="status" className="rounded-none border border-dashed border-border bg-card px-5 py-8 text-center">
             <p className="font-medium">Không tìm thấy dự án phù hợp</p>
             <Button type="button" variant="outline" className="mt-3 rounded-none" onClick={() => onSearchChange("")}>Xóa tìm kiếm</Button>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border bg-card px-5 py-8 text-center">
+          <div className="rounded-none border border-dashed border-border bg-card px-5 py-8 text-center">
             <p className="font-medium">Bạn chưa có dự án nào</p>
             <p className="mt-1 text-sm text-muted-foreground">Tạo dự án đầu tiên để bắt đầu.</p>
           </div>
