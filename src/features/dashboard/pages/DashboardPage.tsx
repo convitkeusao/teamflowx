@@ -107,29 +107,6 @@ export default function DashboardPage() {
       }}
     >
       <ConfirmationProvider container={dashboardRoot}>
-        <header className="shrink-0 border-b border-border bg-card">
-          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 xl:px-0 [@media(max-height:480px)]:min-h-12">
-            <div className="flex shrink-0 items-center justify-self-start gap-1.5">
-              {showProjectMenu && (
-                <Button
-                  ref={menuToggleRef}
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  className="size-10 lg:hidden"
-                  aria-controls="dashboard-menu"
-                  aria-expanded={menuOpen}
-                  aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
-                  onClick={() => setMenuOpen((open) => !open)}
-                >
-                  {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-                </Button>
-              )}
-              <Brand to="/dashboard" onClick={closeMenuOnMobile} />
-            </div>
-          </div>
-        </header>
-
         <div className="relative flex min-h-0 w-full flex-1">
           {showProjectMenu && menuOpen && (
             <div aria-hidden="true" className="absolute inset-0 z-10 touch-none bg-black/25 lg:hidden" onClick={closeMenuOnMobile} />
@@ -153,19 +130,6 @@ export default function DashboardPage() {
                     onSelectProjectSection={() => setMyTasksPath(null)}
                   />
                 </div>
-                {!dashboardLoading && (
-                  <div className="shrink-0 border-t border-sidebar-border px-1 py-2">
-                    <DashboardAccountMenu
-                      user={user}
-                      dashboardRoot={dashboardRoot}
-                      accountOpen={accountOpen}
-                      signOut={signOut}
-                      onNavigate={closeMenuOnMobile}
-                      variant="sidebar"
-                      compact={!menuOpen}
-                    />
-                  </div>
-                )}
                 <div className="flex shrink-0 justify-center border-t border-sidebar-border pt-2">
                   <DashboardMenuTooltip label="Mở menu" enabled={!menuOpen} container={dashboardRoot}>
                     <Button
@@ -198,22 +162,39 @@ export default function DashboardPage() {
                 : "bg-muted/30 px-4 py-5 sm:px-6 sm:py-7"
               }`}
           >
+            <div className={`mx-auto mb-5 flex w-full max-w-6xl items-center justify-between gap-3 ${showBoardCanvas ? "px-4 sm:px-6" : ""}`}>
+              <div className="flex min-w-0 items-center gap-1.5">
+                {showProjectMenu && (
+                  <Button
+                    ref={menuToggleRef}
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-10 shrink-0 lg:hidden"
+                    aria-controls="dashboard-menu"
+                    aria-expanded={menuOpen}
+                    aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
+                    onClick={() => setMenuOpen((open) => !open)}
+                  >
+                    {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                  </Button>
+                )}
+                <Brand to="/dashboard" onClick={closeMenuOnMobile} />
+              </div>
+              {!dashboardLoading && (
+                <DashboardAccountMenu
+                  user={user}
+                  dashboardRoot={dashboardRoot}
+                  accountOpen={accountOpen}
+                  signOut={signOut}
+                  onNavigate={closeMenuOnMobile}
+                />
+              )}
+            </div>
             <Suspense fallback={null}>
               {accountOpen ? (
                 dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? (
-                  <AccountPage
-                    user={user}
-                    accountActions={
-                      <DashboardAccountMenu
-                        user={user}
-                        dashboardRoot={dashboardRoot}
-                        accountOpen={accountOpen}
-                        signOut={signOut}
-                        onNavigate={closeMenuOnMobile}
-                        variant="sidebar"
-                      />
-                    }
-                  />
+                  <AccountPage user={user} />
                 ) : dashboardError && (
                   <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight">Tài khoản</h1>
@@ -226,17 +207,7 @@ export default function DashboardPage() {
               ) : pendingProject ? (
                 <BoardLoading />
               ) : !selectedGroup ? (
-                <div className="mx-auto grid w-full max-w-6xl items-start gap-5 xl:grid-cols-[18rem_minmax(0,1fr)]">
-                  <aside aria-label="Tài khoản" className="min-w-0">
-                    <DashboardAccountMenu
-                      user={user}
-                      dashboardRoot={dashboardRoot}
-                      accountOpen={accountOpen}
-                      signOut={signOut}
-                      onNavigate={closeMenuOnMobile}
-                      variant="profile"
-                    />
-                  </aside>
+                <div className="mx-auto w-full max-w-6xl">
                   <GroupsOverview
                     groups={groups}
                     search={projectSearch}

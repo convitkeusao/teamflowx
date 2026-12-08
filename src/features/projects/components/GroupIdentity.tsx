@@ -5,23 +5,20 @@ export function MemberAvatar({
   name,
   image,
   compact = false,
-  large = false,
 }: {
   name: string;
   image: string | null;
   compact?: boolean;
-  large?: boolean;
 }) {
-  const size = large ? "size-20" : compact ? "size-7" : "size-10";
-  const shape = large ? "rounded-none" : "rounded-full";
+  const size = compact ? "size-7" : "size-10";
   return image ? (
     <img
-      className={`${size} shrink-0 ${shape} object-cover`}
+      className={`${size} shrink-0 rounded-full object-cover`}
       src={image}
       alt={name}
     />
   ) : (
-    <span className={`grid ${size} shrink-0 place-items-center ${shape} bg-muted ${large ? "text-2xl" : compact ? "text-xs" : "text-sm"} font-medium text-muted-foreground`}>
+    <span className={`grid ${size} shrink-0 place-items-center rounded-full bg-muted ${compact ? "text-xs" : "text-sm"} font-medium text-muted-foreground`}>
       {initials(name)}
     </span>
   );
