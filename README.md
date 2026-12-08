@@ -65,9 +65,10 @@ public/             # Static public assets
 ```
 
 Keep feature-specific pages, components, hooks, API clients, state, types and styles
-inside that feature. Use a feature's `index.ts` for shared exports; import route
-pages directly so lazy routes remain separate chunks. Shared layout components
-belong in `components/layout`, and reusable controls belong in `components/ui`.
+inside that feature. Use a feature's `index.ts` for public exports; export loader
+functions that dynamically import route pages so lazy routes remain separate
+chunks. Shared layout components belong in `components/layout`, and reusable
+controls belong in `components/ui`.
 Global styles define the light palette and shared grid surface.
 
 Task detail content lives in `features/board/components/task-details/`. The

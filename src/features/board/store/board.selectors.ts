@@ -79,7 +79,7 @@ export const selectFilteredColumns = createSelector(
       if (filters.deadline === "overdue") return isTaskOverdue(task, now);
       const due = Date.parse(task.dueDate);
       if (today && tomorrow) return due >= today.getTime() && due < tomorrow.getTime();
-      return !task.isCompleted && due >= now;
+      return due >= now;
     }
 
     return board.columns.ids.map((id) => {

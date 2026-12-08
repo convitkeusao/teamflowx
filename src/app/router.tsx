@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AuthPage } from "@/features/auth";
+import { loadAuthPage } from "@/features/auth";
 import { loadDashboardPage } from "@/features/dashboard";
 import { loadInvitationPage } from "@/features/invitations";
 import { loadLandingPage } from "@/features/landing";
@@ -13,6 +13,7 @@ import RouteErrorBoundary from "./RouteErrorBoundary";
 const LandingPage = lazy(loadLandingPage);
 const DashboardPage = lazy(loadDashboardPage);
 const InvitationPage = lazy(loadInvitationPage);
+const AuthPage = lazy(loadAuthPage);
 
 function LegacyProjectRedirect() {
   const { pathname, search, hash } = useLocation();

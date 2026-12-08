@@ -162,7 +162,13 @@ export default function GroupDetails({
         {tab === "boards" ? null : tab === "overview" ? (
           <ProjectOverview key={selectedGroup.id} projectId={selectedGroup.id} members={groupState.members} membersLoading={groupState.membersLoading} />
         ) : tab === "activity" ? (
-          <ProjectActivity key={selectedGroup.id} projectId={selectedGroup.id} />
+          <ProjectActivity
+            key={selectedGroup.id}
+            projectId={selectedGroup.id}
+            canEdit={selectedGroup.role !== "VIEWER"}
+            canDelete={isManager}
+            requireTaskReview={selectedGroup.requireTaskReview}
+          />
         ) : tab === "settings" ? (
           <GroupMembershipSettings
             selectedGroup={selectedGroup}
