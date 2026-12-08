@@ -1,7 +1,7 @@
 import { ConfirmationProvider } from "@/components/ui/confirmation-dialog";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { BoardLoading, LoadingRows } from "@/components/ui/loading-skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useLocation, useMatch } from "react-router-dom";
@@ -9,7 +9,6 @@ import { GroupsOverview, loadGroupDetails, roleName, useGroups } from "@/feature
 import Brand from "@/components/layout/Brand";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { DashboardAccountMenu } from "@/features/dashboard";
 import { DashboardMenuTooltip } from "@/features/dashboard";
 import { DashboardSidebar } from "@/features/dashboard";
@@ -109,7 +108,7 @@ export default function DashboardPage() {
     >
       <ConfirmationProvider container={dashboardRoot}>
         <header className="shrink-0 border-b border-border bg-card">
-          <div className={`flex ${showProjectOverview ? "min-h-14 flex-wrap sm:grid sm:h-14 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,28rem)_minmax(max-content,1fr)]" : "h-14"} items-center justify-between gap-3 px-4 py-1.5 sm:px-5 [@media(max-height:480px)]:min-h-12`}>
+          <div className="flex h-14 items-center justify-between gap-3 px-4 py-1.5 sm:px-5 [@media(max-height:480px)]:min-h-12">
             <div className="flex shrink-0 items-center justify-self-start gap-1.5">
               {showProjectMenu && (
                 <Button
@@ -128,19 +127,6 @@ export default function DashboardPage() {
               )}
               <Brand to="/dashboard" onClick={closeMenuOnMobile} />
             </div>
-            {showProjectOverview && (
-              <div className="relative order-3 min-w-0 basis-full flex-1 sm:order-none sm:basis-auto">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input
-                  type="search"
-                  aria-label="Tìm dự án"
-                  placeholder="Tìm dự án…"
-                  className="pl-8"
-                  value={projectSearch}
-                  onChange={(event) => setProjectSearch(event.target.value)}
-                />
-              </div>
-            )}
             <div className="ml-auto flex shrink-0 items-center justify-self-end gap-1.5">
               {!dashboardLoading && <DashboardAccountMenu
                 user={user}
