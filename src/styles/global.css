@@ -44,7 +44,7 @@
   --chart-4: #8250DF;
   --chart-5: #64748B;
   --radius: 0px;
-  --action-radius: 0.625rem;
+  --action-radius: 0px;
   --sidebar: #F3F6FA;
   --sidebar-foreground: #1F2328;
   --sidebar-primary: var(--brand);

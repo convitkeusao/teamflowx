@@ -1,7 +1,7 @@
 import { ConfirmationProvider } from "@/components/ui/confirmation-dialog";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { BoardLoading, LoadingRows } from "@/components/ui/loading-skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useLocation, useMatch } from "react-router-dom";
@@ -107,39 +107,26 @@ export default function DashboardPage() {
       }}
     >
       <ConfirmationProvider container={dashboardRoot}>
-        <header className="shrink-0 border-b border-border bg-card">
-          <div className="mx-auto flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 lg:max-w-6xl">
-            <div className="flex min-w-0 items-center">
-              <Brand to="/dashboard" onClick={closeMenuOnMobile} />
+        {!isProjectRoute && (
+          <header className="shrink-0 border-b border-border bg-card">
+            <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2">
+              <div className="flex min-w-0 items-center">
+                <Brand to="/dashboard" onClick={closeMenuOnMobile} />
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {!dashboardLoading && (
+                  <DashboardAccountMenu
+                    user={user}
+                    dashboardRoot={dashboardRoot}
+                    accountOpen={accountOpen}
+                    signOut={signOut}
+                    onNavigate={closeMenuOnMobile}
+                  />
+                )}
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {showProjectMenu && (
-                <Button
-                  ref={menuToggleRef}
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  className="size-11 lg:hidden"
-                  aria-controls="dashboard-menu"
-                  aria-expanded={menuOpen}
-                  aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
-                  onClick={() => setMenuOpen((open) => !open)}
-                >
-                  {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-                </Button>
-              )}
-              {!dashboardLoading && (
-                <DashboardAccountMenu
-                  user={user}
-                  dashboardRoot={dashboardRoot}
-                  accountOpen={accountOpen}
-                  signOut={signOut}
-                  onNavigate={closeMenuOnMobile}
-                />
-              )}
-            </div>
-          </div>
-        </header>
+          </header>
+        )}
 
         <div className="relative flex min-h-0 w-full flex-1">
           {showProjectMenu && menuOpen && (
@@ -150,9 +137,17 @@ export default function DashboardPage() {
               <div
                 className={`flex min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground [@media(max-height:480px)]:py-1 ${menuOpen
                   ? "absolute inset-y-0 left-0 z-20 w-56 max-w-[85vw] p-3 shadow-sm lg:static lg:z-auto lg:max-w-none lg:shadow-none"
-                  : "hidden w-14 p-2 lg:flex"
+                  : "w-14 p-2"
                   }`}
               >
+                <div className={`flex shrink-0 ${menuOpen ? "pb-3" : "justify-center pb-2"}`}>
+                  <Brand
+                    to="/dashboard"
+                    onClick={closeMenuOnMobile}
+                    compact={!menuOpen}
+                    iconOnly={!menuOpen}
+                  />
+                </div>
                 <div id="dashboard-menu" className="min-h-0 flex-1 overflow-y-auto">
                   <DashboardSidebar
                     groupState={groupState}
@@ -167,6 +162,7 @@ export default function DashboardPage() {
                 <div className="flex shrink-0 justify-center border-t border-sidebar-border pt-2">
                   <DashboardMenuTooltip label="Mở menu" enabled={!menuOpen} container={dashboardRoot}>
                     <Button
+                      ref={menuToggleRef}
                       type="button"
                       size={menuOpen ? "sm" : "icon-sm"}
                       variant="ghost"
