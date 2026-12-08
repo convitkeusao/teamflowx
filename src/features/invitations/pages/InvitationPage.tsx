@@ -142,7 +142,7 @@ export default function InvitationPage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter homeTo={user ? "/dashboard" : "/"} />
     </div>
   );
 }
