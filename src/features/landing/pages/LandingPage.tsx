@@ -1,6 +1,4 @@
 import { Header } from "@/features/landing";
-import { CommentTicker } from "@/features/landing";
-import { FaqSection } from "@/features/landing";
 import { FeaturesSection } from "@/features/landing";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { HeroSection } from "@/features/landing";
@@ -19,8 +17,6 @@ export default function LandingPage() {
       <main id="landing-main">
         <HeroSection destination={destination} signedIn={signedIn} />
         <FeaturesSection />
-        <CommentTicker />
-        <FaqSection />
       </main>
       <SiteFooter />
     </div>

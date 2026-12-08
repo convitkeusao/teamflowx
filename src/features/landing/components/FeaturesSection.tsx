@@ -99,24 +99,10 @@ export default function FeaturesSection() {
   return (
     <section
       id="features"
-      aria-labelledby="features-heading"
+      aria-label="Tính năng TeamflowX"
       className="landing-tools-section flex scroll-mt-0 flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
     >
       <div className="mx-auto w-full max-w-5xl">
-        <header className="mb-5 text-center sm:mb-7">
-          <h2
-            id="features-heading"
-            className="mx-auto max-w-5xl text-[clamp(1.875rem,4.5vw,3rem)] leading-[1.08] font-normal tracking-[-0.04em]"
-          >
-            <span className="block">
-              Ít chuyển ngữ cảnh hơn.
-            </span>{" "}
-            <span className="block">
-              Nhiều việc hoàn thành hơn.
-            </span>
-          </h2>
-        </header>
-
         <ul className="landing-tool-matrix" role="list">
           {featureTiles.map((feature, slot) => {
             if (!feature) {
