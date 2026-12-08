@@ -47,7 +47,7 @@ export default function KanbanFilters({ filters, onChange, labels, members, disa
               <label className="grid gap-1 text-xs font-medium">
                 Người phụ trách
                 <select className={selectClass} value={filters.assignee} disabled={membersLoading} onChange={(event) => onChange({ ...filters, assignee: event.target.value })}>
-                  <option value="">{membersLoading ? "Đang tải thành viên…" : "Tất cả"}</option>
+                  <option value="">Tất cả</option>
                   <option value="unassigned">Chưa phân công</option>
                   {members.map(({ userId, user }) => <option key={userId} value={userId}>{user.fullName}</option>)}
                 </select>
@@ -55,7 +55,7 @@ export default function KanbanFilters({ filters, onChange, labels, members, disa
               <label className="grid gap-1 text-xs font-medium">
                 Nhãn công việc
                 <select className={selectClass} value={filters.label} disabled={labelsLoading} onChange={(event) => onChange({ ...filters, label: event.target.value })}>
-                  <option value="">{labelsLoading ? "Đang tải nhãn…" : "Tất cả"}</option>
+                  <option value="">Tất cả</option>
                   {labels.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>

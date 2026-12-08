@@ -2,13 +2,13 @@
 import { useSearchParams } from "react-router-dom";
 import AuthScreen from "../components/AuthScreen";
 import type { AuthMode } from "../types";
-import TeamflowWorm from "@/components/layout/TeamflowWorm";
 import "../styles/auth.css";
 
 export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
   const [params] = useSearchParams();
   const callbackError = mode === "callback" ? params.get("error") : null;
   const initialEmail = mode === "email" ? params.get("email") ?? "" : "";
+  const autoRequestOtp = mode === "email" && params.get("autoOtp") === "1";
 
   return (
     <div className="auth-page">
@@ -19,12 +19,10 @@ export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
             mode={mode}
             callbackError={callbackError}
             initialEmail={initialEmail}
+            autoRequestOtp={autoRequestOtp}
           />
         </div>
       </main>
-      <footer className="auth-footer" aria-label="TeamflowX">
-        <TeamflowWorm className="auth-footer-worm" />
-      </footer>
     </div>
   );
 }

@@ -28,7 +28,7 @@ export default function HeroSection({
 
   const handleEmailSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate(`/auth?email=${encodeURIComponent(email.trim())}`);
+    navigate(`/auth?email=${encodeURIComponent(email.trim())}&autoOtp=1`);
   };
 
   return (

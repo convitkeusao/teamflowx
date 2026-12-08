@@ -1,6 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 import { InvitationAcceptancePanel } from "@/features/invitations";
-import teamflowLogo2x from "@/assets/logo-72.png?no-inline";
+import BrandLockup from "@/components/layout/BrandLockup";
+import TeamflowWorm from "@/components/layout/TeamflowWorm";
 import { useAuth } from "../hooks/useAuth";
 import AuthHeader from "./AuthHeader";
 import AuthMethods from "./AuthMethods";
@@ -8,17 +9,6 @@ import EmailOtpForms from "./EmailOtpForms";
 import MfaForm from "./MfaForm";
 
 type Props = Parameters<typeof useAuth>[0];
-
-const logoMaskStyle = {
-  maskImage: `url("${teamflowLogo2x}")`,
-  WebkitMaskImage: `url("${teamflowLogo2x}")`,
-  maskRepeat: "no-repeat",
-  WebkitMaskRepeat: "no-repeat",
-  maskPosition: "center",
-  WebkitMaskPosition: "center",
-  maskSize: "contain",
-  WebkitMaskSize: "contain",
-} as const;
 
 export default function AuthScreen(options: Props) {
   const {
@@ -48,16 +38,20 @@ export default function AuthScreen(options: Props) {
     mfa: "Nhập mã xác thực hoặc mã khôi phục.",
     authenticated: undefined,
   }[step];
+  const titleContent = step === "email" && !invitationToken
+    ? (
+      <span className="flex flex-wrap items-center justify-center gap-2">
+        <span>Welcome to</span>
+        <BrandLockup />
+      </span>
+    )
+    : title;
 
   return (
     <div className="auth-panel w-full rounded-xl border border-border bg-card p-5 text-card-foreground sm:p-6">
-      <span
-        aria-hidden="true"
-        className="mx-auto mb-5 block size-14 bg-brand-text"
-        style={logoMaskStyle}
-      />
+      <TeamflowWorm className="mx-auto mb-5 block h-auto w-28" />
       <AuthHeader
-        title={title}
+        title={titleContent}
         description={description}
       />
 

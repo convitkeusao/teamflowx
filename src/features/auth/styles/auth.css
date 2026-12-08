@@ -25,18 +25,6 @@
   max-width: 380px;
 }
 
-.auth-page .auth-footer {
-  display: flex;
-  justify-content: center;
-  padding: 8px 16px 16px;
-}
-
-.auth-page .auth-footer-worm {
-  width: 120px;
-  max-width: 100%;
-  height: auto;
-}
-
 .auth-page .auth-panel {
   border-color: var(--border);
   background: var(--card);

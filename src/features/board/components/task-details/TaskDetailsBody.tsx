@@ -2,7 +2,7 @@ import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-context";
 import { useNotification } from "@/app/providers/useNotification";
-import { LoadingRows, Skeleton } from "@/components/ui/loading-skeleton";
+import { LoadingRows } from "@/components/ui/loading-skeleton";
 import {
   type useGetTaskDetailsQuery,
   useDeleteArchivedTaskMutation,
@@ -100,12 +100,9 @@ export default function TaskDetailsBody({
             details.isFetching && <LoadingRows label="Đang tải chi tiết công việc…" />
           )}
         </div>
-        {(task || (!details.isError && details.isFetching)) && (
+        {task && (
           <div className="min-h-0 min-w-0 border-t border-border bg-muted/30 p-4 sm:p-6 md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-l">
-            {task ? <TaskComments taskId={task.id} canEdit={editable} /> : <div aria-hidden="true" className="grid gap-3">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-24 w-full" />
-            </div>}
+            <TaskComments taskId={task.id} canEdit={editable} />
           </div>
         )}
       </div>

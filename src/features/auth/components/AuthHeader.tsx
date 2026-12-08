@@ -1,4 +1,6 @@
-type Props = { title: string; description?: string };
+import type { ReactNode } from "react";
+
+type Props = { title: ReactNode; description?: string };
 
 export default function AuthHeader({ title, description }: Props) {
   return (

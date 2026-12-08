@@ -7,17 +7,26 @@
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#FFFFFF" />
     <style>
-      #startup-status { color: #171717; }
-      #startup-status span + span { color: #525252; }
+      @keyframes startup-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      #startup-loader {
+        width: 28px;
+        height: 28px;
+        border: 3px solid #dbeafe;
+        border-top-color: #1677d2;
+        border-radius: 50%;
+        animation: startup-spin 800ms linear infinite;
+      }
     </style>
     <meta name="description" content="Tập trung kế hoạch, con người và tiến độ trong một không gian làm việc đơn giản cùng TeamflowX." />
     <title>TeamflowX — Công việc rõ ràng, đội ngũ chạy mượt</title>
   </head>
   <body>
     <div id="root">
-      <div id="startup-status" role="status" style="box-sizing:border-box;max-width:72rem;margin:auto;padding:1.5rem 1rem;font:600 1rem system-ui,sans-serif">
-        <span>TeamflowX</span>
-        <span style="display:block;margin-top:.5rem;font-size:.875rem;font-weight:400">Đang tải ứng dụng…</span>
+      <div style="display:grid;min-height:100dvh;place-items:center">
+        <div id="startup-loader" role="status" aria-label="Đang tải ứng dụng"></div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

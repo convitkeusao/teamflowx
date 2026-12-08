@@ -1,18 +1,20 @@
 import { ConfirmationProvider } from "@/components/ui/confirmation-dialog";
 import { NotificationBox } from "@/components/ui/notification-box";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FolderKanban, ListTodo, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
-import { BoardLoading, LoadingRows, Skeleton } from "@/components/ui/loading-skeleton";
+import { Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { BoardLoading, LoadingRows } from "@/components/ui/loading-skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useLocation, useMatch } from "react-router-dom";
 import { GroupsOverview, loadGroupDetails, roleName, useGroups } from "@/features/projects";
 import Brand from "@/components/layout/Brand";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { DashboardAccountMenu } from "@/features/dashboard";
 import { DashboardMenuTooltip } from "@/features/dashboard";
 import { DashboardSidebar } from "@/features/dashboard";
 import { useDashboard } from "@/features/dashboard";
+import "../styles/dashboard.css";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { loadMyTasksPage, useDueSoonNotification } from "@/features/my-tasks";
 import { projectRoute } from "@/app/project-path";
@@ -85,7 +87,7 @@ export default function DashboardPage() {
 
   useLayoutEffect(() => {
     contentRef.current?.scrollTo(0, 0);
-  }, [pathname, groupState.tab, myTasksOpen]);
+  }, [pathname, groupState.tab]);
 
   function closeMenuOnMobile() {
     if (!window.matchMedia("(min-width: 64rem)").matches) {
@@ -97,7 +99,7 @@ export default function DashboardPage() {
   return (
     <main
       ref={setDashboardRoot}
-      className="dashboard-page flex h-dvh flex-col overflow-hidden bg-background text-foreground"
+      className="dashboard-page activity-grid-surface flex h-dvh flex-col overflow-hidden text-foreground"
       onKeyDown={(event) => {
         if (event.key === "Escape" && menuOpen && !window.matchMedia("(min-width: 64rem)").matches) {
           setMenuOpen(false);
@@ -107,7 +109,7 @@ export default function DashboardPage() {
     >
       <ConfirmationProvider container={dashboardRoot}>
         <header className="shrink-0 border-b border-border bg-card">
-          <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
+          <div className={`flex ${showProjectOverview ? "min-h-14 flex-wrap sm:grid sm:h-14 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,28rem)_minmax(max-content,1fr)]" : "h-14"} items-center justify-between gap-3 px-4 py-1.5 sm:px-5 [@media(max-height:480px)]:min-h-12`}>
             <div className="flex shrink-0 items-center justify-self-start gap-1.5">
               {showProjectMenu && (
                 <Button
@@ -124,28 +126,23 @@ export default function DashboardPage() {
                   {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
                 </Button>
               )}
-              <Brand to="/dashboard" onClick={() => {
-                setMyTasksPath(null);
-                closeMenuOnMobile();
-              }} />
+              <Brand to="/dashboard" onClick={closeMenuOnMobile} />
             </div>
+            {showProjectOverview && (
+              <div className="relative order-3 min-w-0 basis-full flex-1 sm:order-none sm:basis-auto">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Input
+                  type="search"
+                  aria-label="Tìm dự án"
+                  placeholder="Tìm dự án…"
+                  className="pl-8"
+                  value={projectSearch}
+                  onChange={(event) => setProjectSearch(event.target.value)}
+                />
+              </div>
+            )}
             <div className="ml-auto flex shrink-0 items-center justify-self-end gap-1.5">
-              {!isProjectRoute && !accountOpen && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-label={myTasksOpen ? "Dự án" : "Việc của tôi"}
-                  onClick={() => setMyTasksPath(myTasksOpen ? null : pathname)}
-                >
-                  {myTasksOpen ? <FolderKanban aria-hidden="true" /> : <ListTodo aria-hidden="true" />}
-                  <span className="hidden sm:inline">{myTasksOpen ? "Dự án" : "Việc của tôi"}</span>
-                </Button>
-              )}
-              {dashboardLoading ? <div aria-hidden="true" className="flex min-h-11 items-center gap-2 px-1.5">
-                <Skeleton className="size-7 shrink-0 rounded-full" />
-                <Skeleton className="hidden h-3 w-24 sm:block" />
-                <Skeleton className="size-3 shrink-0" />
-              </div> : <DashboardAccountMenu
+              {!dashboardLoading && <DashboardAccountMenu
                 user={user}
                 dashboardRoot={dashboardRoot}
                 accountOpen={accountOpen}
@@ -157,9 +154,6 @@ export default function DashboardPage() {
         </header>
 
         <div className="relative flex min-h-0 w-full flex-1">
-          {pendingProject && <div aria-hidden="true" className={`hidden shrink-0 space-y-3 border-r border-sidebar-border bg-sidebar p-3 lg:block ${menuOpen ? "w-56" : "w-14"}`}>
-            {[0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-8 w-full" />)}
-          </div>}
           {showProjectMenu && menuOpen && (
             <div aria-hidden="true" className="absolute inset-0 z-10 touch-none bg-black/25 lg:hidden" onClick={closeMenuOnMobile} />
           )}
@@ -208,13 +202,13 @@ export default function DashboardPage() {
             tabIndex={0}
             aria-label="Nội dung Dashboard"
             className={`min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable] ${showProjectOverview
-              ? "bg-background px-4 py-8 sm:px-8 sm:py-12"
+              ? "bg-muted/40 px-4 py-5 sm:px-6 sm:py-7"
               : showBoardCanvas
-                ? "flex flex-col bg-muted/40"
-                : "bg-background px-4 py-5 sm:px-6 sm:py-7"
+                ? "flex flex-col bg-muted"
+                : "bg-muted/30 px-4 py-5 sm:px-6 sm:py-7"
               }`}
           >
-            <Suspense fallback={showBoardCanvas ? <BoardLoading /> : <LoadingRows label="Đang tải nội dung…" />}>
+            <Suspense fallback={null}>
               {accountOpen ? (
                 dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? <AccountPage user={user} /> : dashboardError && (
                   <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-3">

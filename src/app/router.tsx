@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { loadAuthPage } from "@/features/auth";
+import { AuthPage } from "@/features/auth";
 import { loadDashboardPage } from "@/features/dashboard";
 import { loadInvitationPage } from "@/features/invitations";
 import { loadLandingPage } from "@/features/landing";
@@ -8,10 +8,8 @@ import { useGetAccountQuery } from "@/features/profile";
 import NotFoundPage from "../pages/NotFoundPage";
 import { projectRoute } from "./project-path";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
 import RouteErrorBoundary from "./RouteErrorBoundary";
 
-const AuthPage = lazy(loadAuthPage);
 const LandingPage = lazy(loadLandingPage);
 const DashboardPage = lazy(loadDashboardPage);
 const InvitationPage = lazy(loadInvitationPage);
@@ -44,25 +42,12 @@ function LegacyAuthRedirect() {
   return <Navigate replace to={{ pathname: "/auth", search, hash }} />;
 }
 
-function RouteLoading() {
-  return (
-    <div className="min-h-dvh bg-background">
-      <LoadingSkeleton label="Đang tải trang…" className="mx-auto grid max-w-6xl gap-4 px-4 py-6 sm:px-6">
-        <Skeleton className="h-7 w-40" />
-        <Skeleton className="h-3 w-56 max-w-full" />
-        <Skeleton className="h-36 w-full" />
-      </LoadingSkeleton>
-    </div>
-  );
-}
-
 function AuthRoute() {
   useDocumentTitle("Đăng nhập");
-  const { currentData, isFetching, isSuccess } = useGetAccountQuery(undefined, {
+  const { currentData, isSuccess } = useGetAccountQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
 
-  if (isFetching) return <RouteLoading />;
   if (isSuccess && currentData?.user) return <Navigate replace to="/dashboard" />;
   return <AuthPage />;
 }
@@ -76,7 +61,7 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <RouteErrorBoundary>
-        <Suspense fallback={<RouteLoading />}>
+        <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<LandingRoute />} />
             <Route path="/home" element={<LandingRoute />} />

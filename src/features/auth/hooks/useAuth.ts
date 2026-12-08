@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/app/hooks";
 import { projectPath } from "@/app/project-path";
 import { api, getOAuthUrl } from "@/lib/http";
@@ -14,11 +14,13 @@ type Options = {
   mode?: AuthMode;
   callbackError?: string | null;
   initialEmail?: string;
+  autoRequestOtp?: boolean;
 };
 
-export function useAuth({ mode = "email", callbackError = null, initialEmail = "" }: Options) {
+export function useAuth({ mode = "email", callbackError = null, initialEmail = "", autoRequestOtp = false }: Options) {
   const notify = useNotification();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
@@ -35,6 +37,7 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
   const [invitationToken, setInvitationToken] = useState(
     () => sessionStorage.getItem(INVITATION_TOKEN_STORAGE_KEY) ?? ""
   );
+  const autoRequestStarted = useRef(false);
 
   const resendSeconds = Math.max(
     0,
@@ -86,11 +89,12 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
     };
   }, [step, invitationToken, showError, notify, goToDashboard]);
 
-  const requestOtp = async () => {
+  const requestOtp = useCallback(async () => {
     if (busy || resendSeconds > 0) return;
 
     setError("");
     setBusy(true);
+    if (autoRequestOtp) setStep("otp");
 
     try {
       const result = await api<{
@@ -108,11 +112,26 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
       setResendUntil(requestedAt + (result.resendAfterSeconds ?? 60) * 1000);
       notify(result.message || "Đã gửi mã đăng nhập.", "success");
     } catch (error) {
+      if (autoRequestOtp) setStep("email");
       showError(error);
     } finally {
       setBusy(false);
     }
-  };
+  }, [autoRequestOtp, busy, email, notify, resendSeconds, showError]);
+
+  useEffect(() => {
+    if (!autoRequestOtp || autoRequestStarted.current) return;
+    autoRequestStarted.current = true;
+
+    const params = new URLSearchParams(location.search);
+    params.delete("autoOtp");
+    navigate({
+      pathname: location.pathname,
+      search: params.toString() ? `?${params.toString()}` : "",
+      hash: location.hash,
+    }, { replace: true });
+    void requestOtp();
+  }, [autoRequestOtp, location.hash, location.pathname, location.search, navigate, requestOtp]);
 
   const completeLogin = (user?: PublicUser) => {
     notify("Đăng nhập thành công.", "success");
