@@ -32,8 +32,8 @@ export default function ArchivedTasks({ boardId, onOpen }: { boardId: string; on
           <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>Thử lại</Button>
         </div>
       )}
-      {!data ? query.isFetching && <LoadingRows label="Đang tải kho lưu trữ…" compact />
-          : data.items.length ? (
+      {query.isFetching ? <LoadingRows label={data ? "Đang cập nhật kho lưu trữ…" : "Đang tải kho lưu trữ…"} compact />
+          : data?.items.length ? (
             <ul className="divide-y divide-border border-y border-border">
               {data.items.map((task) => (
                 <li key={task.id}>
@@ -47,7 +47,7 @@ export default function ArchivedTasks({ boardId, onOpen }: { boardId: string; on
                 </li>
               ))}
             </ul>
-          ) : <p className="py-3 text-sm text-muted-foreground">Không có công việc lưu trữ phù hợp.</p>}
+          ) : data ? <p className="py-3 text-sm text-muted-foreground">Không có công việc lưu trữ phù hợp.</p> : null}
       {data && (page > 1 || data.meta.totalPages > 1) && (
         <PageControls page={page} totalPages={Math.max(1, data.meta.totalPages)} busy={query.isFetching} onChange={setPage} />
       )}

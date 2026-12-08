@@ -65,8 +65,9 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
     if (step !== "callback") return;
 
     let active = true;
+    const controller = new AbortController();
 
-    api<{ user: PublicUser }>("/users/me")
+    api<{ user: PublicUser }>("/users/me", { signal: controller.signal })
       .then(({ user }) => {
         if (!active) return;
         notify("Đăng nhập thành công.", "success");
@@ -86,6 +87,7 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [step, invitationToken, showError, notify, goToDashboard]);
 
