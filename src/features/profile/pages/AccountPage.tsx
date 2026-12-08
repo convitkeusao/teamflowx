@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNotification } from "@/app/providers/useNotification";
 import { ArrowLeft, ShieldCheck, MonitorSmartphone, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -19,8 +19,10 @@ type AccountSection = (typeof sections)[number]["id"];
 
 export default function AccountPage({
   user,
+  accountActions,
 }: {
   user: User;
+  accountActions?: ReactNode;
 }) {
   const [section, setSection] = useState<AccountSection>("profile");
   const [busy, setBusy] = useState(false);
@@ -73,6 +75,9 @@ export default function AccountPage({
               Quay lại
             </Button>
           </div>
+          {accountActions && (
+            <div className="mt-1 border-t border-border pt-2">{accountActions}</div>
+          )}
         </nav>
 
         <div className="min-w-0">
