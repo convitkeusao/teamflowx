@@ -2,8 +2,7 @@
 import { useSearchParams } from "react-router-dom";
 import AuthScreen from "../components/AuthScreen";
 import type { AuthMode } from "../types";
-import ActivityGridBackground from "@/components/ui/activity-grid-background";
-import SiteFooter from "@/components/layout/SiteFooter";
+import TeamflowWorm from "@/components/layout/TeamflowWorm";
 import "../styles/auth.css";
 
 export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
@@ -14,7 +13,6 @@ export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
   return (
     <div className="auth-page">
       <main className="auth-main">
-        <ActivityGridBackground className="auth-activity-background" trackPointerOnParent />
         <div className="auth-content">
           <AuthScreen
             key={`${mode}:${callbackError ?? ""}:${initialEmail}`}
@@ -24,7 +22,9 @@ export default function AuthPage({ mode = "email" }: { mode?: AuthMode }) {
           />
         </div>
       </main>
-      <SiteFooter />
+      <footer className="auth-footer" aria-label="TeamflowX">
+        <TeamflowWorm className="auth-footer-worm" />
+      </footer>
     </div>
   );
 }
