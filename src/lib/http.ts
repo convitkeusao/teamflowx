@@ -1,4 +1,6 @@
-import type { HttpErrorResponse } from "@/types/api-contracts"
+import { ApiError, responseError } from "./api-error"
+
+export { ApiError } from "./api-error"
 
 export const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
 
@@ -8,16 +10,6 @@ export type OAuthProvider = 'github' | 'google';
 
 export function getOAuthUrl(provider: OAuthProvider): string {
   return `${API_ORIGIN}/auth/oauth/${provider}`
-}
-
-export class ApiError extends Error {
-  readonly status: number
-
-  constructor(message: string, status: number) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
 }
 
 export type RequestOptions = Omit<RequestInit, 'body'> & {
@@ -47,24 +39,28 @@ async function refreshSession(): Promise<boolean> {
       method: 'POST',
       credentials: 'include',
     })
-      .then((response) => {
+      .then(async (response) => {
         if (response.ok) {
           sessionGeneration += 1
           return true
         }
         if (response.status === 401) return false
-        throw new ApiError('Không thể làm mới phiên. Vui lòng thử lại.', response.status)
+        throw responseError(response.status, await readResponse(response))
       })
       .finally(() => { refreshInFlight = null })
   }
   return refreshInFlight
 }
 
-function isHttpErrorResponse(value: unknown): value is HttpErrorResponse {
-  return typeof value === "object" && value !== null
-    && "statusCode" in value && typeof value.statusCode === "number"
-    && "message" in value && typeof value.message === "string"
-    && "error" in value && typeof value.error === "string"
+async function readResponse(response: Response): Promise<unknown> {
+  const text = await response.text()
+  if (!text) return undefined
+  try {
+    return JSON.parse(text) as unknown
+  } catch (cause) {
+    if (!response.ok) return undefined
+    throw new ApiError('Máy chủ trả dữ liệu không hợp lệ. Vui lòng thử lại.', 'PARSING_ERROR', { cause })
+  }
 }
 
 export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -82,30 +78,23 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
     body,
     credentials: 'include',
   }
-  let response: Response
   const generation = sessionGeneration
   try {
-    response = await fetch(`${API_ORIGIN}${path}`, request)
+    let response = await fetch(`${API_ORIGIN}${path}`, request)
     if (response.status === 401 && refreshOnUnauthorized && !NO_REFRESH_PATHS.has(path.split(/[?#]/, 1)[0])) {
       request.signal?.throwIfAborted()
       if (generation !== sessionGeneration || await refreshSession()) {
         request.signal?.throwIfAborted()
+        void response.body?.cancel().catch(() => undefined)
         response = await fetch(`${API_ORIGIN}${path}`, request)
       }
     }
+    const payload = await readResponse(response)
+    if (!response.ok) throw responseError(response.status, payload)
+    if (path === '/auth/logout') sessionEvents.dispatchEvent(new Event('logout'))
+    return payload as T
   } catch (error) {
     if (error instanceof ApiError || request.signal?.aborted) throw error
-    throw new Error(`Không thể kết nối API tại ${API_ORIGIN}. Hãy kiểm tra backend và cấu hình VITE_API_URL.`)
+    throw new ApiError('Không thể kết nối với máy chủ. Vui lòng thử lại.', 'FETCH_ERROR', { cause: error })
   }
-
-  const payload: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined)
-  if (!response.ok) {
-    if (isHttpErrorResponse(payload)) throw new ApiError(payload.message, response.status)
-    const data = payload && typeof payload === 'object' ? payload as { message?: unknown; error?: string } : null
-    const raw = data?.message
-    const message = Array.isArray(raw) ? raw.join(' ') : typeof raw === 'string' ? raw : data?.error
-    throw new ApiError(message || `Yêu cầu thất bại (${response.status}).`, response.status)
-  }
-  if (path === '/auth/logout') sessionEvents.dispatchEvent(new Event('logout'))
-  return payload as T
 }

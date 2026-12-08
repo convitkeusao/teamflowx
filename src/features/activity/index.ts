@@ -1,1 +1,1 @@
-export { default as ProjectActivity } from "./components/ProjectActivity";
+export const loadProjectActivity = () => import("./components/ProjectActivity");

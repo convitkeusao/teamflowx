@@ -9,7 +9,7 @@ import {
   useDeleteChecklistItemMutation,
   useGetTaskChecklistQuery,
   useUpdateChecklistItemMutation,
-} from "../api/kanban-query";
+} from "../../api/kanban-query";
 
 export default function TaskChecklist({ taskId, canEdit }: { taskId: string; canEdit: boolean }) {
   const checklist = useGetTaskChecklistQuery(taskId, { refetchOnMountOrArgChange: 30 });

@@ -3,9 +3,9 @@ import { useGetGroupMembersQuery } from "@/features/projects";
 import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useUpdateTaskDetailsMutation } from "../api/kanban-query";
-import type { TaskUpdate } from "../types/kanban-api.types";
-import type { Task } from "../types/index";
+import { useUpdateTaskDetailsMutation } from "../../api/kanban-query";
+import type { TaskUpdate } from "../../types/kanban-api.types";
+import type { Task } from "../../types/index";
 
 const fieldClass = "h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 const detailPanel = "min-w-0 border border-border bg-muted/25 p-3";
@@ -65,10 +65,10 @@ export function TaskDetailsForm({ task, groupId, boardId, canReview, requireTask
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (draft.dueDate !== original.dueDate) {
-      changes.dueDate = draft.dueDate ? new Date(draft.dueDate).toISOString() : null;
-    }
-    void persist(changes);
+    const patch = draft.dueDate === original.dueDate
+      ? changes
+      : { ...changes, dueDate: draft.dueDate ? new Date(draft.dueDate).toISOString() : null };
+    void persist(patch);
   }
 
   const hasChanges = Object.keys(changes).length > 0 || draft.dueDate !== original.dueDate;

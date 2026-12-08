@@ -5,7 +5,7 @@ import { FeaturesSection } from "@/features/landing";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { HeroSection } from "@/features/landing";
 import { useLandingAuth } from "@/features/landing";
-import "@/features/landing/styles/landing.css";
+import "../styles/landing.css";
 
 export default function LandingPage() {
   const { signedIn, destination } = useLandingAuth();

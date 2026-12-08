@@ -56,7 +56,7 @@ src/
     profile/        # Account page, profile, sessions, two-factor settings
     projects/       # Project lists, settings, endpoints, permissions
   hooks/            # Hooks shared across features
-  lib/              # HTTP client and RTK Query base API
+  lib/              # HTTP client, API errors, and RTK Query base API
   pages/            # Feature-independent fallback pages (404)
   styles/           # Global tokens, grid surface, base styles
   types/            # Shared API contracts
@@ -69,6 +69,15 @@ inside that feature. Use a feature's `index.ts` for shared exports; import route
 pages directly so lazy routes remain separate chunks. Shared layout components
 belong in `components/layout`, and reusable controls belong in `components/ui`.
 Global styles define the light palette and shared grid surface.
+
+Task detail content lives in `features/board/components/task-details/`. The
+dialog starts its API request as it opens and loads the editor, checklist, and
+comments on demand. Project tabs for overview, members, tags, activity, and
+settings also load on demand.
+
+The HTTP client keeps the backend status, error code, and validation details in
+`ApiError`. RTK Query forwards the same fields to the UI. Sign-in refresh
+requests share a single in-flight request.
 
 ## Routes
 

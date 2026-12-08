@@ -1,10 +1,11 @@
 import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
-import { api, ApiError, type RequestOptions } from "./http";
+import { api, type RequestOptions } from "./http";
+import { toApiFailure, type ApiFailure } from "./api-error";
+
+export { apiErrorMessage as queryErrorMessage } from "./api-error";
 
 type ApiRequest = RequestOptions & { url: string };
-type QueryError = { status: number | "FETCH_ERROR"; message: string };
-
-const baseQuery: BaseQueryFn<string | ApiRequest, unknown, QueryError> = async (
+const baseQuery: BaseQueryFn<string | ApiRequest, unknown, ApiFailure> = async (
   request,
   { signal },
 ) => {
@@ -13,15 +14,7 @@ const baseQuery: BaseQueryFn<string | ApiRequest, unknown, QueryError> = async (
   try {
     return { data: await api(url, { ...options, signal }) };
   } catch (cause) {
-    return {
-      error: {
-        status: cause instanceof ApiError ? cause.status : "FETCH_ERROR",
-        message:
-          cause instanceof Error
-            ? cause.message
-            : "Không thể thực hiện yêu cầu.",
-      },
-    };
+    return { error: toApiFailure(cause) };
   }
 };
 
@@ -33,18 +26,3 @@ export const baseApi = createApi({
 });
 
 export type ApiEndpointBuilder = Parameters<Parameters<typeof baseApi.injectEndpoints>[0]["endpoints"]>[0];
-
-export function queryErrorMessage(
-  error: unknown,
-  fallback = "Đã xảy ra lỗi. Vui lòng thử lại.",
-) {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "message" in error &&
-    typeof error.message === "string"
-  ) {
-    return error.message;
-  }
-  return fallback;
-}

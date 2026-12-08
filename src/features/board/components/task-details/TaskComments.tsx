@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
 import { LoadingRows } from "@/components/ui/loading-skeleton";
-import { useAddTaskCommentMutation, useGetTaskCommentsQuery } from "../api/kanban-query";
+import { useAddTaskCommentMutation, useGetTaskCommentsQuery } from "../../api/kanban-query";
 
 const commentDate = new Intl.DateTimeFormat("vi", { dateStyle: "medium", timeStyle: "short" });
 

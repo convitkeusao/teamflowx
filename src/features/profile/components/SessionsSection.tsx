@@ -66,7 +66,7 @@ export function SessionsSection() {
       }
       await refetch();
     } catch (cause) {
-      setRevokeError(cause instanceof Error ? cause.message : "Không thể đăng xuất thiết bị.");
+      setRevokeError(queryErrorMessage(cause, "Không thể đăng xuất thiết bị."));
     } finally {
       setRevoking(null);
     }

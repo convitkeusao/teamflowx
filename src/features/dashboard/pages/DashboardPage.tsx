@@ -16,8 +16,8 @@ import { useDashboard } from "@/features/dashboard";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { loadMyTasksPage, useDueSoonNotification } from "@/features/my-tasks";
 import { projectRoute } from "@/app/project-path";
+import { loadAccountPage } from "@/features/profile";
 
-const loadAccountPage = () => import("@/features/profile/pages/AccountPage");
 const AccountPage = lazy(loadAccountPage);
 const GroupDetails = lazy(loadGroupDetails);
 const MyTasksPage = lazy(loadMyTasksPage);
