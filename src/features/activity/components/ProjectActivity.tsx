@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { PageControls } from "@/components/ui/page-controls";
 import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { queryErrorMessage } from "@/lib/base-api";
-import { useGetProjectActivitiesQuery } from "@/features/board";
+import { TaskDetailsDialog, useGetProjectActivitiesQuery } from "@/features/board";
 import type { ActivityItem } from "@/features/board";
 
 const actionLabels: Record<string, string> = {
@@ -37,29 +37,51 @@ const timeFormat = new Intl.DateTimeFormat("vi", { dateStyle: "medium", timeStyl
 function describe(item: ActivityItem) {
   const metadata = item.metadata as Record<string, unknown> | null;
   const name = metadata?.taskTitle ?? item.task?.title ?? metadata?.columnName ?? metadata?.labelName;
-  const subject = typeof name === "string" ? ` · ${name}` : "";
+  const subject = typeof name === "string" ? name : undefined;
   const from = metadata?.fromColumn;
   const to = metadata?.toColumn;
   const movement = typeof from === "string" && typeof to === "string" ? ` (${from} → ${to})` : "";
   const action = item.action === "COLUMN_UPDATED" && metadata && "newStatus" in metadata
     ? "Đổi trạng thái cột"
     : actionLabels[item.action] ?? "Cập nhật bảng";
-  if (metadata?.reviewAction === "approve") return `Duyệt hoàn thành${subject}`;
-  if (metadata?.reviewAction === "request_changes") return `Yêu cầu chỉnh sửa${subject}`;
-  if (item.action === "TASK_UPDATED" && metadata?.reviewAction === "submitted") return `Gửi duyệt${subject}`;
-  return `${action}${subject}${movement}`;
+  const reviewAction = metadata?.reviewAction;
+  return {
+    action: reviewAction === "approve"
+      ? "Duyệt hoàn thành"
+      : reviewAction === "request_changes"
+        ? "Yêu cầu chỉnh sửa"
+        : item.action === "TASK_UPDATED" && reviewAction === "submitted"
+          ? "Gửi duyệt"
+          : action,
+    subject,
+    movement,
+  };
 }
 
-export default function ProjectActivity({ projectId }: { projectId: string }) {
+export default function ProjectActivity({ projectId, canEdit, canDelete, requireTaskReview }: {
+  projectId: string;
+  canEdit: boolean;
+  canDelete: boolean;
+  requireTaskReview?: boolean;
+}) {
   const [page, setPage] = useState(1);
+  const [selectedTask, setSelectedTask] = useState<{ id: string; boardId: string }>();
+  const taskOpener = useRef<HTMLButtonElement | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const query = useGetProjectActivitiesQuery({ projectId, page }, { refetchOnMountOrArgChange: true });
   const data = query.currentData;
   const totalPages = data?.meta.totalPages ?? (query.isFetching ? query.data?.meta.totalPages : undefined) ?? 0;
 
+  function openTask(event: MouseEvent<HTMLButtonElement>, item: ActivityItem) {
+    if (!item.taskId || !item.task) return;
+    taskOpener.current = event.currentTarget;
+    setSelectedTask({ id: item.taskId, boardId: item.boardId });
+  }
+
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-4" aria-labelledby="project-activity-heading">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-        <h1 id="project-activity-heading" className="text-2xl font-semibold tracking-tight">Nhật ký hoạt động</h1>
+        <h1 id="project-activity-heading" ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight">Nhật ký hoạt động</h1>
         <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Tải lại</Button>
       </header>
       {query.isFetching && !data && <LoadingRows label="Đang tải nhật ký…" />}
@@ -76,23 +98,59 @@ export default function ProjectActivity({ projectId }: { projectId: string }) {
               </tr>
             </thead>
             <tbody>
-              {data.items.map((item) => (
-                <tr key={item.id} className="align-top hover:bg-muted/40 [&:not(:last-child)>td]:border-b [&>td]:border-border">
-                  <td className="px-4 py-3 font-medium [overflow-wrap:anywhere]">{item.actor?.fullName ?? "Tài khoản đã xóa"}</td>
-                  <td className="px-4 py-3 [overflow-wrap:anywhere]">
-                    {describe(item)}
-                    <p className="text-xs text-muted-foreground">{item.board.name}</p>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                    <time dateTime={item.createdAt}>{timeFormat.format(new Date(item.createdAt))}</time>
-                  </td>
-                </tr>
-              ))}
+              {data.items.map((item) => {
+                const description = describe(item);
+                return (
+                  <tr key={item.id} className="align-top hover:bg-muted/40 [&:not(:last-child)>td]:border-b [&>td]:border-border">
+                    <td className="px-4 py-3 font-medium [overflow-wrap:anywhere]">{item.actor?.fullName ?? "Tài khoản đã xóa"}</td>
+                    <td className="px-4 py-3 [overflow-wrap:anywhere]">
+                      {description.action}
+                      {description.subject && (
+                        <>
+                          {" · "}
+                          {item.taskId && item.task ? (
+                            <button
+                              type="button"
+                              aria-haspopup="dialog"
+                              className="rounded-sm text-left underline-offset-2 hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                              onClick={(event) => openTask(event, item)}
+                            >
+                              {description.subject}
+                            </button>
+                          ) : description.subject}
+                        </>
+                      )}
+                      {description.movement}
+                      <p className="text-xs text-muted-foreground">{item.board.name}</p>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                      <time dateTime={item.createdAt}>{timeFormat.format(new Date(item.createdAt))}</time>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
       <PageControls page={page} totalPages={totalPages} busy={query.isFetching} onChange={setPage} />
+      {selectedTask && (
+        <TaskDetailsDialog
+          key={selectedTask.id}
+          taskId={selectedTask.id}
+          boardId={selectedTask.boardId}
+          groupId={projectId}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          requireTaskReview={requireTaskReview}
+          portalContainer={null}
+          onClose={() => setSelectedTask(undefined)}
+          returnFocus={() => {
+            if (taskOpener.current?.isConnected) taskOpener.current.focus();
+            else heading.current?.focus();
+          }}
+        />
+      )}
     </section>
   );
 }

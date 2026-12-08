@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent } from "react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { projectPath } from "@/app/project-path";
 import { Button } from "@/components/ui/button";
@@ -45,20 +46,29 @@ export default function MyTasksPage({ groups, portalContainer }: {
       </header>
       {tasks.isFetching && !data && <LoadingRows label="Đang tải công việc…" />}
       {tasks.isError && <p role="alert" className="text-sm text-destructive">{queryErrorMessage(tasks.error)}</p>}
-      {data?.items.length === 0 && <p className="text-sm text-muted-foreground">{page === 1 ? "Bạn chưa được giao công việc nào." : "Trang này không có công việc."}</p>}
+      {data?.items.length === 0 && (
+        page === 1 ? (
+          <div className="grid justify-items-start gap-3 rounded-md border border-border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Bạn chưa được giao công việc nào.</p>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/dashboard">Mở danh sách dự án <ArrowRight aria-hidden="true" /></Link>
+            </Button>
+          </div>
+        ) : <p className="text-sm text-muted-foreground">Trang này không có công việc.</p>
+      )}
       {data && data.items.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card text-card-foreground">
           {data.items.map((task) => (
             <li key={task.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(11rem,auto)]">
               <div className="min-w-0 [overflow-wrap:anywhere]">
-                <Button variant="link"
+                <button
                   type="button"
                   aria-haspopup="dialog"
-                  className="h-auto min-h-0 max-w-full whitespace-normal px-0 py-0 text-left"
+                  className="rounded-sm text-left font-semibold hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   onClick={(event) => openTask(event, task)}
                 >
                   {task.title}
-                </Button>
+                </button>
                 <p className="text-sm text-muted-foreground">
                   <Link className="text-brand-text underline-offset-2 hover:underline" to={projectPath(task.project.id)}>{task.project.name}</Link>
                   {" · "}{task.boardName}{" · "}{task.column.name}
