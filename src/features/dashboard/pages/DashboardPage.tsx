@@ -236,7 +236,7 @@ export default function DashboardPage() {
           </section>
         </div>
         {!showProjectMenu && !pendingProject && (
-          <SiteFooter />
+          <SiteFooter homeTo={user ? "/dashboard" : "/"} />
         )}
       </ConfirmationProvider>
       {error && (
