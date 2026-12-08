@@ -93,9 +93,8 @@ export default function GroupsOverview({
         </DialogContent>
       </Dialog>
 
-      <h1 className="mb-3 text-xl font-semibold tracking-tight">Dự án của bạn</h1>
-
       <header className="mb-4 flex flex-wrap items-center gap-2">
+        <h1 className="shrink-0 text-xl font-semibold tracking-tight">Dự án của bạn</h1>
         <div className="relative min-w-0 w-full flex-1 basis-full sm:basis-auto sm:max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
