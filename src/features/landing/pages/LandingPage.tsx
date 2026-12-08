@@ -1,5 +1,4 @@
 import { Header } from "@/features/landing";
-import { FeaturesSection } from "@/features/landing";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { HeroSection } from "@/features/landing";
 import { useLandingAuth } from "@/features/landing";
@@ -16,7 +15,6 @@ export default function LandingPage() {
       <Header destination={destination} signedIn={signedIn} />
       <main id="landing-main">
         <HeroSection destination={destination} signedIn={signedIn} />
-        <FeaturesSection />
       </main>
       <SiteFooter />
     </div>
