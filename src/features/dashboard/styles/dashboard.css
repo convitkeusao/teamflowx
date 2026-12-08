@@ -10,37 +10,12 @@
   border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
 }
 
-.dashboard-page .dashboard-project-card-icon {
-  background: var(--muted);
-}
-
-.dashboard-page .dashboard-template-card {
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.dashboard-page .dashboard-template-card:hover {
-  border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
-  background-color: color-mix(in srgb, var(--brand) 2%, var(--card));
-}
-
-.dashboard-page .dashboard-template-preview {
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.dashboard-page .dashboard-template-card:hover .dashboard-template-preview {
-  border-color: color-mix(in srgb, var(--brand) 24%, var(--border));
-  background-color: color-mix(in srgb, var(--brand) 5%, var(--muted));
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-page .dashboard-project-card,
-  .dashboard-page .dashboard-template-card,
-  .dashboard-page .dashboard-template-preview {
+  .dashboard-page .dashboard-project-card {
     transition: none;
   }
 
-  .dashboard-page .dashboard-project-card:hover,
-  .dashboard-page .dashboard-template-card:hover {
+  .dashboard-page .dashboard-project-card:hover {
     transform: none;
   }
 }

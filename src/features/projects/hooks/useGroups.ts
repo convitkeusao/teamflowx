@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import type { KanbanTemplate } from "@/types/api-contracts";
 import { useMatch, useNavigate } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useAppDispatch } from "@/app/hooks";
@@ -117,14 +116,14 @@ export function useGroups(enabled = true) {
     }
   };
 
-  const createGroup = async (event: FormEvent<HTMLFormElement>, description: string, template: KanbanTemplate) => {
+  const createGroup = async (event: FormEvent<HTMLFormElement>, description: string) => {
     event.preventDefault();
     const name = groupName.trim();
     if (!name) return;
     setBusy(true);
     setError("");
     try {
-      const group = await groupsApi.create(name, description.trim() || null, template);
+      const group = await groupsApi.create(name, description.trim() || null, "blank");
       setGroups((current) => [group, ...current]);
       setGroupName("");
       setShowCreateGroup(false);
