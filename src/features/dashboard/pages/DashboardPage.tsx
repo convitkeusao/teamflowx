@@ -107,6 +107,40 @@ export default function DashboardPage() {
       }}
     >
       <ConfirmationProvider container={dashboardRoot}>
+        <header className="shrink-0 border-b border-border bg-card">
+          <div className="mx-auto flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 lg:max-w-6xl">
+            <div className="flex min-w-0 items-center">
+              <Brand to="/dashboard" onClick={closeMenuOnMobile} />
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {showProjectMenu && (
+                <Button
+                  ref={menuToggleRef}
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="size-11 lg:hidden"
+                  aria-controls="dashboard-menu"
+                  aria-expanded={menuOpen}
+                  aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
+                  onClick={() => setMenuOpen((open) => !open)}
+                >
+                  {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                </Button>
+              )}
+              {!dashboardLoading && (
+                <DashboardAccountMenu
+                  user={user}
+                  dashboardRoot={dashboardRoot}
+                  accountOpen={accountOpen}
+                  signOut={signOut}
+                  onNavigate={closeMenuOnMobile}
+                />
+              )}
+            </div>
+          </div>
+        </header>
+
         <div className="relative flex min-h-0 w-full flex-1">
           {showProjectMenu && menuOpen && (
             <div aria-hidden="true" className="absolute inset-0 z-10 touch-none bg-black/25 lg:hidden" onClick={closeMenuOnMobile} />
@@ -156,47 +190,18 @@ export default function DashboardPage() {
             tabIndex={0}
             aria-label="Nội dung Dashboard"
             className={`min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable] ${showProjectOverview
-              ? "bg-muted/40 px-4 py-5 sm:px-6 sm:py-7"
+              ? "bg-background px-4 py-4 sm:px-6 sm:py-6"
               : showBoardCanvas
                 ? "flex flex-col bg-muted"
                 : "bg-muted/30 px-4 py-5 sm:px-6 sm:py-7"
               }`}
           >
-            <div className={`mx-auto mb-5 flex w-full max-w-6xl items-center justify-between gap-3 ${showBoardCanvas ? "px-4 sm:px-6" : ""}`}>
-              <div className="flex min-w-0 items-center gap-1.5">
-                {showProjectMenu && (
-                  <Button
-                    ref={menuToggleRef}
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-10 shrink-0 lg:hidden"
-                    aria-controls="dashboard-menu"
-                    aria-expanded={menuOpen}
-                    aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
-                    onClick={() => setMenuOpen((open) => !open)}
-                  >
-                    {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-                  </Button>
-                )}
-                <Brand to="/dashboard" onClick={closeMenuOnMobile} />
-              </div>
-              {!dashboardLoading && (
-                <DashboardAccountMenu
-                  user={user}
-                  dashboardRoot={dashboardRoot}
-                  accountOpen={accountOpen}
-                  signOut={signOut}
-                  onNavigate={closeMenuOnMobile}
-                />
-              )}
-            </div>
             <Suspense fallback={null}>
               {accountOpen ? (
                 dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? (
                   <AccountPage user={user} />
                 ) : dashboardError && (
-                  <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-3">
+                  <div className="mx-auto grid w-full px-4 justify-items-start gap-3 lg:max-w-6xl">
                     <h1 className="text-2xl font-semibold tracking-tight">Tài khoản</h1>
                     <p role="alert" className="text-sm text-destructive">{dashboardError}</p>
                     <Button type="button" variant="outline" onClick={retryAccount}>Thử lại</Button>
@@ -207,26 +212,24 @@ export default function DashboardPage() {
               ) : pendingProject ? (
                 <BoardLoading />
               ) : !selectedGroup ? (
-                <div className="mx-auto w-full max-w-6xl">
-                  <GroupsOverview
-                    groups={groups}
-                    search={projectSearch}
-                    onSearchChange={setProjectSearch}
-                    roleName={roleName}
-                    busy={busy}
-                    groupName={groupName}
-                    showCreateGroup={showCreateGroup}
-                    portalContainer={dashboardRoot}
-                    error={groupError}
-                    loading={loading || dashboardLoading}
-                    listError={groupState.listError}
-                    onRetry={groupState.retryGroups}
-                    onGroupNameChange={setGroupName}
-                    onShowCreateGroup={setShowCreateGroup}
-                    onCreateGroup={createGroup}
-                    onSelectGroup={selectGroup}
-                  />
-                </div>
+                <GroupsOverview
+                  groups={groups}
+                  search={projectSearch}
+                  onSearchChange={setProjectSearch}
+                  roleName={roleName}
+                  busy={busy}
+                  groupName={groupName}
+                  showCreateGroup={showCreateGroup}
+                  portalContainer={dashboardRoot}
+                  error={groupError}
+                  loading={loading || dashboardLoading}
+                  listError={groupState.listError}
+                  onRetry={groupState.retryGroups}
+                  onGroupNameChange={setGroupName}
+                  onShowCreateGroup={setShowCreateGroup}
+                  onCreateGroup={createGroup}
+                  onSelectGroup={selectGroup}
+                />
               ) : (
                 <GroupDetails
                   groupState={groupState}
@@ -242,7 +245,7 @@ export default function DashboardPage() {
       </ConfirmationProvider>
       {error && (
         <aside aria-label="Thông báo" className="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-40 grid justify-items-center px-4 [&>*]:pointer-events-auto">
-          <NotificationBox key={error} tone="error" message={error} autoHideMs={5000} />
+          <NotificationBox key={error} tone="error" message={error} autoHideMs={5000} squareCorners />
         </aside>
       )}
     </main>
