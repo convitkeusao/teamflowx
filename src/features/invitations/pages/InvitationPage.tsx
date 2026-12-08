@@ -4,7 +4,8 @@ import { projectPath } from "@/app/project-path";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { LoadingRows } from "@/components/ui/loading-skeleton";
 import { accountApi } from "@/features/profile";
-import { ApiError, api } from "@/lib/http";
+import { api } from "@/lib/http";
+import { ApiError, apiErrorMessage } from "@/lib/api-error";
 import Brand from "@/components/layout/Brand";
 import { InvitationAcceptancePanel } from "@/features/invitations";
 import { Button } from "@/components/ui/button";
@@ -31,11 +32,7 @@ export default function InvitationPage() {
       .then(({ user: currentUser }) => setUser(currentUser))
       .catch((cause: unknown) => {
         if (cause instanceof ApiError && cause.status === 401) return;
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "Không thể kiểm tra lời mời.",
-        );
+        setError(apiErrorMessage(cause, "Không thể kiểm tra lời mời."));
       })
       .finally(() => setLoading(false));
   }, [token]);
@@ -48,11 +45,7 @@ export default function InvitationPage() {
       window.sessionStorage.removeItem(INVITATION_TOKEN_STORAGE_KEY);
       window.location.assign(projectPath(group.id));
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Không thể chấp nhận lời mời.",
-      );
+      setError(apiErrorMessage(cause, "Không thể chấp nhận lời mời."));
     } finally {
       setBusy(false);
     }
@@ -65,9 +58,7 @@ export default function InvitationPage() {
       await api("/auth/logout", { method: "POST" });
       setUser(null);
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Không thể đăng xuất.",
-      );
+      setError(apiErrorMessage(cause, "Không thể đăng xuất."));
     } finally {
       setBusy(false);
     }

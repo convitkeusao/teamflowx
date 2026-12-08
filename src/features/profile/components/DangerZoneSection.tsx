@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirmation } from "@/components/ui/confirmation-context";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ApiError, apiErrorMessage } from "@/lib/api-error";
 
 type DangerZoneSectionProps = {
   disabled: boolean;
@@ -26,7 +27,7 @@ export function DangerZoneSection({ disabled }: DangerZoneSectionProps) {
       setCode("");
       setTotpCode("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không thể yêu cầu mã xác nhận.");
+      setError(apiErrorMessage(cause, "Không thể yêu cầu mã xác nhận."));
     } finally {
       setPending(null);
     }
@@ -51,7 +52,10 @@ export function DangerZoneSection({ disabled }: DangerZoneSectionProps) {
       await accountApi.deleteAccount({ code, ...(challenge.totpRequired ? { totpCode } : {}) });
       window.location.assign("/");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không thể xóa tài khoản.");
+      if (cause instanceof ApiError && cause.code === "TOTP_REQUIRED") {
+        setChallenge((current) => current && { ...current, totpRequired: true });
+      }
+      setError(apiErrorMessage(cause, "Không thể xóa tài khoản."));
       setPending(null);
     }
   }

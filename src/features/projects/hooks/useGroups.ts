@@ -75,20 +75,14 @@ export function useGroups(enabled = true) {
     }
   }, [list.isSuccess, navigate, requestedGroupId, selectedGroupId]);
 
-  const filteredMembers = useMemo(
-    () =>
-      members.filter((member) => {
-        const searchMatches =
-          !search ||
-          `${member.user.fullName} ${member.user.email}`
-            .toLocaleLowerCase()
-            .includes(search.toLocaleLowerCase());
-        const tagMatches =
-          !tagFilter || member.tags.some((tag) => tag.id === tagFilter);
-        return searchMatches && tagMatches;
-      }),
-    [members, search, tagFilter],
-  );
+  const filteredMembers = useMemo(() => {
+    const term = search.toLocaleLowerCase();
+    if (!term && !tagFilter) return members;
+    return members.filter((member) =>
+      (!tagFilter || member.tags.some((tag) => tag.id === tagFilter)) &&
+      (!term || `${member.user.fullName} ${member.user.email}`.toLocaleLowerCase().includes(term)),
+    );
+  }, [members, search, tagFilter]);
 
   const selectGroup = (groupId: string, initialTab: GroupTab = "boards") => {
     setTab(initialTab);

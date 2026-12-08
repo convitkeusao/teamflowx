@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Check, Clock, TriangleAlert, X } from "lucide-react";
 import type { NotificationTone } from "@/app/providers/useNotification";
@@ -62,16 +61,14 @@ export function NotificationBox({ message, tone, dismissible = true, autoHideMs 
         </p>
       </div>
       {dismissible && (
-        <Button
-          variant="ghost"
-          size="icon"
+        <button
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Đóng thông báo"
-          className="-my-1 -mr-1 text-muted-foreground"
+          className="-my-1 -mr-1 grid size-9 shrink-0 place-items-center rounded-button text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <X className="size-4" aria-hidden="true" />
-        </Button>
+        </button>
       )}
       {autoHideMs !== undefined && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-muted motion-reduce:hidden">

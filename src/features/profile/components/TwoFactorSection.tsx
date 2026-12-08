@@ -3,6 +3,7 @@ import { accountApi } from "../api/account-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { QRCodeSVG } from "qrcode.react";
+import { apiErrorMessage } from "@/lib/api-error";
 
 type TwoFactorSectionProps = {
     disabled: boolean;
@@ -28,7 +29,7 @@ export function TwoFactorSection({
         try {
             setTotpSetup(await accountApi.totpSetup());
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Không thể thiết lập 2FA.");
+            setError(apiErrorMessage(cause, "Không thể thiết lập 2FA."));
         } finally {
             onBusyChange(false);
         }
@@ -45,7 +46,7 @@ export function TwoFactorSection({
             setTotpCode("");
             onFeedback({ notice: "Đã bật xác thực hai lớp." });
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Mã xác thực không hợp lệ.");
+            setError(apiErrorMessage(cause, "Mã xác thực không hợp lệ."));
         } finally {
             onBusyChange(false);
         }

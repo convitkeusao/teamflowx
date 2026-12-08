@@ -1,18 +1,22 @@
 import { Pencil } from "lucide-react";
 import { LoadingRows } from "@/components/ui/loading-skeleton";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { GroupsState } from "../hooks/useGroups";
 import { groupsApi } from "../api/groups-api";
 import type { Group } from "../types/index";
 import { GroupBoards } from "@/features/board";
-import { GroupMembers } from "@/features/members";
-import GroupMembershipSettings from "./GroupMembershipSettings";
-import { GroupTags } from "@/features/members";
+import { loadGroupMembers, loadGroupTags } from "@/features/members";
+import { loadProjectActivity } from "@/features/activity";
+import { loadProjectOverview } from "@/features/dashboard";
 import ProjectDescriptionField from "./ProjectDescriptionField";
-import { ProjectActivity } from "@/features/activity";
-import { ProjectOverview } from "@/features/dashboard";
+
+const GroupMembers = lazy(loadGroupMembers);
+const GroupTags = lazy(loadGroupTags);
+const GroupMembershipSettings = lazy(() => import("./GroupMembershipSettings"));
+const ProjectActivity = lazy(loadProjectActivity);
+const ProjectOverview = lazy(loadProjectOverview);
 
 export default function GroupDetails({
   groupState,
@@ -154,68 +158,70 @@ export default function GroupDetails({
         />
       </div>
 
-      {tab === "boards" ? null : tab === "overview" ? (
-        <ProjectOverview key={selectedGroup.id} projectId={selectedGroup.id} members={groupState.members} membersLoading={groupState.membersLoading} />
-      ) : tab === "activity" ? (
-        <ProjectActivity key={selectedGroup.id} projectId={selectedGroup.id} />
-      ) : tab === "settings" ? (
-        <GroupMembershipSettings
-          selectedGroup={selectedGroup}
-          isOwner={groupState.isOwner}
-          busy={busy}
-          performGroupAction={groupState.performGroupAction}
-          groups={groupState.groups}
-          setGroups={setGroups}
-        />
-      ) : (tab === "members" ? loadingGroup : groupState.loadingTags) ? (
-        <LoadingRows label={tab === "members" ? "Đang tải thành viên…" : "Đang tải nhãn thành viên…"} />
-      ) : (tab === "members" ? groupState.membersError : groupState.tagsError) ? (
-        <div className="grid justify-items-start gap-3 rounded-md border border-border bg-card p-4">
-          <p role="alert" className="text-sm text-destructive">{tab === "members" ? groupState.membersError : groupState.tagsError}</p>
-          <Button type="button" variant="outline" onClick={tab === "members" ? groupState.retryMembers : groupState.retryTags}>Thử lại</Button>
-        </div>
-      ) : tab === "members" ? (
-        <GroupMembers
-          selectedGroup={selectedGroup}
-          search={groupState.search}
-          setSearch={groupState.setSearch}
-          tagFilter={groupState.tagFilter}
-          setTagFilter={groupState.setTagFilter}
-          tags={groupState.tags}
-          filteredMembers={groupState.filteredMembers}
-          isOwner={groupState.isOwner}
-          isManager={groupState.isManager}
-          busy={groupState.busy}
-          runMutation={groupState.runMutation}
-          editingMemberId={groupState.editingMemberId}
-          setEditingMemberId={groupState.setEditingMemberId}
-          openMemberTagEditor={groupState.openMemberTagEditor}
-          setGroups={groupState.setGroups}
-          selectedTagIds={groupState.selectedTagIds}
-          setSelectedTagIds={groupState.setSelectedTagIds}
-          saveMemberTags={groupState.saveMemberTags}
-          createInvitation={groupState.createInvitation}
-          inviteEmail={groupState.inviteEmail}
-          setInviteEmail={groupState.setInviteEmail}
-          invitations={groupState.invitations}
-        />
-      ) : (
-        <GroupTags
-          key={selectedGroup.id}
-          tags={groupState.tags}
-          busy={busy}
-          onCreate={isManager ? (name, color) => runMutation(
-            () => groupsApi.createTag(selectedGroup.id, name, color),
-            "Đã tạo nhãn thành viên.",
-          ) : undefined}
-          onViewMembers={(tagId) => {
-            groupState.setSearch("");
-            groupState.setTagFilter(tagId);
-            groupState.setEditingMemberId(null);
-            groupState.setTab("members");
-          }}
-        />
-      )}
+      <Suspense fallback={<LoadingRows label="Đang tải nội dung dự án…" />}>
+        {tab === "boards" ? null : tab === "overview" ? (
+          <ProjectOverview key={selectedGroup.id} projectId={selectedGroup.id} members={groupState.members} membersLoading={groupState.membersLoading} />
+        ) : tab === "activity" ? (
+          <ProjectActivity key={selectedGroup.id} projectId={selectedGroup.id} />
+        ) : tab === "settings" ? (
+          <GroupMembershipSettings
+            selectedGroup={selectedGroup}
+            isOwner={groupState.isOwner}
+            busy={busy}
+            performGroupAction={groupState.performGroupAction}
+            groups={groupState.groups}
+            setGroups={setGroups}
+          />
+        ) : (tab === "members" ? loadingGroup : groupState.loadingTags) ? (
+          <LoadingRows label={tab === "members" ? "Đang tải thành viên…" : "Đang tải nhãn thành viên…"} />
+        ) : (tab === "members" ? groupState.membersError : groupState.tagsError) ? (
+          <div className="grid justify-items-start gap-3 rounded-md border border-border bg-card p-4">
+            <p role="alert" className="text-sm text-destructive">{tab === "members" ? groupState.membersError : groupState.tagsError}</p>
+            <Button type="button" variant="outline" onClick={tab === "members" ? groupState.retryMembers : groupState.retryTags}>Thử lại</Button>
+          </div>
+        ) : tab === "members" ? (
+          <GroupMembers
+            selectedGroup={selectedGroup}
+            search={groupState.search}
+            setSearch={groupState.setSearch}
+            tagFilter={groupState.tagFilter}
+            setTagFilter={groupState.setTagFilter}
+            tags={groupState.tags}
+            filteredMembers={groupState.filteredMembers}
+            isOwner={groupState.isOwner}
+            isManager={groupState.isManager}
+            busy={groupState.busy}
+            runMutation={groupState.runMutation}
+            editingMemberId={groupState.editingMemberId}
+            setEditingMemberId={groupState.setEditingMemberId}
+            openMemberTagEditor={groupState.openMemberTagEditor}
+            setGroups={groupState.setGroups}
+            selectedTagIds={groupState.selectedTagIds}
+            setSelectedTagIds={groupState.setSelectedTagIds}
+            saveMemberTags={groupState.saveMemberTags}
+            createInvitation={groupState.createInvitation}
+            inviteEmail={groupState.inviteEmail}
+            setInviteEmail={groupState.setInviteEmail}
+            invitations={groupState.invitations}
+          />
+        ) : (
+          <GroupTags
+            key={selectedGroup.id}
+            tags={groupState.tags}
+            busy={busy}
+            onCreate={isManager ? (name, color) => runMutation(
+              () => groupsApi.createTag(selectedGroup.id, name, color),
+              "Đã tạo nhãn thành viên.",
+            ) : undefined}
+            onViewMembers={(tagId) => {
+              groupState.setSearch("");
+              groupState.setTagFilter(tagId);
+              groupState.setEditingMemberId(null);
+              groupState.setTab("members");
+            }}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

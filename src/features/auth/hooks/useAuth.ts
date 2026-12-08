@@ -4,6 +4,7 @@ import { useAppDispatch } from "@/app/hooks";
 import { projectPath } from "@/app/project-path";
 import { api, getOAuthUrl } from "@/lib/http";
 import { baseApi } from "@/lib/base-api";
+import { apiErrorMessage } from "@/lib/api-error";
 import { useNotification } from "@/app/providers/useNotification";
 import { accountApi } from "@/features/profile";
 import { INVITATION_TOKEN_STORAGE_KEY } from "@/features/invitations";
@@ -42,7 +43,7 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
   const countingDown = resendSeconds > 0;
 
   const showError = useCallback((cause: unknown) => {
-    setError(cause instanceof Error ? cause.message : "Đã xảy ra lỗi.");
+    setError(apiErrorMessage(cause));
   }, []);
 
   const goToDashboard = useCallback((path: string) => {
@@ -214,7 +215,7 @@ export function useAuth({ mode = "email", callbackError = null, initialEmail = "
       notify("Đã tham gia project.", "success");
       goToDashboard(projectPath(group.id));
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Không thể chấp nhận lời mời.");
+      setError(apiErrorMessage(error, "Không thể chấp nhận lời mời."));
     } finally {
       setBusy(false);
     }

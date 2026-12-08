@@ -1,15 +1,20 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { loadAuthPage } from "@/features/auth";
+import { loadDashboardPage } from "@/features/dashboard";
+import { loadInvitationPage } from "@/features/invitations";
+import { loadLandingPage } from "@/features/landing";
 import { useGetAccountQuery } from "@/features/profile";
 import NotFoundPage from "../pages/NotFoundPage";
 import { projectRoute } from "./project-path";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { LoadingSkeleton, Skeleton } from "@/components/ui/loading-skeleton";
+import RouteErrorBoundary from "./RouteErrorBoundary";
 
-const AuthPage = lazy(() => import("@/features/auth/pages/AuthPage"));
-const LandingPage = lazy(() => import("@/features/landing/pages/LandingPage"));
-const DashboardPage = lazy(() => import("@/features/dashboard/pages/DashboardPage"));
-const InvitationPage = lazy(() => import("@/features/invitations/pages/InvitationPage"));
+const AuthPage = lazy(loadAuthPage);
+const LandingPage = lazy(loadLandingPage);
+const DashboardPage = lazy(loadDashboardPage);
+const InvitationPage = lazy(loadInvitationPage);
 
 function LegacyProjectRedirect() {
   const { pathname, search, hash } = useLocation();
@@ -70,39 +75,41 @@ function TitledPage({ title, children }: { title: string; children: ReactNode })
 export default function AppRouter() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<RouteLoading />}>
-        <Routes>
-          <Route path="/" element={<LandingRoute />} />
-          <Route path="/home" element={<LandingRoute />} />
-          <Route path="/auth" element={<AuthRoute />} />
-          <Route path="/login" element={<LegacyAuthRedirect />} />
-          <Route path="/register" element={<LegacyAuthRedirect />} />
-          <Route path="/auth/callback" element={<TitledPage title="Xác thực đăng nhập"><AuthPage mode="callback" /></TitledPage>} />
-          <Route path="/auth/mfa" element={<TitledPage title="Xác thực hai bước"><AuthPage mode="mfa" /></TitledPage>} />
-          <Route element={<DashboardPage />}>
-            <Route path="/dashboard" />
-            <Route path={projectRoute} />
-            <Route path="/account" />
-            <Route path="/settings" />
-          </Route>
-          <Route path="/my-tasks" element={<Navigate replace to="/dashboard" />} />
-          <Route path="/dashboard/:groupId" element={<LegacyProjectRedirect />} />
-          <Route path="/groups/*" element={<LegacyProjectRedirect />} />
-          <Route
-            path="/accept-invitation"
-            element={<LegacyInvitationRedirect />}
-          />
-          <Route
-            path="/accept-project-invitation"
-            element={<TitledPage title="Lời mời tham gia dự án"><InvitationPage /></TitledPage>}
-          />
-          <Route
-            path="/accept-group-invitation"
-            element={<LegacyInvitationRedirect />}
-          />
-          <Route path="*" element={<TitledPage title="Không tìm thấy trang"><NotFoundPage /></TitledPage>} />
-        </Routes>
-      </Suspense>
+      <RouteErrorBoundary>
+        <Suspense fallback={<RouteLoading />}>
+          <Routes>
+            <Route path="/" element={<LandingRoute />} />
+            <Route path="/home" element={<LandingRoute />} />
+            <Route path="/auth" element={<AuthRoute />} />
+            <Route path="/login" element={<LegacyAuthRedirect />} />
+            <Route path="/register" element={<LegacyAuthRedirect />} />
+            <Route path="/auth/callback" element={<TitledPage title="Xác thực đăng nhập"><AuthPage mode="callback" /></TitledPage>} />
+            <Route path="/auth/mfa" element={<TitledPage title="Xác thực hai bước"><AuthPage mode="mfa" /></TitledPage>} />
+            <Route element={<DashboardPage />}>
+              <Route path="/dashboard" />
+              <Route path={projectRoute} />
+              <Route path="/account" />
+              <Route path="/settings" />
+            </Route>
+            <Route path="/my-tasks" element={<Navigate replace to="/dashboard" />} />
+            <Route path="/dashboard/:groupId" element={<LegacyProjectRedirect />} />
+            <Route path="/groups/*" element={<LegacyProjectRedirect />} />
+            <Route
+              path="/accept-invitation"
+              element={<LegacyInvitationRedirect />}
+            />
+            <Route
+              path="/accept-project-invitation"
+              element={<TitledPage title="Lời mời tham gia dự án"><InvitationPage /></TitledPage>}
+            />
+            <Route
+              path="/accept-group-invitation"
+              element={<LegacyInvitationRedirect />}
+            />
+            <Route path="*" element={<TitledPage title="Không tìm thấy trang"><NotFoundPage /></TitledPage>} />
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     </BrowserRouter>
   );
 }

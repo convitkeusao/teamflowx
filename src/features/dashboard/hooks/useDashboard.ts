@@ -23,7 +23,7 @@ export function useDashboard() {
       await api("/auth/logout", { method: "POST" });
       window.location.replace("/");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không thể đăng xuất.");
+      setError(queryErrorMessage(cause, "Không thể đăng xuất."));
     }
   };
 

@@ -29,6 +29,10 @@ type TaskCardProps = {
   onOpen?: (id: string) => void;
 };
 
+function isOverdue({ task, now }: TaskCardProps) {
+  return now !== undefined && isTaskOverdue(task, now);
+}
+
 function sameItems<Item>(left: readonly Item[] | undefined, right: readonly Item[] | undefined, equal: (a: Item, b: Item) => boolean) {
   return left === right || Boolean(left && right && left.length === right.length && left.every((item, index) => equal(item, right[index])));
 }
@@ -48,7 +52,7 @@ export default memo(function KanbanTaskCard({
   now,
   onOpen,
 }: TaskCardProps) {
-  const overdue = now !== undefined && isTaskOverdue(task, now);
+  const overdue = isOverdue({ task, now });
   const labels = task.labels ?? [];
   const labelNames = labels.map(({ name }) => name).join(", ");
   const prNumber = task.githubPullRequestUrl?.split("/").at(-1);
@@ -176,7 +180,7 @@ export default memo(function KanbanTaskCard({
     </article>
   );
 }, (previous, next) =>
-  previous.now === next.now
-  && previous.onOpen === next.onOpen
-  && sameTask(previous.task, next.task),
+  previous.onOpen === next.onOpen
+  && sameTask(previous.task, next.task)
+  && (previous.now === next.now || isOverdue(previous) === isOverdue(next)),
 );

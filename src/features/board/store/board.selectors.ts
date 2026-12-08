@@ -30,8 +30,19 @@ export type BoardFilters = {
 
 export const emptyFilters: BoardFilters = { search: "", assignee: "", label: "", deadline: "" };
 
+const normalizedTaskTitles = new WeakMap<BoardTask, string>();
+
 function normalizeTaskSearch(value: string) {
   return value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+}
+
+function taskSearchTitle(task: BoardTask) {
+  let title = normalizedTaskTitles.get(task);
+  if (title === undefined) {
+    title = normalizeTaskSearch(task.title);
+    normalizedTaskTitles.set(task, title);
+  }
+  return title;
 }
 
 export function isTaskOverdue(task: Pick<BoardTask, "dueDate" | "isCompleted">, now: number) {
@@ -61,7 +72,7 @@ export const selectFilteredColumns = createSelector(
         : filters.assignee && task.assigneeId !== filters.assignee) return false;
       if (filters.label && !task.labels.some(({ id: labelId }) => labelId === filters.label)) return false;
       if (search && !(taskNumber !== undefined && task.taskNumber === taskNumber)
-        && !normalizeTaskSearch(task.title).includes(search)) return false;
+        && !taskSearchTitle(task).includes(search)) return false;
       if (!filters.deadline) return true;
       if (filters.deadline === "none") return !task.dueDate;
       if (!task.dueDate) return false;
@@ -73,11 +84,15 @@ export const selectFilteredColumns = createSelector(
 
     return board.columns.ids.map((id) => {
       const taskIds = board.taskIdsByColumn[id];
-      const tasks = taskIds.map((taskId) => board.tasks.entities[taskId]);
+      const tasks: BoardTask[] = [];
+      for (const taskId of taskIds) {
+        const task = board.tasks.entities[taskId];
+        if (!hasFilters || matchesFilters(task)) tasks.push(task);
+      }
       return {
         ...board.columns.entities[id],
         taskCount: taskIds.length,
-        tasks: hasFilters ? tasks.filter(matchesFilters) : tasks,
+        tasks,
       };
     });
   },

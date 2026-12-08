@@ -4,9 +4,9 @@ import { queryErrorMessage } from "@/lib/base-api";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useSetTaskCoverMutation, useUpdateTaskDetailsMutation } from "../api/kanban-query";
-import type { Task } from "../types/index";
-import TaskCoverImage, { taskCoverPresets } from "./TaskCoverImage";
+import { useSetTaskCoverMutation, useUpdateTaskDetailsMutation } from "../../api/kanban-query";
+import type { Task } from "../../types/index";
+import TaskCoverImage, { taskCoverPresets } from "../TaskCoverImage";
 
 function encodeCover(canvas: HTMLCanvasElement, maxLength: number) {
   for (const quality of [0.75, 0.6, 0.45, 0.3]) {
