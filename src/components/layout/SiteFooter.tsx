@@ -2,7 +2,6 @@ import { Link, useLocation } from "react-router-dom";
 
 const links = [
   { label: "Tính năng", hash: "features" },
-  { label: "Câu hỏi thường gặp", hash: "faq" },
 ];
 
 export default function SiteFooter() {
