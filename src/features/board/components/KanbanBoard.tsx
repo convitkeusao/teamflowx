@@ -217,8 +217,8 @@ export default function KanbanBoard({
         onDragCancel={cancelDrag}
         onDragEnd={finishDrag}
       >
-        <div className={`flex min-h-48 flex-1 ${isDragging ? "cursor-grabbing" : ""}`}>
-          <div className={`flex min-h-48 min-w-0 flex-1 ${boardColumns.length === 0 ? "items-center justify-center" : "items-start"} gap-3 overflow-x-auto px-3 py-4 sm:px-4`}>
+        <div className={`flex min-h-48 flex-1 items-start justify-start ${isDragging ? "cursor-grabbing" : ""}`}>
+          <div className="flex min-h-48 min-w-0 flex-1 items-start justify-start gap-3 overflow-x-auto px-3 py-4 sm:px-4">
             <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
             {boardColumns.map((column) => (
               <KanbanColumn

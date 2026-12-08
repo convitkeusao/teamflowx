@@ -70,12 +70,10 @@ export default function AppRouter() {
             <Route path="/register" element={<LegacyAuthRedirect />} />
             <Route path="/auth/callback" element={<TitledPage title="Xác thực đăng nhập"><AuthPage mode="callback" /></TitledPage>} />
             <Route path="/auth/mfa" element={<TitledPage title="Xác thực hai bước"><AuthPage mode="mfa" /></TitledPage>} />
-            <Route element={<DashboardPage />}>
-              <Route path="/dashboard" />
-              <Route path={projectRoute} />
-              <Route path="/account" />
-              <Route path="/settings" />
-            </Route>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path={projectRoute} element={<DashboardPage />} />
+            <Route path="/account" element={<DashboardPage />} />
+            <Route path="/settings" element={<DashboardPage />} />
             <Route path="/my-tasks" element={<Navigate replace to="/dashboard" />} />
             <Route path="/dashboard/:groupId" element={<LegacyProjectRedirect />} />
             <Route path="/groups/*" element={<LegacyProjectRedirect />} />
