@@ -11,11 +11,11 @@ const logoMaskStyle = {
   WebkitMaskSize: "contain",
 } as const;
 
-export default function BrandLockup({ className = "" }: { className?: string }) {
+export default function BrandLockup({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={`inline-flex items-center ${className}`}>
-      <span aria-hidden="true" className="size-7 shrink-0 bg-brand-text" style={logoMaskStyle} />
-      <span>TeamflowX</span>
+      <span aria-hidden="true" className={`${compact ? "size-6" : "size-7"} shrink-0 bg-brand-text`} style={logoMaskStyle} />
+      <span className={compact ? "text-sm" : undefined}>TeamflowX</span>
     </span>
   );
 }

@@ -4,17 +4,19 @@ import BrandLockup from "./BrandLockup";
 export default function Brand({
   to = "/",
   onClick,
+  compact = false,
 }: {
   to?: string;
   onClick?: () => void;
+  compact?: boolean;
 }) {
   return (
     <Link
       to={to}
       onClick={onClick}
-      className="inline-flex items-center text-base font-semibold tracking-tight text-foreground transition-colors hover:text-brand-text/80"
+      className={`inline-flex items-center font-semibold tracking-tight text-foreground transition-colors hover:text-brand-text/80 ${compact ? "text-sm" : "text-base"}`}
     >
-      <BrandLockup />
+      <BrandLockup compact={compact} />
     </Link>
   );
 }
