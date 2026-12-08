@@ -99,7 +99,7 @@ export default function DashboardPage() {
   return (
     <main
       ref={setDashboardRoot}
-      className="dashboard-page activity-grid-surface flex h-dvh flex-col overflow-hidden text-foreground"
+      className="dashboard-page flex h-dvh flex-col overflow-hidden text-foreground"
       onKeyDown={(event) => {
         if (event.key === "Escape" && menuOpen && !window.matchMedia("(min-width: 64rem)").matches) {
           setMenuOpen(false);

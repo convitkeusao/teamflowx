@@ -66,7 +66,7 @@ export default function InvitationPage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="activity-grid-surface grid flex-1 place-items-center px-4 py-8 text-foreground">
+      <main className="grid flex-1 place-items-center px-4 py-8 text-foreground">
         <section className="w-full max-w-md rounded-md border border-border bg-card p-4 shadow-sm sm:p-6">
           <header className="mb-6 flex flex-col items-center text-center">
             <div className="mb-4">

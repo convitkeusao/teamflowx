@@ -16,18 +16,6 @@
   -webkit-font-smoothing: antialiased;
   --brand: #2563EB;
   --brand-text: #0969DA;
-  --activity-grid-background: #faf9f4;
-  --activity-grid-line: rgb(89 82 64 / 11%);
-  --activity-grid-size: 12px;
-  --activity-grid-stripe: linear-gradient(
-    90deg,
-    var(--brand-text) 0 17%,
-    var(--success) 17% 34%,
-    var(--brand-text) 34% 50%,
-    var(--purple) 50% 67%,
-    var(--destructive) 67% 84%,
-    var(--success) 84% 100%
-  );
   --brand-glow: color-mix(in srgb, var(--brand) 10%, transparent);
   --muted: #F3F6FA;
   --primary: var(--brand);
@@ -86,14 +74,6 @@
   --status-overdue: #CF222E;
   --status-overdue-foreground: #A40E26;
   --status-overdue-muted: #FFEBE9;
-}
-
-.activity-grid-surface {
-  background-color: var(--activity-grid-background);
-  background-image:
-    linear-gradient(to right, var(--activity-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--activity-grid-line) 1px, transparent 1px);
-  background-size: var(--activity-grid-size) var(--activity-grid-size);
 }
 
 * {
