@@ -162,35 +162,37 @@ export default function DashboardPage() {
                 : "bg-muted/30 px-4 py-5 sm:px-6 sm:py-7"
               }`}
           >
-            <div className={`mx-auto mb-5 flex w-full max-w-6xl items-center justify-between gap-3 ${showBoardCanvas ? "px-4 sm:px-6" : ""}`}>
-              <div className="flex min-w-0 items-center gap-1.5">
-                {showProjectMenu && (
-                  <Button
-                    ref={menuToggleRef}
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-10 shrink-0 lg:hidden"
-                    aria-controls="dashboard-menu"
-                    aria-expanded={menuOpen}
-                    aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
-                    onClick={() => setMenuOpen((open) => !open)}
-                  >
-                    {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-                  </Button>
+            {!showProjectOverview && (
+              <div className={`mx-auto mb-5 flex w-full max-w-6xl items-center justify-between gap-3 ${showBoardCanvas ? "px-4 sm:px-6" : ""}`}>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  {showProjectMenu && (
+                    <Button
+                      ref={menuToggleRef}
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      className="size-10 shrink-0 lg:hidden"
+                      aria-controls="dashboard-menu"
+                      aria-expanded={menuOpen}
+                      aria-label={menuOpen ? "Đóng menu dự án" : "Mở menu dự án"}
+                      onClick={() => setMenuOpen((open) => !open)}
+                    >
+                      {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                    </Button>
+                  )}
+                  <Brand to="/dashboard" onClick={closeMenuOnMobile} />
+                </div>
+                {!dashboardLoading && (
+                  <DashboardAccountMenu
+                    user={user}
+                    dashboardRoot={dashboardRoot}
+                    accountOpen={accountOpen}
+                    signOut={signOut}
+                    onNavigate={closeMenuOnMobile}
+                  />
                 )}
-                <Brand to="/dashboard" onClick={closeMenuOnMobile} />
               </div>
-              {!dashboardLoading && (
-                <DashboardAccountMenu
-                  user={user}
-                  dashboardRoot={dashboardRoot}
-                  accountOpen={accountOpen}
-                  signOut={signOut}
-                  onNavigate={closeMenuOnMobile}
-                />
-              )}
-            </div>
+            )}
             <Suspense fallback={null}>
               {accountOpen ? (
                 dashboardLoading ? <LoadingRows label="Đang tải tài khoản…" /> : user ? (
@@ -207,7 +209,17 @@ export default function DashboardPage() {
               ) : pendingProject ? (
                 <BoardLoading />
               ) : !selectedGroup ? (
-                <div className="mx-auto w-full max-w-6xl">
+                <div className="mx-auto grid w-full max-w-6xl items-start gap-5 xl:grid-cols-[18rem_minmax(0,1fr)]">
+                  <aside aria-label="Tài khoản" className="min-w-0">
+                    <DashboardAccountMenu
+                      user={user}
+                      dashboardRoot={dashboardRoot}
+                      accountOpen={accountOpen}
+                      signOut={signOut}
+                      onNavigate={closeMenuOnMobile}
+                      variant="profile"
+                    />
+                  </aside>
                   <GroupsOverview
                     groups={groups}
                     search={projectSearch}
