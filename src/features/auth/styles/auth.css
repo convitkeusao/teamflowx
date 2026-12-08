@@ -1,6 +1,6 @@
 .auth-page {
   min-height: 100dvh;
-  overflow: clip;
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   display: flex;
@@ -10,12 +10,13 @@
 .auth-page .auth-main {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow-x: clip;
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 48px 16px;
+  padding: max(48px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(48px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
 .auth-page .auth-content {
@@ -51,6 +52,7 @@
 .auth-page .auth-field {
   border-color: var(--border);
   background: var(--background);
+  font-size: 16px;
 }
 
 .auth-page .auth-field:focus-visible {
@@ -59,7 +61,7 @@
 }
 
 .auth-page .auth-submit-button {
-  min-height: 40px;
+  min-height: 44px;
   background: var(--brand-text);
   color: var(--background);
 }
@@ -69,7 +71,7 @@
 }
 
 .auth-page .auth-github-button {
-  min-height: 40px;
+  min-height: 44px;
   border-color: var(--border);
   background: var(--muted);
   color: var(--foreground);
@@ -91,7 +93,7 @@
 @media (max-width: 640px) {
   .auth-page .auth-main {
     align-items: flex-start;
-    padding-top: 36px;
-    padding-bottom: 40px;
+    padding-top: max(36px, env(safe-area-inset-top));
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
   }
 }

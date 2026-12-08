@@ -50,7 +50,7 @@ export default function HeroSection({
             </Link>
           </div>
         ) : (
-          <div className="landing-enter landing-enter--delayed mx-auto mt-8 flex max-w-2xl flex-col justify-center gap-3 sm:flex-row">
+          <div className="landing-enter landing-enter--delayed mx-auto mt-8 flex w-full max-w-2xl flex-col justify-center gap-3 sm:flex-row">
             <form
               onSubmit={handleEmailSubmit}
               className="landing-email-group flex min-w-0 flex-1 items-center gap-2 border p-1"
@@ -74,7 +74,7 @@ export default function HeroSection({
                 Đăng nhập
               </button>
             </form>
-            <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+            <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:w-auto sm:gap-3">
               <button
                 type="button"
                 className="landing-secondary-button h-11 sm:h-[3.375rem] gap-2 px-3 text-sm font-semibold sm:px-5"
