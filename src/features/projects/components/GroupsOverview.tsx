@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { ArrowUpRight, CircleAlert, FolderKanban, GitFork, LoaderCircle, Plus, Search } from "lucide-react";
+import { CircleAlert, GitFork, LoaderCircle, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -93,9 +93,9 @@ export default function GroupsOverview({
         </DialogContent>
       </Dialog>
 
-      <header className="mb-4 flex flex-wrap items-center gap-2">
-        <h1 className="shrink-0 text-xl font-semibold tracking-tight">Dự án của bạn</h1>
-        <div className="relative min-w-0 w-full flex-1 basis-full sm:basis-auto sm:max-w-md">
+      <header className="mb-4 grid justify-items-start gap-3">
+        <h1 className="text-xl font-semibold tracking-tight">Dự án của bạn</h1>
+        <div className="relative w-full min-w-0 sm:max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             ref={searchInput}
@@ -108,14 +108,14 @@ export default function GroupsOverview({
           />
         </div>
         {!loading && !listError && (
-          <p role="status" className="shrink-0 text-sm tabular-nums text-muted-foreground">
+          <p role="status" className="text-sm tabular-nums text-muted-foreground">
             {query && groups.length > 0 ? `${visibleGroups.length} / ${groups.length}` : `${groups.length} dự án`}
           </p>
         )}
         <Button
           type="button"
           size="lg"
-          className="min-h-10 shrink-0 px-3"
+          className="min-h-10 px-3"
           aria-haspopup="dialog"
           onClick={openCreateGroup}
           disabled={busy || loading || Boolean(listError)}
@@ -139,40 +139,29 @@ export default function GroupsOverview({
           </div>
         </div>
       ) : visibleGroups.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="divide-y divide-border border-y border-border bg-card">
           {visibleGroups.map((group) => (
             <li key={group.id}>
               <button
                 type="button"
                 onClick={() => onSelectGroup(group.id)}
-                className="dashboard-project-card group flex h-full min-h-44 w-full flex-col items-start justify-between gap-3 border border-border bg-card p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex w-full min-w-0 items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
               >
-                <span className="flex w-full items-start justify-between gap-3">
-                  <span className="dashboard-project-card-icon grid size-9 shrink-0 place-items-center border border-primary/10 bg-accent text-brand-text">
-                    <FolderKanban className="size-4" aria-hidden="true" />
-                  </span>
-                  <ArrowUpRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden="true" />
-                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block line-clamp-2 text-base font-semibold leading-5 [overflow-wrap:anywhere]">{group.name}</span>
+                  <span className="block truncate text-sm font-medium">{group.name}</span>
                   {group.githubRepositoryName && (
-                    <span className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <GitFork className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                      <GitFork className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{group.githubRepositoryName}</span>
                     </span>
                   )}
                   {group.description && (
-                    <span className="mt-2 block line-clamp-2 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+                    <span className="mt-1 block truncate text-xs text-muted-foreground">
                       {group.description}
                     </span>
                   )}
                 </span>
-                <span className="flex w-full items-center justify-between border-t border-border/80 pt-3">
-                  <span className="border border-border bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-                    {roleName[group.role]}
-                  </span>
-                  <span className="text-xs font-medium text-brand-text">Mở dự án</span>
-                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{roleName[group.role]}</span>
               </button>
             </li>
           ))}

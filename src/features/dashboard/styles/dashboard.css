@@ -1,21 +1,3 @@
-.dashboard-page .dashboard-project-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--card);
-  transition: border-color 160ms ease;
-}
-
-.dashboard-page .dashboard-project-card:hover {
-  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-page .dashboard-project-card {
-    transition: none;
-  }
-
-  .dashboard-page .dashboard-project-card:hover {
-    transform: none;
-  }
+.dashboard-page {
+  --action-radius: 0px;
 }
